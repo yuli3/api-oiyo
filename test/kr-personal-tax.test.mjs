@@ -96,7 +96,6 @@ test("server.json for the MCP Registry matches the served tool catalog version",
   assert.equal(server.version, TOOLS_SPEC.version, "bump server.json version with tools-spec.mjs");
   assert.deepEqual(server.remotes, [
     { type: "streamable-http", url: "https://api-oiyo.861106.workers.dev/mcp" },
-    { type: "streamable-http", url: "https://api.oiyo.net/mcp" },
   ]);
 });
 
@@ -111,7 +110,6 @@ test("profile server.json files match their MCP profile endpoints and the catalo
     const path = profile.paths[0];
     assert.deepEqual(server.remotes, [
       { type: "streamable-http", url: `https://api-oiyo.861106.workers.dev${path}` },
-      { type: "streamable-http", url: `https://api.oiyo.net${path}` },
     ]);
   }
 });

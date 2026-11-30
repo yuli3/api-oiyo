@@ -2,6 +2,8 @@
 # The io.github.yuli3/* name is verified with GitHub OIDC, so no secret is needed.
 # Runs when server.json changes on main (bump "version" together with tools-spec.mjs), or by hand.
 # 2026-11-20: registry/<name>/server.json are focused profiles (e.g. /mcp/welfare) published as separate servers.
+# 2026-11-30: remotes list only workers.dev. The oiyo.net zone has free-plan Bot Fight Mode, which challenges
+# datacenter MCP clients (Glama/mcpbeat health checks failed) and cannot be skipped per path. api.oiyo.net still serves.
 name: Publish to MCP Registry
 
 on:

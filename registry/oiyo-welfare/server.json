@@ -24,15 +24,11 @@
       ]
     }
   ],
-  "version": "1.76.0",
+  "version": "1.76.1",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://api-oiyo.861106.workers.dev/mcp/welfare"
-    },
-    {
-      "type": "streamable-http",
-      "url": "https://api.oiyo.net/mcp/welfare"
     }
   ]
 }
