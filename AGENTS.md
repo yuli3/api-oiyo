@@ -101,6 +101,7 @@
 - 1.75.0 상담 메모 `draft_kr_consult_memo` 추가. `find_kr_life_desk`에 이혼·창업·폐업·산재·온라인 환불 창구. 실무 오피스에 무료 대리 자격·양도세 필요경비 점검 반영.
 - 1.75.1 `find_kr_life_desk`에 보이스피싱·사기, 상가 임대차·권리금 창구. 실무 오피스에 감정평가 수수료·법률구조공단 대상 확인 반영.
 - 1.71.0 재무설계 빈 나라 4종 (`/v1/planning/{kr/national-pension-timing,tw/labor-pension-voluntary,de/riester-ruerup,au/super-caps}`): 국민연금 조기·연기, 勞退自提, Riester·Rürup(2026 Basisrente 상한 미확인 → 미계산), 호주 super 한도·Division 293. 정본 tools `plan-gap-4-2026`.
+- 1.77.0 나라별 빈칸 32종 (`/v1/gap/{de,cn,tw,fr,es,uk,us,ca,au,sg}/*`, 스키마 `GAP_TOOLS`): tools-oiyo `de-business-pack-2026`·`{cn,tw,fr,es,en,ca,au,sg}-gap-pack-2026`이 정본(sync 대상). 확인하지 못한 값(중국 지역 요율, 스페인 paro 상·하한, 빅토리아 취득세, NSW 보증금, 미국 주별 기준의 공식 확인 등)은 결과에 그렇게 적고 계산하지 않아요. 싱가포르 GST 등록은 기존 `calculate_sg_gst_registration`을 그대로 써요.
 - 1.70.0 재무설계 9개국 16종 (`/v1/planning/{us,uk,jp,cn,fr,es,sg,ca}/*`): 401(k)·IRA·Roth, 전통 vs Roth, Social Security 수령 나이, PMI, UK 연금 세액공제·LISA·학자금, 新NISA·iDeCo·住宅ローン控除, 个人养老金·公积金组合贷, PER, plan de pensiones, CPF housing refund, 캐나다 스트레스 테스트. 정본 tools `country-pension-4`·`country-finance-2/3/5`·`pension-countries`(+ `comprehensive-income-tax-countries`·`year-end-settlement-countries`). 상품 추천 없음.
 - 1.68.0 해외 세금 시즌 4종 `estimate_us_tax_refund_2026` `estimate_jp_kakutei_2026` `calculate_ca_take_home` `calculate_au_take_home` (`/v1/tax-season/*`, `/v1/take-home/ca|au`). 정본 tools `world-tax-season-2027` (tools #202).
 - 1.67.0 `calculate_jp_child_allowance`(児童手当, こども家庭庁) `/v1/parental/jp-child-allowance`. 정본 tools `world-parental-pay-2026` `jpChildAllowance`(tools #193).
