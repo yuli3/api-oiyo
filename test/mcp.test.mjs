@@ -296,6 +296,10 @@ const fixtures = {
   calculate_ca_self_employed_tax: {"netIncome": 60000, "province": "on"},
   check_ca_gst_hst_registration: {"quarters": [10000, 10000, 10000, 5000]},
   calculate_ca_federal_termination: {"years": 5, "weeklyWage": 1200},
+  calculate_ca_crs_score: {"age": 29, "education": "master", "firstClb": [9, 9, 9, 9], "canadianWorkYears": 1, "foreignWorkYears": 3},
+  calculate_au_skilled_points: {"age": 28, "english": "superior", "qualification": "bachelor", "partner": "single_or_au_partner"},
+  calculate_jp_hsp_points: {"age": 29, "degree": "master", "annualSalary": 4500000},
+  check_uk_skilled_worker_salary: {"salary": 42000, "goingRate": 45000},
   calculate_au_help_repayment: {"year": "2026-27", "taxableIncome": 86380},
   calculate_au_transfer_duty: {"state": "nsw", "value": 1350000},
   calculate_au_redundancy_pay: {"years": 5.5, "weeklyBasePay": 1500, "age": 50},
@@ -450,7 +454,8 @@ test("every MCP tool links back to an OIYO page with pilot UTM tags", () => {
     // 2026-11-21: 각국 현지판(*_jp_* 등)은 그 나라 언어 페이지로 보내요.
     assert.ok(/^\/(ko|ja|en|fr|es|zh|de)\//.test(url.pathname) && url.pathname.endsWith("/"));
     // 2026-11-22: 비거주자 원천징수(*_withholding)는 6개국 공용 /en/ 페이지 하나로 보내요.
-    const shared = /_withholding$|_court_fee$|^calculate_jp_overtime_cap_check$|^calculate_de_kleinunternehmer_vat$|^calculate_jp_childcare_leave_benefit$|^calculate_jp_child_allowance$|^calculate_de_elterngeld$|_late_payment_b2b$|^calculate_(jp|uk|us|fr|es|de)_corporate_tax$/.test(name);
+    // 2026-12-02: 일본 고도전문직 점수는 일본에 오려는 외국인이 쓰는 도구라 /en/ 페이지예요.
+    const shared = /^calculate_jp_hsp_points$|_withholding$|_court_fee$|^calculate_jp_overtime_cap_check$|^calculate_de_kleinunternehmer_vat$|^calculate_jp_childcare_leave_benefit$|^calculate_jp_child_allowance$|^calculate_de_elterngeld$|_late_payment_b2b$|^calculate_(jp|uk|us|fr|es|de)_corporate_tax$/.test(name);
     if (shared) assert.ok(url.pathname.startsWith("/en/"), name);
     if (!shared && /_(jp)_/.test(name)) assert.ok(url.pathname.startsWith("/ja/"), name);
     if (!shared && /_(us)_/.test(name)) assert.ok(url.pathname.startsWith("/en/"), name);

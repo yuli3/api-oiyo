@@ -32,6 +32,7 @@ import { frNotaryFees, frAre, frEmployerCost } from "./vendor/tools-tax/fr-gap-p
 import { esParo, esPlusvalia, esRentaEstimate } from "./vendor/tools-tax/es-gap-pack-2026.mjs";
 import { ukMtdCheck, usNexusCheck } from "./vendor/tools-tax/en-gap-pack-2026.mjs";
 import { caRrspRoom, caTfsaRoom, caFhsaRoom, caCppEi, caSelfEmployed, caGstRegistration, caFederalTermination } from "./vendor/tools-tax/ca-gap-pack-2026.mjs";
+import { caCrsScore, auSkilledPoints, jpHspPoints, ukSkilledWorkerSalary } from "./vendor/tools-tax/world-immigration-points-2026.mjs";
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
 import { sgStampDuty, sgDueDates, sgTdsr } from "./vendor/tools-tax/sg-gap-pack-2026.mjs";
 import { krNpsEarlyDefer, twLaborPensionVoluntary, deRiester, deBasisrente, auSuper } from "./vendor/tools-tax/plan-gap-4-2026.mjs";
@@ -228,6 +229,10 @@ export function makeCountryTaxHandlers() {
     "/v1/gap/ca/self-employed": (i) => gap("/en/canada-self-employed-tax-cpp-calculator-2026/", caSelfEmployed(i)),
     "/v1/gap/ca/gst-hst-registration": (i) => gap("/en/canada-gst-hst-registration-threshold-check/", caGstRegistration({ quarters: Array.isArray(i?.quarters) ? i.quarters.slice(-4) : [], publicServiceBody: i?.publicServiceBody === true, taxiOrRideShare: i?.taxiOrRideShare === true })),
     "/v1/gap/ca/federal-termination": (i) => gap("/en/canada-federal-termination-notice-severance-calculator/", caFederalTermination(i)),
+    "/v1/gap/ca/crs-score": (i) => gap("/en/canada-express-entry-crs-calculator/", caCrsScore({ ...(i ?? {}), spouse: i?.spouse && typeof i.spouse === "object" ? i.spouse : null })),
+    "/v1/gap/au/skilled-points": (i) => gap("/en/australia-skilled-visa-points-calculator/", auSkilledPoints(i ?? {})),
+    "/v1/gap/jp/hsp-points": (i) => gap("/en/japan-highly-skilled-professional-points-calculator/", jpHspPoints(i ?? {})),
+    "/v1/gap/uk/skilled-worker-salary": (i) => gap("/en/uk-skilled-worker-visa-salary-check/", ukSkilledWorkerSalary(i ?? {})),
     "/v1/gap/au/help-repayment": (i) => gap("/en/australia-help-debt-repayment-calculator-2026-27/", auHelpRepayment(i)),
     "/v1/gap/au/transfer-duty": (i) => gap("/en/australia-stamp-duty-calculator-nsw-qld/", auTransferDuty({ state: i?.state === "qld" ? "qld" : "nsw", value: i?.value, residential: i?.residential !== false })),
     "/v1/gap/au/redundancy-pay": (i) => gap("/en/australia-redundancy-pay-calculator/", auRedundancy(i)),
