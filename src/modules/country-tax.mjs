@@ -25,6 +25,15 @@ import { us401kLimit, usIraLimit, rothIraLimit, tradVsRoth, ukPensionRelief } fr
 import { socialSecurityTable, pmiDates, ukStudentLoan, nisaPlan } from "./vendor/tools-tax/country-finance-2.mjs";
 import { lisaPlan, cpfRefund } from "./vendor/tools-tax/country-finance-3.mjs";
 import { caStressTest, cnComboLoan, jpHousingLoanCredit } from "./vendor/tools-tax/country-finance-5.mjs";
+import { deTaxCalendar, deGrunderwerbsteuer, deMinijob, deEmployerCost, deAfa } from "./vendor/tools-tax/de-business-pack-2026.mjs";
+import { cnBonusCompare, cnAnnualSettlement, cnEmployerCost } from "./vendor/tools-tax/cn-gap-pack-2026.mjs";
+import { twSupplementPremium, twEmployerCost, twHouseLandTax } from "./vendor/tools-tax/tw-gap-pack-2026.mjs";
+import { frNotaryFees, frAre, frEmployerCost } from "./vendor/tools-tax/fr-gap-pack-2026.mjs";
+import { esParo, esPlusvalia, esRentaEstimate } from "./vendor/tools-tax/es-gap-pack-2026.mjs";
+import { ukMtdCheck, usNexusCheck } from "./vendor/tools-tax/en-gap-pack-2026.mjs";
+import { caRrspRoom, caTfsaRoom, caFhsaRoom, caCppEi, caSelfEmployed, caGstRegistration, caFederalTermination } from "./vendor/tools-tax/ca-gap-pack-2026.mjs";
+import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
+import { sgStampDuty, sgDueDates, sgTdsr } from "./vendor/tools-tax/sg-gap-pack-2026.mjs";
 import { krNpsEarlyDefer, twLaborPensionVoluntary, deRiester, deBasisrente, auSuper } from "./vendor/tools-tax/plan-gap-4-2026.mjs";
 import { jpIdecoMonthlyLimit, japanIdecoSaving, chinaPensionSaving, francePerSaving, frPerCeilingSalarie, spainPensionLimit } from "./vendor/tools-tax/pension-countries.mjs";
 import { homePurchaseTax } from "./vendor/tools-tax/world-home-purchase-2026.mjs";
@@ -107,6 +116,8 @@ export function makeCountryTaxHandlers() {
   const PLAN_NOTE = "General information only: scheme limits, tax relief and loan figures from official rules. Not financial, tax or investment advice; no product is recommended.";
   const T = "https://tools.oiyo.net";
   const pl = (page, body) => ({ ...(body ?? { error: "Check the inputs." }), page: `${T}${page}`, note: PLAN_NOTE });
+  const GAP_NOTE = "General information only, from official sources read on 2 Dec 2026. Unverified items are flagged and not computed. Not tax, legal or financial advice; nothing is filed.";
+  const gap = (page, body) => ({ ...(body ?? { error: "Check the inputs." }), page: `${T}${page}`, note: GAP_NOTE });
   const S = (v) => (v === undefined || v === null ? "" : String(v));
   const n = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null && v !== undefined ? Number(v) : d);
   const HOME_NOTE = "General information only: taxes on buying a home from official rates, not tax or legal advice; fees not included.";
@@ -193,6 +204,38 @@ export function makeCountryTaxHandlers() {
     "/v1/planning/jp/furusato-limit": (i) => pl("/ja/furusato-nozei-limit-calculator/", jpFurusatoLimit({ residentIncomeLevy: n(i?.residentIncomeLevy), incomeTaxRatePct: n(i?.incomeTaxRatePct, 10), donation: i?.donation === undefined ? undefined : n(i?.donation) })),
     "/v1/planning/uk/marriage-allowance": (i) => pl("/en/uk-marriage-allowance-calculator/", ukMarriageAllowance({ lowerIncome: n(i?.lowerIncome), higherIncome: n(i?.higherIncome), scotland: i?.scotland === true, married: i?.married !== false })),
     "/v1/planning/us/california-income-tax": (i) => pl("/en/california-income-tax-calculator-2025/", caIncomeTax2025({ taxableIncome: n(i?.taxableIncome), filing: i?.filing === "mfj" ? "mfj" : "single" })),
+    "/v1/gap/de/tax-calendar": (i) => gap("/de/steuerkalender-2026/", deTaxCalendar(i)),
+    "/v1/gap/de/grunderwerbsteuer": (i) => gap("/de/grunderwerbsteuer-rechner-bundeslaender/", deGrunderwerbsteuer(i)),
+    "/v1/gap/de/minijob": (i) => gap("/de/minijob-rechner-2026/", deMinijob(i)),
+    "/v1/gap/de/employer-cost": (i) => gap("/de/arbeitgeberkosten-rechner-2026/", deEmployerCost(i)),
+    "/v1/gap/de/afa": (i) => gap("/de/afa-rechner-2026/", deAfa(i)),
+    "/v1/gap/cn/bonus-compare": (i) => gap("/zh/china-year-end-bonus-tax-comparison/", cnBonusCompare(i)),
+    "/v1/gap/cn/annual-settlement": (i) => gap("/zh/china-annual-tax-settlement-refund-estimator/", cnAnnualSettlement(i)),
+    "/v1/gap/cn/employer-cost": (i) => gap("/zh/china-employer-social-insurance-housing-fund-cost/", cnEmployerCost(i)),
+    "/v1/gap/tw/nhi-supplement": (i) => gap("/zh/taiwan-nhi-supplementary-premium-calculator/", twSupplementPremium(i)),
+    "/v1/gap/tw/employer-cost": (i) => gap("/zh/taiwan-employer-labor-health-insurance-cost/", twEmployerCost(i)),
+    "/v1/gap/tw/house-land-tax": (i) => gap("/zh/taiwan-house-land-income-tax-2-calculator/", twHouseLandTax(i)),
+    "/v1/gap/fr/notary-fees": (i) => gap("/fr/frais-de-notaire-calcul-2026/", frNotaryFees(i)),
+    "/v1/gap/fr/are": (i) => gap("/fr/allocation-chomage-are-calcul/", frAre(i)),
+    "/v1/gap/fr/employer-cost": (i) => gap("/fr/cout-employeur-cotisations-patronales-2026/", frEmployerCost(i)),
+    "/v1/gap/es/paro": (i) => gap("/es/calculo-paro-prestacion-desempleo/", esParo(i)),
+    "/v1/gap/es/plusvalia": (i) => gap("/es/plusvalia-municipal-calculo/", esPlusvalia(i)),
+    "/v1/gap/es/renta": (i) => gap("/es/renta-devolucion-estimacion/", esRentaEstimate(i)),
+    "/v1/gap/uk/making-tax-digital": (i) => gap("/en/uk-making-tax-digital-income-tax-check/", ukMtdCheck(i)),
+    "/v1/gap/us/sales-tax-nexus": (i) => gap("/en/us-sales-tax-economic-nexus-by-state/", usNexusCheck(i)),
+    "/v1/gap/ca/registered-plan-room": (i) => gap("/en/canada-rrsp-tfsa-fhsa-contribution-room-calculator/", { rrsp: caRrspRoom({ year: Number(i?.year) === 2027 ? 2027 : 2026, earnedIncomePrev: i?.earnedIncomePrev, pensionAdjustment: i?.pensionAdjustment, unusedRoom: i?.unusedRrspRoom }), tfsa: i?.birthYear ? caTfsaRoom({ birthYear: i.birthYear, year: Number(i?.year) === 2027 ? 2027 : 2026, contributed: i?.tfsaContributed, withdrawnBeforeThisYear: i?.tfsaWithdrawn }) : null, fhsa: Array.isArray(i?.fhsaPriorYears) ? caFhsaRoom({ prior: i.fhsaPriorYears.slice(0, 15) }) : null }),
+    "/v1/gap/ca/cpp-ei": (i) => gap("/en/canada-cpp-ei-contributions-calculator-2026/", caCppEi({ earnings: i?.earnings, year: Number(i?.year) === 2027 ? 2027 : 2026, worker: i?.worker === "self" ? "self" : "employee", eiOptIn: i?.eiOptIn === true })),
+    "/v1/gap/ca/self-employed": (i) => gap("/en/canada-self-employed-tax-cpp-calculator-2026/", caSelfEmployed(i)),
+    "/v1/gap/ca/gst-hst-registration": (i) => gap("/en/canada-gst-hst-registration-threshold-check/", caGstRegistration({ quarters: Array.isArray(i?.quarters) ? i.quarters.slice(-4) : [], publicServiceBody: i?.publicServiceBody === true, taxiOrRideShare: i?.taxiOrRideShare === true })),
+    "/v1/gap/ca/federal-termination": (i) => gap("/en/canada-federal-termination-notice-severance-calculator/", caFederalTermination(i)),
+    "/v1/gap/au/help-repayment": (i) => gap("/en/australia-help-debt-repayment-calculator-2026-27/", auHelpRepayment(i)),
+    "/v1/gap/au/transfer-duty": (i) => gap("/en/australia-stamp-duty-calculator-nsw-qld/", auTransferDuty({ state: i?.state === "qld" ? "qld" : "nsw", value: i?.value, residential: i?.residential !== false })),
+    "/v1/gap/au/redundancy-pay": (i) => gap("/en/australia-redundancy-pay-calculator/", auRedundancy(i)),
+    "/v1/gap/au/gst-registration": (i) => gap("/en/australia-gst-registration-threshold-check/", auGstRegistration(i)),
+    "/v1/gap/au/rental-bond": (i) => gap("/en/australia-rental-bond-maximum-check/", auRentalBond({ state: i?.state === "vic" ? "vic" : "qld", weeklyRent: i?.weeklyRent, asked: i?.asked })),
+    "/v1/gap/sg/stamp-duty": (i) => gap("/en/singapore-bsd-absd-stamp-duty-calculator/", sgStampDuty({ value: i?.value, residential: i?.residential !== false, buyer: ["sc", "spr", "foreigner", "entity"].includes(i?.buyer) ? i.buyer : "sc", propertyCount: i?.propertyCount })),
+    "/v1/gap/sg/tax-calendar": (i) => gap("/en/singapore-tax-calendar-2026/", sgDueDates({ type: ["individual", "corporate", "gst", "employer", "international"].includes(i?.type) ? i.type : "all", today: i?.today ?? new Date().toISOString().slice(0, 10) })),
+    "/v1/gap/sg/tdsr": (i) => gap("/en/singapore-tdsr-msr-calculator/", sgTdsr({ ...i, residential: i?.residential !== false, msrApplies: i?.msrApplies === true })),
     "/v1/planning/au/super-caps": (i) => pl("/en/australia-super-contribution-caps-calculator/", auSuper({ year: i?.year === "2026-27" ? "2026-27" : "2025-26", salary: n(i?.salary), salarySacrifice: n(i?.salarySacrifice), personalDeductible: n(i?.personalDeductible), unusedCarryForward: n(i?.unusedCarryForward), tsbUnder500k: i?.tsbUnder500k === true, div293Income: n(i?.div293Income, n(i?.salary)), nonConcessional: n(i?.nonConcessional), marginalRatePct: n(i?.marginalRatePct) })),
     "/v1/take-home/es": (i) => ({ ...esTakeHome({ ...i, pagas: Number(i?.pagas) === 14 ? 14 : 12 }), page: `${ESP}spain-salary-calculator/`, note: TH_NOTE }),
     "/v1/de/income-tax": (i) => dsg(`${DEP}einkommensteuer-rechner-2026/`, deIncomeTax(i)),
