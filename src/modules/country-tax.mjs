@@ -33,6 +33,7 @@ import { esParo, esPlusvalia, esRentaEstimate } from "./vendor/tools-tax/es-gap-
 import { ukMtdCheck, usNexusCheck } from "./vendor/tools-tax/en-gap-pack-2026.mjs";
 import { caRrspRoom, caTfsaRoom, caFhsaRoom, caCppEi, caSelfEmployed, caGstRegistration, caFederalTermination } from "./vendor/tools-tax/ca-gap-pack-2026.mjs";
 import { caCrsScore, auSkilledPoints, jpHspPoints, ukSkilledWorkerSalary } from "./vendor/tools-tax/world-immigration-points-2026.mjs";
+import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForeignTaxCredit, ukStatePensionAbroad, caOasAbroad, leavingCountryChecklist } from "./vendor/tools-tax/world-abroad-money-2026.mjs";
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
 import { sgStampDuty, sgDueDates, sgTdsr } from "./vendor/tools-tax/sg-gap-pack-2026.mjs";
 import { krNpsEarlyDefer, twLaborPensionVoluntary, deRiester, deBasisrente, auSuper } from "./vendor/tools-tax/plan-gap-4-2026.mjs";
@@ -233,6 +234,13 @@ export function makeCountryTaxHandlers() {
     "/v1/gap/au/skilled-points": (i) => gap("/en/australia-skilled-visa-points-calculator/", auSkilledPoints(i ?? {})),
     "/v1/gap/jp/hsp-points": (i) => gap("/en/japan-highly-skilled-professional-points-calculator/", jpHspPoints(i ?? {})),
     "/v1/gap/uk/skilled-worker-salary": (i) => gap("/en/uk-skilled-worker-visa-salary-check/", ukSkilledWorkerSalary(i ?? {})),
+    "/v1/gap/au/tax-residency": (i) => gap("/en/australia-tax-residency-tests-check/", auTaxResidency(i ?? {})),
+    "/v1/gap/ca/tax-residency": (i) => gap("/en/canada-tax-residency-status-check/", caTaxResidency(i ?? {})),
+    "/v1/gap/us/foreign-earned-income-exclusion": (i) => gap("/en/us-foreign-earned-income-exclusion-calculator/", usForeignEarnedIncomeExclusion(i ?? {})),
+    "/v1/gap/jp/foreign-tax-credit": (i) => gap("/en/japan-foreign-tax-credit-limit-calculator/", jpForeignTaxCredit(i ?? {})),
+    "/v1/gap/uk/state-pension-abroad": (i) => gap("/en/uk-state-pension-abroad-increase-check/", ukStatePensionAbroad(i ?? {})),
+    "/v1/gap/ca/oas-abroad": (i) => gap("/en/canada-oas-pension-outside-canada-calculator/", caOasAbroad(i ?? {})),
+    "/v1/gap/world/leaving-country-tax": (i) => gap("/en/leaving-country-tax-checklist/", leavingCountryChecklist(i ?? {})),
     "/v1/gap/au/help-repayment": (i) => gap("/en/australia-help-debt-repayment-calculator-2026-27/", auHelpRepayment(i)),
     "/v1/gap/au/transfer-duty": (i) => gap("/en/australia-stamp-duty-calculator-nsw-qld/", auTransferDuty({ state: i?.state === "qld" ? "qld" : "nsw", value: i?.value, residential: i?.residential !== false })),
     "/v1/gap/au/redundancy-pay": (i) => gap("/en/australia-redundancy-pay-calculator/", auRedundancy(i)),
