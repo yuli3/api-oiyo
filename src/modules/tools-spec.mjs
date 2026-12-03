@@ -7,7 +7,7 @@ import { FINDER_ENDPOINTS, FINDER_TOOLS } from "./tool-finder-spec.mjs";
 
 export const TOOLS_SPEC = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  version: "1.79.0",
+  version: "1.80.0",
   service: "api.oiyo.net",
   description: "Deterministic B2A tool specifications for LLM agent function calling (OpenAI / Claude / Gemini / AutoGen compatible)",
   baseUrl: "https://api.oiyo.net",
