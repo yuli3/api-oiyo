@@ -41,6 +41,7 @@ import { jpIdecoMonthlyLimit, japanIdecoSaving, chinaPensionSaving, francePerSav
 import { homePurchaseTax } from "./vendor/tools-tax/world-home-purchase-2026.mjs";
 import { corporateTax } from "./vendor/tools-tax/world-corporate-tax-2026.mjs";
 import { withholding } from "./vendor/tools-tax/world-withholding-2026.mjs";
+import { pickWorldYear as wy } from "./vendor/tools-tax/world-year.mjs";
 import { ukTakeHome, usTakeHome, jpTakeHome, frTakeHome, esTakeHome } from "./vendor/tools-tax/world-take-home-2026.mjs";
 import { usRefund2026, jpKakutei2026, caTakeHome2026, auTakeHome } from "./vendor/tools-tax/world-tax-season-2027.mjs";
 import { deEInvoice, deIncomeTax, deMinimumWage, deNoticePeriod, sgCpf, sgIncomeTax, sgNotice } from "./vendor/tools-tax/world-de-sg-pack-2026.mjs";
@@ -182,7 +183,7 @@ export function makeCountryTaxHandlers() {
     "/v1/take-home/ca": (i) => ({ ...caTakeHome2026(i), page: `${EN}canada-take-home-pay-calculator-2026/`, note: TH_NOTE }),
     "/v1/take-home/au": (i) => ({ ...auTakeHome(i), page: `${EN}australia-take-home-pay-calculator-2026-27/`, note: TH_NOTE }),
     "/v1/take-home/fr": (i) => ({ ...frTakeHome(i), page: `${FRP}france-salary-calculator/`, note: TH_NOTE }),
-    "/v1/planning/us/retirement-limits": (i) => pl("/en/us-401k-ira-limits-calculator/", { k401: us401kLimit(n(i?.age, 40)), ira: usIraLimit(n(i?.age, 40)), roth: rothIraLimit(n(i?.age, 40), n(i?.magi), i?.filing ?? "single") }),
+    "/v1/planning/us/retirement-limits": (i) => pl("/en/us-401k-ira-limits-calculator/", { year: wy(i?.year), k401: us401kLimit(n(i?.age, 40), wy(i?.year)), ira: usIraLimit(n(i?.age, 40), wy(i?.year)), roth: rothIraLimit(n(i?.age, 40), n(i?.magi), i?.filing ?? "single", wy(i?.year)) }),
     "/v1/planning/us/traditional-vs-roth": (i) => pl("/en/us-401k-ira-limits-calculator/", tradVsRoth({ contribution: n(i?.contribution), years: n(i?.years, 30), growth: n(i?.growth, 0.06), rateNow: n(i?.rateNow, 0.22), rateLater: n(i?.rateLater, 0.12) })),
     "/v1/planning/us/social-security": (i) => pl("/en/social-security-claiming-age-calculator/", socialSecurityTable(S(i?.birthDate), S(i?.pia), S(i?.lifeAge ?? 85))),
     "/v1/planning/us/pmi": (i) => pl("/en/pmi-removal-date-calculator/", pmiDates(S(i?.value), S(i?.loan), S(i?.rate), S(i?.years ?? 30), i?.extra ? S(i.extra) : "")),
@@ -226,7 +227,7 @@ export function makeCountryTaxHandlers() {
     "/v1/gap/uk/making-tax-digital": (i) => gap("/en/uk-making-tax-digital-income-tax-check/", ukMtdCheck(i)),
     "/v1/gap/us/sales-tax-nexus": (i) => gap("/en/us-sales-tax-economic-nexus-by-state/", usNexusCheck(i)),
     "/v1/gap/ca/registered-plan-room": (i) => gap("/en/canada-rrsp-tfsa-fhsa-contribution-room-calculator/", { rrsp: caRrspRoom({ year: Number(i?.year) === 2027 ? 2027 : 2026, earnedIncomePrev: i?.earnedIncomePrev, pensionAdjustment: i?.pensionAdjustment, unusedRoom: i?.unusedRrspRoom }), tfsa: i?.birthYear ? caTfsaRoom({ birthYear: i.birthYear, year: Number(i?.year) === 2027 ? 2027 : 2026, contributed: i?.tfsaContributed, withdrawnBeforeThisYear: i?.tfsaWithdrawn }) : null, fhsa: Array.isArray(i?.fhsaPriorYears) ? caFhsaRoom({ prior: i.fhsaPriorYears.slice(0, 15) }) : null }),
-    "/v1/gap/ca/cpp-ei": (i) => gap("/en/canada-cpp-ei-contributions-calculator-2026/", caCppEi({ earnings: i?.earnings, year: Number(i?.year) === 2027 ? 2027 : 2026, worker: i?.worker === "self" ? "self" : "employee", eiOptIn: i?.eiOptIn === true })),
+    "/v1/gap/ca/cpp-ei": (i) => gap("/en/canada-cpp-ei-contributions-calculator-2026/", caCppEi({ earnings: i?.earnings, year: wy(i?.year), worker: i?.worker === "self" ? "self" : "employee", eiOptIn: i?.eiOptIn === true })),
     "/v1/gap/ca/self-employed": (i) => gap("/en/canada-self-employed-tax-cpp-calculator-2026/", caSelfEmployed(i)),
     "/v1/gap/ca/gst-hst-registration": (i) => gap("/en/canada-gst-hst-registration-threshold-check/", caGstRegistration({ quarters: Array.isArray(i?.quarters) ? i.quarters.slice(-4) : [], publicServiceBody: i?.publicServiceBody === true, taxiOrRideShare: i?.taxiOrRideShare === true })),
     "/v1/gap/ca/federal-termination": (i) => gap("/en/canada-federal-termination-notice-severance-calculator/", caFederalTermination(i)),
