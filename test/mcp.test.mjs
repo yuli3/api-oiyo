@@ -300,6 +300,13 @@ const fixtures = {
   calculate_au_skilled_points: {"age": 28, "english": "superior", "qualification": "bachelor", "partner": "single_or_au_partner"},
   calculate_jp_hsp_points: {"age": 29, "degree": "master", "annualSalary": 4500000},
   check_uk_skilled_worker_salary: {"salary": 42000, "goingRate": 45000},
+  check_au_tax_residency: {"resides": "no", "daysInAustralia": 200},
+  check_ca_tax_residency: {"significantTies": false, "daysInCanada": 190},
+  calculate_us_foreign_earned_income_exclusion: {"year": 2025, "earnedIncome": 200000, "qualifyingDays": 140},
+  calculate_jp_foreign_tax_credit: {"incomeTax": 1000000, "totalIncome": 8000000, "foreignSourceIncome": 2000000, "foreignTax": 400000},
+  check_uk_state_pension_abroad: {"country": "Canada", "ukQualifyingYears": 12},
+  calculate_ca_oas_abroad: {"yearsInCanadaAfter18": 20, "country": "Australia"},
+  plan_leaving_country_tax: {"country": "JP", "departure": "2026-12-20"},
   calculate_au_help_repayment: {"year": "2026-27", "taxableIncome": 86380},
   calculate_au_transfer_duty: {"state": "nsw", "value": 1350000},
   calculate_au_redundancy_pay: {"years": 5.5, "weeklyBasePay": 1500, "age": 50},
@@ -455,7 +462,7 @@ test("every MCP tool links back to an OIYO page with pilot UTM tags", () => {
     assert.ok(/^\/(ko|ja|en|fr|es|zh|de)\//.test(url.pathname) && url.pathname.endsWith("/"));
     // 2026-11-22: 비거주자 원천징수(*_withholding)는 6개국 공용 /en/ 페이지 하나로 보내요.
     // 2026-12-02: 일본 고도전문직 점수는 일본에 오려는 외국인이 쓰는 도구라 /en/ 페이지예요.
-    const shared = /^calculate_jp_hsp_points$|_withholding$|_court_fee$|^calculate_jp_overtime_cap_check$|^calculate_de_kleinunternehmer_vat$|^calculate_jp_childcare_leave_benefit$|^calculate_jp_child_allowance$|^calculate_de_elterngeld$|_late_payment_b2b$|^calculate_(jp|uk|us|fr|es|de)_corporate_tax$/.test(name);
+    const shared = /^calculate_jp_hsp_points$|^calculate_jp_foreign_tax_credit$|_withholding$|_court_fee$|^calculate_jp_overtime_cap_check$|^calculate_de_kleinunternehmer_vat$|^calculate_jp_childcare_leave_benefit$|^calculate_jp_child_allowance$|^calculate_de_elterngeld$|_late_payment_b2b$|^calculate_(jp|uk|us|fr|es|de)_corporate_tax$/.test(name);
     if (shared) assert.ok(url.pathname.startsWith("/en/"), name);
     if (!shared && /_(jp)_/.test(name)) assert.ok(url.pathname.startsWith("/ja/"), name);
     if (!shared && /_(us)_/.test(name)) assert.ok(url.pathname.startsWith("/en/"), name);
