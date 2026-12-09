@@ -7,7 +7,7 @@ import { FINDER_ENDPOINTS, FINDER_TOOLS } from "./tool-finder-spec.mjs";
 
 export const TOOLS_SPEC = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  version: "1.81.0",
+  version: "1.82.0",
   service: "api.oiyo.net",
   description: "Deterministic B2A tool specifications for LLM agent function calling (OpenAI / Claude / Gemini / AutoGen compatible)",
   baseUrl: "https://api.oiyo.net",
@@ -54,7 +54,7 @@ export const TOOLS_SPEC = {
       type: "function",
       function: {
         name: "calculate_saju_astrology",
-        description: "Computes traditional Korean Sexagenary Cycle (60 Gapja) Four Pillars and Five Elements (오행) balance from birth datetime and solar/lunar calendar.",
+        description: "Computes Korean saju (사주팔자) Four Pillars and Five Elements (오행) distribution from a SOLAR (양력) birth date and KST time. Year pillar switches at 입춘 and month pillar at each 절입 (solar terms, ~4 min precision vs KASI); day pillar at midnight; no true-solar-time correction. Lunar input is rejected: convert to solar first. Returns calculation_basis so an LLM can state the method before interpreting.",
         parameters: {
           type: "object",
           properties: {
@@ -63,8 +63,8 @@ export const TOOLS_SPEC = {
             day: { type: "integer", description: "Birth day (1-31)" },
             hour: { type: "integer", description: "Birth hour (0-23, optional)" },
             minute: { type: "integer", description: "Birth minute (0-59, optional)" },
-            isLunar: { type: "boolean", description: "True if lunar calendar" },
-            isLeapMonth: { type: "boolean", description: "True if lunar leap month" },
+            isLunar: { type: "boolean", description: "Must be false or omitted. Lunar (음력) dates are not converted yet and return an error." },
+            isLeapMonth: { type: "boolean", description: "Unused until lunar input is supported." },
           },
           required: ["year", "month", "day"],
         },

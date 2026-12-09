@@ -152,3 +152,8 @@
 ## AI 앱 디렉터리 준비 (2026-11-25, 싱크탱크 RT-02)
 - `/privacy`·`/terms`·`/support`(`src/modules/legal-pages.mjs`)는 Claude 커넥터 디렉터리·ChatGPT 앱 제출에 필요한 공개 페이지다. 계측(`usage.mjs`)·속도 제한·observability를 바꾸면 개인정보 문구도 같이 고친다(`test/legal-pages.test.mjs`가 IP 미기록을 확인). sitemap은 계속 /docs만 둔다.
 - `gemini-extension.json`은 Gemini CLI 확장 매니페스트(`?ref=gemini`). 도구는 원격으로 바로 반영되니 `version`은 매니페스트를 바꿀 때만 올린다. 갤러리 노출에는 저장소 토픽 `gemini-cli-extension`이 필요하다.
+
+## 사주 계산 (2026-12-10)
+- `calculate_saju_astrology`·`/v1/astrology/saju/calculate`·`/v1/saju/elements-balance`의 연주는 입춘, 월주는 절입(태양 겉보기 황경) 기준이다. 산식 정본은 oiyo-astro `src/lib/ontology/kernel/astronomy.ts`·`saju/calculator-solar.ts`이고 `src/modules/solar-terms.mjs`는 옮겨 적은 것이다. 식을 바꾸면 oiyo-astro부터 고친다.
+- 2026-12-10 전에는 양력 월 번호로 월주를 계산해 모든 출생의 월주가 틀렸다. `test/saju.test.mjs`가 KASI 절입 골든(`test/fixtures/solar-terms-kasi.json`)으로 막는다.
+- 음력 입력은 변환하지 않고 400으로 거부한다(조용히 양력으로 처리하던 것을 막음). 응답의 `calculation_basis`는 진태양시·야자시 미적용 같은 한계를 적어 둔다.

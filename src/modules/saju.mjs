@@ -28,6 +28,8 @@ const BRANCH_ELEMENTS = [
   "Water", // 亥
 ];
 
+import { getSolarMonthPillar, getSolarYearPillar } from "./solar-terms.mjs";
+
 // Julian Day 계산
 function julianDay(y, m, d) {
   const a = Math.floor((14 - m) / 12);
@@ -36,10 +38,8 @@ function julianDay(y, m, d) {
   return d + Math.floor((153 * mo + 2) / 5) + 365 * yr + Math.floor(yr / 4) - Math.floor(yr / 100) + Math.floor(yr / 400) - 32045;
 }
 
-// 1984년 갑자(甲子) 기준 연주
-const YEAR_EPOCH = 1984;
 
-export function calculateSaju({ year, month, day, hour = null, minute = 0 }) {
+export function calculateSaju({ year, month, day, hour = null, minute = 0, isLunar = false }) {
   const y = parseInt(year, 10);
   const m = parseInt(month, 10);
   const d = parseInt(day, 10);
@@ -48,18 +48,24 @@ export function calculateSaju({ year, month, day, hour = null, minute = 0 }) {
     throw new TypeError("Invalid date input");
   }
 
-  // 1. 연주 계산 (입춘 전후 근사: 양력 2월 4일 이전 출생은 전년도로 취급)
-  let yearForPillar = y;
-  if (m === 1 || (m === 2 && d < 4)) {
-    yearForPillar = y - 1;
+  if (isLunar === true || isLunar === "true") {
+    throw new TypeError(
+      "Lunar input is not supported yet: convert the lunar birth date to the solar (양력) date first, then call again with isLunar=false."
+    );
   }
-  const yearStemIdx = ((yearForPillar - YEAR_EPOCH) % 10 + 10) % 10;
-  const yearBranchIdx = ((yearForPillar - YEAR_EPOCH) % 12 + 12) % 12;
 
-  // 2. 월주 계산 (절기 월 기준: 寅월=2부터 시작)
-  const monthBranchIdx = (m + 1) % 12;
-  const yearStemParity = (yearStemIdx % 5) * 2;
-  const monthStemIdx = (yearStemParity + (m - 1)) % 10;
+  const hNum = hour === null || hour === undefined || hour === "" ? null : parseInt(hour, 10);
+  const minNum = parseInt(minute ?? 0, 10) || 0;
+
+  // 1. 연주: 입춘 절입 시각 기준 (KST)
+  // 2. 월주: 절입(태양황경 30도 간격) 기준 + 월두법
+  //    2026-12-10 이전에는 양력 월 번호를 그대로 써서 월주가 모든 출생에서 어긋났다.
+  const yp = getSolarYearPillar(y, m, d, Number.isNaN(hNum) ? null : hNum, minNum);
+  const mp = getSolarMonthPillar(y, m, d, Number.isNaN(hNum) ? null : hNum, minNum);
+  const yearStemIdx = yp.stem;
+  const yearBranchIdx = yp.branch;
+  const monthStemIdx = mp.stem;
+  const monthBranchIdx = mp.branch;
 
   // 3. 일주 계산 (1900-01-01 = 甲戌 기준: stem 0, branch 10, JD 2415021)
   const DAY_EPOCH_JD = 2415021;
@@ -167,6 +173,16 @@ export function calculateSaju({ year, month, day, hour = null, minute = 0 }) {
       hour: hourPillar ? { ...hourPillar, ten_god: getTenGod(hourStemIdx) } : null,
     },
     five_elements: elementDistribution,
+    calculation_basis: {
+      calendar: "solar (양력)",
+      timezone: "KST (UTC+9) wall clock",
+      year_pillar: "입춘 절입 시각 기준",
+      month_pillar: "절입(태양 겉보기 황경 30도 간격) 기준, 월두법",
+      day_pillar: "자정(00:00) 기준 — 야자시·조자시 학파 차이 미적용",
+      hour_pillar: hour === null || hour === undefined ? "시각 미상 — 시주 없음, 절입일 경계는 정오로 판단" : "2시간 지지, 시두법",
+      true_solar_time: "미적용 (출생지 경도·진태양시 보정 없음)",
+      solar_term_precision: "절입 시각 오차 평균 약 4분 (KASI 168건 대조). 절입 시각 ±15분 안 출생은 만세력으로 교차 확인 권장",
+    },
   };
 }
 
