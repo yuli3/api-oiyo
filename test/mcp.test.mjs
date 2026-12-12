@@ -596,3 +596,30 @@ test("/mcp/world serves every country tool outside Korea and nothing Korean", as
   const outside = await parse(await call("/mcp/world", "calculate_kr_work_child_incentive"));
   assert.ok(outside.error || outside.result?.isError, "Korean tools are not callable on /mcp/world");
 });
+
+test("/mcp/kr serves every tool except the country tools, and together with /mcp/world covers /mcp", async () => {
+  const { MCP_PROFILES } = await import("../src/modules/mcp-profiles.mjs");
+  const korea = MCP_PROFILES.korea.tools;
+  const world = new Set(MCP_PROFILES.world.tools);
+  const all = TOOLS_SPEC.tools.map(t => t.function.name);
+  assert.ok(korea.every(name => !world.has(name)), "no country tools on /mcp/kr");
+  assert.deepEqual([...korea, ...world].sort(), [...all].sort(), "the two profiles split /mcp with nothing lost");
+  assert.ok(korea.length <= all.length / 2, `korea profile has ${korea.length} of ${all.length} tools`);
+  for (const name of ["calculate_kr_year_end_settlement", "calculate_net_salary", "find_oiyo_tools", "evaluate_decision_tree", "start_kr_law_intake"]) {
+    assert.ok(korea.includes(name), name);
+  }
+  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "node", "MCP-Protocol-Version": "2025-06-18" };
+  const parse = async (response) => { const text = await response.text(); return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+  const post = (path, body) => worker.fetch(new Request(`https://api.oiyo.net${path}`, { method: "POST", headers, body: JSON.stringify(body) }));
+  const init = await parse(await post("/mcp/kr", { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }));
+  assert.equal(init.result.serverInfo.name, "oiyo-korea");
+  const list = await parse(await post("/mcp/kr/", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }));
+  assert.deepEqual(list.result.tools.map(t => t.name).sort(), [...korea].sort());
+  const call = (path, name) => post(path, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: fixtures[name] } });
+  const kr = await parse(await call("/mcp/kr", "calculate_kr_work_child_incentive"));
+  const full = await parse(await call("/mcp", "calculate_kr_work_child_incentive"));
+  assert.equal(kr.result.isError, false);
+  assert.deepEqual(kr.result.structuredContent, full.result.structuredContent);
+  const outside = await parse(await call("/mcp/kr", "calculate_jp_take_home"));
+  assert.ok(outside.error || outside.result?.isError, "country tools are not callable on /mcp/kr");
+});
