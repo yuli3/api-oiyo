@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "OIYO Calculator Results",
+  "description": "Deterministic calculation results (or the full tool catalog when listTools is true) stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Calculation Results",
+      "description": "Dataset items containing tool name, ok flag, deterministic calculation result or error, and sourcePage link.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

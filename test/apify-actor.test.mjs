@@ -64,3 +64,12 @@ test("Actor calls are tagged ref=apify in usage and source links", async () => {
   const { mcpMedium } = await import("../src/modules/source-pages.mjs");
   assert.equal(mcpMedium(new Request(DEFAULT_ENDPOINT, { headers: { "user-agent": "oiyo-apify-actor/1.0" } })), "apify");
 });
+
+test("Actor declares a valid output_schema.json for Apify Store publishing", () => {
+  const actor = JSON.parse(readFileSync(new URL("../apify/.actor/actor.json", import.meta.url), "utf8"));
+  assert.equal(actor.output, "./output_schema.json");
+  const out = JSON.parse(readFileSync(new URL("../apify/.actor/output_schema.json", import.meta.url), "utf8"));
+  assert.equal(out.actorOutputSchemaVersion, 1);
+  assert.equal(out.type, "object");
+  assert.match(out.properties.results.template, /\{\{links\.apiDefaultDatasetUrl\}\}/);
+});
