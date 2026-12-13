@@ -59,6 +59,9 @@
 - 2026-11-22 `/mcp/world`(`io.github.yuli3/oiyo-world`, `registry/oiyo-world/server.json`): 한국 밖 국가 도구만 모은 프로필. 도구 목록은 이름 패턴(`WORLD_TOOL_PATTERN`, `_jp_`·`_uk_`… `_world_`)으로 자동이라 새 국가 도구는 이름만 규칙대로 지으면 들어가요.
 - main에서 server.json이 바뀌면 `.github/workflows/publish-mcp-registry.yml`이 GitHub OIDC로 게시한다. 수동 실행도 가능.
 
+- 2026-12-12 `/mcp/kr`(`io.github.yuli3/oiyo-korea`, `registry/oiyo-korea/server.json`): `WORLD_TOOL_PATTERN`에 걸리지 않는 도구 전부. `/mcp/kr` + `/mcp/world` = `/mcp`(테스트가 확인). 전체 `/mcp`의 tools/list가 358개·약 11.5만 토큰이라 모든 도구를 매 요청에 싣는 클라이언트(Cursor 등)용으로 만들었어요.
+- 2026-12-12 모든 도구 입력값(중첩 객체의 속성 포함)에 `description`이 있어야 해요(`test/tool-schema.test.mjs`). 배열 항목 스키마는 배열 설명으로 갈음해요.
+
 ## 도구 찾기 (2026-11-24)
 - MCP `find_oiyo_tools` · REST `POST /v1/catalog/find-tools`: 사용자 질문을 받아 맞는 도구 이름·입력·페이지와 `answerable`(likely/partial/none)을 돌려줘요. 계산은 하지 않아요. NVIDIA Auto Ontology의 retrieve·check_answerable 생각을 300개 넘는 도구 목록에 적용한 것이에요(검토 기록 company-brain `projects/research/references/a2ui-auto-ontology-review-2026-11-24.md`).
 - 정본은 `TOOLS_SPEC`의 이름·설명 + `src/modules/tool-finder.mjs`의 한국어 동의어 표예요. 새 도구의 한국어 설명에 사람들이 쓰는 말을 넣으면 따로 등록할 것이 없고, 설명에 없는 일상어만 동의어 표에 더해요. 스키마는 `tool-finder-spec.mjs`(순환 import 방지).

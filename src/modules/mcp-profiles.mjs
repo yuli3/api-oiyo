@@ -46,6 +46,14 @@ export const MCP_PROFILES = {
       "diagnose_hug_guarantee",
     ],
   },
+  // 2026-12-12: everything except the country tools above. The full /mcp listed 358 tools (~115k tokens of
+  // tools/list, Glimind readiness check 2026-12-02); clients that load every tool into every request, or
+  // cap active tools (Cursor), get the Korean set at less than half the size. Derived, so it stays in step.
+  korea: {
+    serverName: "oiyo-korea",
+    paths: ["/mcp/kr", "/mcp/kr/"],
+    tools: TOOLS_SPEC.tools.map(t => t.function.name).filter(name => !WORLD_TOOL_PATTERN.test(name)),
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],

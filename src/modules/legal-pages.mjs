@@ -57,7 +57,7 @@ export const SUPPORT_HTML = page("Support", `
 <h2>Connect</h2>
 <ul>
 <li>MCP endpoint (Streamable HTTP, no auth): <code>https://api-oiyo.861106.workers.dev/mcp</code></li>
-<li>Korea welfare tools only: <code>/mcp/welfare</code> · Outside Korea only: <code>/mcp/world</code></li>
+<li>Korea only: <code>/mcp/kr</code> · Korea welfare tools only: <code>/mcp/welfare</code> · Outside Korea only: <code>/mcp/world</code></li>
 <li>REST and OpenAPI: <a href="/docs">api.oiyo.net/docs</a></li>
 </ul>
 <h2>Reporting a wrong result</h2>
