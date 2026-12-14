@@ -193,6 +193,7 @@ export const SOURCE_PAGES = Object.freeze({
   check_cn_rental_contract_deposit: "https://tools.oiyo.net/zh/china-rental-contract-deposit-check/",
   check_tw_rental_deposit_termination: "https://tools.oiyo.net/zh/taiwan-rental-deposit-termination/",
   start_world_law_intake: "https://tools.oiyo.net/en/world-law-guide/",
+  get_world_professional_scope: "https://tools.oiyo.net/ko/world-pro-scope-map/",
   visit_practice_office: "https://tools.oiyo.net/en/professional-office-tools/",
   find_kr_life_desk: "https://tools.oiyo.net/ko/life-event-navigator/",
   prepare_kr_expert_visit: "https://tools.oiyo.net/ko/before-expert-visit/",

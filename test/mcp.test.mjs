@@ -190,6 +190,7 @@ const fixtures = {
   check_cn_rental_contract_deposit: { termMonths: 12, written: true, deposit: 6000, rent: 3000 },
   check_tw_rental_deposit_termination: { rent: 20000, deposit: 50000 },
   start_world_law_intake: { country: "JP", question: "退去したのに敷金が返ってきません" },
+  get_world_professional_scope: { country: "JP", task: "taxFiling" },
   visit_practice_office: { country: "KR", room: "plan", lang: "ko" },
   find_kr_life_desk: { question: "다음 달에 퇴사해요" },
   prepare_kr_expert_visit: { question: "종합소득세 신고를 맡겨야 할까요" },
@@ -595,4 +596,20 @@ test("/mcp/world serves every country tool outside Korea and nothing Korean", as
   assert.deepEqual(world.result.structuredContent, full.result.structuredContent);
   const outside = await parse(await call("/mcp/world", "calculate_kr_work_child_incentive"));
   assert.ok(outside.error || outside.result?.isError, "Korean tools are not callable on /mcp/world");
+});
+
+test("get_world_professional_scope returns read cells with citations and lists unread cells as unverified", async () => {
+  const { worldProfessionalScope } = await import("../src/modules/country-tax.mjs");
+  const all = worldProfessionalScope({});
+  assert.equal(all.coverage.total, 204);
+  assert.equal(Object.keys(all.matrix).length, 12);
+  assert.equal(all.matrix.JP.taxFiling, "licensed");
+  const jp = worldProfessionalScope({ country: "JP", task: "taxFiling" });
+  assert.equal(jp.cells.length, 1);
+  assert.match(jp.cells[0].cite, /税理士法/);
+  const us = worldProfessionalScope({ country: "US" });
+  assert.equal(us.cells.length + us.unverified.length, 17);
+  assert.ok(us.unverified.length > 0);
+  for (const c of us.cells) assert.ok(c.cite && c.summary);
+  assert.equal(worldProfessionalScope({ country: "XX" }).error, "unknown country or task");
 });
