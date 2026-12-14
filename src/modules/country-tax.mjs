@@ -14,6 +14,7 @@ import { ES_TAX_AS_OF, ES_TAX_NOTE, esAmortizacion, esAutonomo, esIva, esPlazos,
 import { UK_TAX_AS_OF, UK_TAX_NOTE, ukAppealDeadlines, ukCapitalAllowances, ukInterest, ukSaPenalties, ukSelfEmployed, ukTaxCalendar, ukVatCheck } from "./vendor/tools-tax/uk-tax-pack-2026.mjs";
 import { TW_TAX_AS_OF, TW_TAX_NOTE, twAppealDeadlines, twBusinessTax, twDepreciation, twIncomeTax, twLateFee, twTaxCalendar } from "./vendor/tools-tax/tw-tax-pack-2026.mjs";
 import { intake as worldIntake } from "./vendor/tools-tax/world-law-intake-2026.mjs";
+import { CELLS as SCOPE_CELLS, COUNTRIES as SCOPE_COUNTRIES, TASKS as SCOPE_TASKS, STATUS_LABEL as SCOPE_STATUS, FROM_LABEL as SCOPE_FROM, SCOPE_AS_OF, filledCount as scopeFilled, totalCells as scopeTotal } from "./vendor/tools-tax/world-pro-scope.mjs";
 import { twDebtClearance, esSecondChance, esInheritanceDeadline } from "./vendor/tools-tax/world-fresh-start-2026.mjs";
 import { jpCourtFee, deCourtFee } from "./vendor/tools-tax/world-court-fees-2026.mjs";
 import { jpOvertimeCheck, ukIrregularHoliday } from "./vendor/tools-tax/world-labor-practice-2026.mjs";
@@ -295,6 +296,7 @@ export function makeCountryTaxHandlers() {
     "/v1/consumer/tw": (i) => con(ZHP, "taiwan-7-day-cancellation", twCoolingOff(i)),
     "/v1/consumer/us": (i) => con(EN, "ftc-cooling-off-rule-deadline", usCoolingOff(i)),
     "/v1/law/world/intake": (i) => ({ ...worldIntake(i), page: `${EN}world-law-guide/` }),
+    "/v1/law/world/professional-scope": (i) => worldProfessionalScope(i),
     "/v1/office/visit": (i) => visitOffice(i),
     "/v1/kr/life-desk": (i) => {
       const full = (d) => ({ ...d, tools: d.tools.map((t) => ({ ...t, url: `${T}${t.href}` })) });
@@ -381,4 +383,31 @@ export function makeCountryTaxHandlers() {
     "/v1/tax/tw/appeal-deadlines": (i) => tw("taiwan-late-tax-penalty-appeal", twAppealDeadlines(i)),
     "/v1/tax/tw/depreciation": (i) => tw("taiwan-depreciation-calculator", twDepreciation(i)),
   };
+}
+
+// 주요 나라 전문가 업무 범위 (2026-12-14). 정본은 tools-oiyo src/data/world-pro-scope.ts.
+// 읽지 못한 칸은 unverified로만 돌려줘요. 추정해서 채우지 않아요.
+export function worldProfessionalScope(i = {}) {
+  const c = i.country ? String(i.country).toLowerCase() : undefined;
+  const t = i.task ? String(i.task) : undefined;
+  const countries = SCOPE_COUNTRIES.filter((x) => !c || x.id === c);
+  const tasks = SCOPE_TASKS.filter((x) => !t || x.id === t);
+  if (!countries.length || !tasks.length) return { error: "unknown country or task" };
+  const base = {
+    asOf: SCOPE_AS_OF,
+    coverage: { verified: scopeFilled(), total: scopeTotal },
+    statusLegend: { ...SCOPE_STATUS, unverified: "읽지 못한 칸. 추정하지 마세요." },
+    page: "https://tools.oiyo.net/ko/world-pro-scope-map/",
+    disclaimer: "법령 정보예요. 법률 자문이 아니에요. 칸마다 읽은 날과 출처가 다르니 일을 맡기기 전에 그 나라 공식 안내를 확인하세요.",
+  };
+  if (!c && !t) {
+    return { ...base, tasks: SCOPE_TASKS.map((x) => ({ id: x.id, name: x.name, group: x.group, desc: x.desc })), matrix: Object.fromEntries(SCOPE_COUNTRIES.map((x) => [x.id.toUpperCase(), Object.fromEntries(SCOPE_TASKS.map((k) => [k.id, SCOPE_CELLS[x.id][k.id]?.s ?? "unverified"]))])), next: "Call again with country or task for the titles, summaries and citations." };
+  }
+  const cells = [], unverified = [];
+  for (const x of countries) for (const k of tasks) {
+    const v = SCOPE_CELLS[x.id][k.id];
+    if (!v) { unverified.push({ country: x.id.toUpperCase(), task: k.id, taskName: k.name }); continue; }
+    cells.push({ country: x.id.toUpperCase(), countryName: x.name, task: k.id, taskName: k.name, status: v.s, statusLabel: SCOPE_STATUS[v.s], who: v.who, summary: v.ko, cite: v.cite, readFrom: SCOPE_FROM[v.from], ...(v.gap ? { notRead: v.gap } : {}) });
+  }
+  return { ...base, cells, unverified, ...(c ? { countryPage: `https://tools.oiyo.net/ko/pro-scope-${c}/` } : {}) };
 }

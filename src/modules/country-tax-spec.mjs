@@ -992,6 +992,12 @@ export const OFFICE_TOOLS = [
 
 // 각국 길잡이 (2026-11-22): 질문을 현지 도구·무료 창구·자격사 범위로 안내. 계산 아님.
 export const WORLD_INTAKE_TOOLS = [
+  fn("get_world_professional_scope",
+    "Who may do which professional work in 12 countries (KR, JP, US, UK, DE, FR, ES, CN, TW, SG, CA, AU): filing someone's taxes, tax advice, statutory audit, bookkeeping, payroll filings, labour dispute representation, court representation, registration, visa applications, administrative paperwork, patent filing, customs, real estate brokerage, appraisal, loss adjusting, investment advice and insurance sales. Each verified cell gives the status (licensed = only licensed or registered people, partial = conditional, open = no licence needed, half = scope read but exclusivity not read), the local title, a plain summary in Korean and the statute or official page it was read from. Cells listed under unverified were NOT read: say so and do not guess. Pass country for one country, task for one kind of work across countries, or neither for the status matrix. Legal information only, not advice.",
+    {
+      country: pick(["KR", "JP", "US", "UK", "DE", "FR", "ES", "CN", "TW", "SG", "CA", "AU"], "Country; leave out for all"),
+      task: pick(["taxFiling", "taxAdvice", "audit", "bookkeeping", "payroll", "labor", "litigation", "registry", "visa", "adminDocs", "patent", "customs", "realty", "appraisal", "adjusting", "finAdvice", "insSales"], "Kind of work; leave out for all"),
+    }),
   fn("start_world_law_intake",
     "Routes a tax, job-ending, renting, consumer or court question about Japan (JP), the United States (US; renting covers California and New York), France (FR), Spain (ES), mainland China (CN), the United Kingdom (UK; renting covers England), Taiwan (TW), Germany (DE) or Singapore (SG). Pass the question in the user's own language; returns the best-matching local OIYO tool (MCP tool name and tools.oiyo.net page in the local language), the free official help channel for that area, and for tax questions who may give paid tax advice in that country. Pass audience 'person' for someone's own job, home, purchase, claim, inheritance or residency, or 'pro' for running a business or advising one (filing calendars, penalties, appeals, depreciation, VAT, payroll cost, e-invoicing); every tool in the result is tagged with its audience. Routing and general information only: no legal or tax advice, no representation, no filing.",
     {
@@ -1064,6 +1070,7 @@ export const COUNTRY_TAX_ENDPOINTS = {
   check_cn_rental_contract_deposit: { path: "/v1/tenancy/cn", method: "POST" },
   check_tw_rental_deposit_termination: { path: "/v1/tenancy/tw", method: "POST" },
   start_world_law_intake: { path: "/v1/law/world/intake", method: "POST" },
+  get_world_professional_scope: { path: "/v1/law/world/professional-scope", method: "POST" },
   visit_practice_office: { path: "/v1/office/visit", method: "POST" },
   check_jp_cooling_off: { path: "/v1/consumer/jp", method: "POST" },
   check_uk_cancellation_period: { path: "/v1/consumer/uk", method: "POST" },
