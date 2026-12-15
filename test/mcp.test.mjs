@@ -626,6 +626,7 @@ test("get_kr_reference_values gives each value with its source and never marks a
   assert.deepEqual(krReferenceValues({ group: "wage", date: "2026-12-31" }).values.map((v) => v.number), [10320]);
   assert.equal(all.values.find((v) => v.id === "employment-rate-2027").status, "announced");
   assert.match(krReferenceValues({ group: "tax" }).values.find((v) => v.id === "income-tax-brackets").value, /10억 원 초과 45%$/);
+  assert.equal(krReferenceValues({ group: "vat" }).values.find((v) => v.id === "vat-deemed-input-restaurant").value, "9/109");
   assert.equal(krReferenceValues({ group: "x" }).error, "unknown group");
   assert.equal(krReferenceValues({ date: "2027" }).error, "date must be YYYY-MM-DD");
 });
