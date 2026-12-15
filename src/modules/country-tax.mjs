@@ -15,6 +15,7 @@ import { UK_TAX_AS_OF, UK_TAX_NOTE, ukAppealDeadlines, ukCapitalAllowances, ukIn
 import { TW_TAX_AS_OF, TW_TAX_NOTE, twAppealDeadlines, twBusinessTax, twDepreciation, twIncomeTax, twLateFee, twTaxCalendar } from "./vendor/tools-tax/tw-tax-pack-2026.mjs";
 import { intake as worldIntake } from "./vendor/tools-tax/world-law-intake-2026.mjs";
 import { CELLS as SCOPE_CELLS, COUNTRIES as SCOPE_COUNTRIES, TASKS as SCOPE_TASKS, STATUS_LABEL as SCOPE_STATUS, FROM_LABEL as SCOPE_FROM, SCOPE_AS_OF, filledCount as scopeFilled, totalCells as scopeTotal } from "./vendor/tools-tax/world-pro-scope.mjs";
+import { KR_LEDGER_AS_OF, LEDGER_GROUPS, LEDGER_STATUS, ledgerJson, ledgerState } from "./vendor/tools-tax/kr-value-ledger.mjs";
 import { twDebtClearance, esSecondChance, esInheritanceDeadline } from "./vendor/tools-tax/world-fresh-start-2026.mjs";
 import { jpCourtFee, deCourtFee } from "./vendor/tools-tax/world-court-fees-2026.mjs";
 import { jpOvertimeCheck, ukIrregularHoliday } from "./vendor/tools-tax/world-labor-practice-2026.mjs";
@@ -297,6 +298,7 @@ export function makeCountryTaxHandlers() {
     "/v1/consumer/us": (i) => con(EN, "ftc-cooling-off-rule-deadline", usCoolingOff(i)),
     "/v1/law/world/intake": (i) => ({ ...worldIntake(i), page: `${EN}world-law-guide/` }),
     "/v1/law/world/professional-scope": (i) => worldProfessionalScope(i),
+    "/v1/reference/kr/values": (i) => krReferenceValues(i),
     "/v1/office/visit": (i) => visitOffice(i),
     "/v1/kr/life-desk": (i) => {
       const full = (d) => ({ ...d, tools: d.tools.map((t) => ({ ...t, url: `${T}${t.href}` })) });
@@ -410,4 +412,22 @@ export function worldProfessionalScope(i = {}) {
     cells.push({ country: x.id.toUpperCase(), countryName: x.name, task: k.id, taskName: k.name, status: v.s, statusLabel: SCOPE_STATUS[v.s], who: v.who, summary: v.ko, cite: v.cite, readFrom: SCOPE_FROM[v.from], ...(v.gap ? { notRead: v.gap } : {}) });
   }
   return { ...base, cells, unverified, ...(c ? { countryPage: `https://tools.oiyo.net/ko/pro-scope-${c}/` } : {}) };
+}
+
+// 한국 기준값 원본 장부 (2026-12-15). 정본은 tools-oiyo src/data/kr-value-ledger.ts.
+// 장부에 없는 값은 돌려주지 않아요. 발표만 읽은 값은 status announced로 그대로 알려요.
+export function krReferenceValues(i = {}) {
+  const g = i.group ? String(i.group) : undefined;
+  const d = i.date ? String(i.date) : undefined;
+  if (g && !(g in LEDGER_GROUPS)) return { error: "unknown group" };
+  if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return { error: "date must be YYYY-MM-DD" };
+  const all = ledgerJson();
+  const values = all.values.filter((v) => (!g || v.group === g) && (!d || ledgerState(v, d) === "current")).map((v) => ({ ...v, groupName: LEDGER_GROUPS[v.group], statusLabel: LEDGER_STATUS[v.status] }));
+  return {
+    asOf: KR_LEDGER_AS_OF,
+    page: all.url,
+    statusLegend: LEDGER_STATUS,
+    values,
+    disclaimer: "근거 원문을 읽은 값만 실어요. announced는 발표만 확인한 값이라 확정이라고 말하지 마세요. 장부에 없는 값은 추정하지 마세요.",
+  };
 }

@@ -992,6 +992,12 @@ export const OFFICE_TOOLS = [
 
 // 각국 길잡이 (2026-11-22): 질문을 현지 도구·무료 창구·자격사 범위로 안내. 계산 아님.
 export const WORLD_INTAKE_TOOLS = [
+  fn("get_kr_reference_values",
+    "Korean reference values with the source each one was read from: minimum wage (2026 and 2027), national pension, health insurance, long-term care and employment insurance rates, pension income bounds, health premium caps, unemployment benefit daily cap and floor, parental leave pay cap. Every value carries the statute or notice name (basis), the official source URL, the date it was checked, its period (from/to), a cite URL on tools.oiyo.net, and a status: in-force, enacted (confirmed, not yet in force) or announced (a committee or ministry announcement was read but the decree or notice text was NOT, so say it is announced and not final). Pass group to narrow, or date (YYYY-MM-DD) to get only the values in force on that day. Values not in the list have not been verified here: do not guess them. Reference information, not advice.",
+    {
+      group: pick(["wage", "pension", "health", "employment", "leave"], "Value group; leave out for all"),
+      date: { type: "string", description: "YYYY-MM-DD; only values in force on this day", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+    }),
   fn("get_world_professional_scope",
     "Who may do which professional work in 12 countries (KR, JP, US, UK, DE, FR, ES, CN, TW, SG, CA, AU): filing someone's taxes, tax advice, statutory audit, bookkeeping, payroll filings, labour dispute representation, court representation, registration, visa applications, administrative paperwork, patent filing, customs, real estate brokerage, appraisal, loss adjusting, investment advice and insurance sales. Each verified cell gives the status (licensed = only licensed or registered people, partial = conditional, open = no licence needed, half = scope read but exclusivity not read), the local title, a plain summary in Korean and the statute or official page it was read from. Cells listed under unverified were NOT read: say so and do not guess. Pass country for one country, task for one kind of work across countries, or neither for the status matrix. Legal information only, not advice.",
     {
@@ -1071,6 +1077,7 @@ export const COUNTRY_TAX_ENDPOINTS = {
   check_tw_rental_deposit_termination: { path: "/v1/tenancy/tw", method: "POST" },
   start_world_law_intake: { path: "/v1/law/world/intake", method: "POST" },
   get_world_professional_scope: { path: "/v1/law/world/professional-scope", method: "POST" },
+  get_kr_reference_values: { path: "/v1/reference/kr/values", method: "POST" },
   visit_practice_office: { path: "/v1/office/visit", method: "POST" },
   check_jp_cooling_off: { path: "/v1/consumer/jp", method: "POST" },
   check_uk_cancellation_period: { path: "/v1/consumer/uk", method: "POST" },
