@@ -191,6 +191,7 @@ const fixtures = {
   check_tw_rental_deposit_termination: { rent: 20000, deposit: 50000 },
   start_world_law_intake: { country: "JP", question: "退去したのに敷金が返ってきません" },
   get_world_professional_scope: { country: "JP", task: "taxFiling" },
+  get_kr_reference_values: { group: "wage" },
   visit_practice_office: { country: "KR", room: "plan", lang: "ko" },
   find_kr_life_desk: { question: "다음 달에 퇴사해요" },
   prepare_kr_expert_visit: { question: "종합소득세 신고를 맡겨야 할까요" },
@@ -612,4 +613,18 @@ test("get_world_professional_scope returns read cells with citations and lists u
   assert.ok(us.unverified.length > 0);
   for (const c of us.cells) assert.ok(c.cite && c.summary);
   assert.equal(worldProfessionalScope({ country: "XX" }).error, "unknown country or task");
+});
+
+test("get_kr_reference_values gives each value with its source and never marks an announcement as final", async () => {
+  const { krReferenceValues } = await import("../src/modules/country-tax.mjs");
+  const all = krReferenceValues({});
+  assert.ok(all.values.length >= 15);
+  for (const v of all.values) { assert.match(v.url, /^https:/); assert.match(v.checked, /^\d{4}-\d{2}-\d{2}$/); assert.ok(v.basis && v.cite.endsWith(`#${v.id}`)); }
+  const wage = krReferenceValues({ group: "wage" });
+  assert.deepEqual(wage.values.map((v) => v.number), [10320, 10700]);
+  assert.deepEqual(krReferenceValues({ group: "wage", date: "2027-01-01" }).values.map((v) => v.number), [10700]);
+  assert.deepEqual(krReferenceValues({ group: "wage", date: "2026-12-31" }).values.map((v) => v.number), [10320]);
+  assert.equal(all.values.find((v) => v.id === "employment-rate-2027").status, "announced");
+  assert.equal(krReferenceValues({ group: "x" }).error, "unknown group");
+  assert.equal(krReferenceValues({ date: "2027" }).error, "date must be YYYY-MM-DD");
 });
