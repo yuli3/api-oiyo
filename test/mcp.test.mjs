@@ -618,13 +618,14 @@ test("get_world_professional_scope returns read cells with citations and lists u
 test("get_kr_reference_values gives each value with its source and never marks an announcement as final", async () => {
   const { krReferenceValues } = await import("../src/modules/country-tax.mjs");
   const all = krReferenceValues({});
-  assert.ok(all.values.length >= 15);
+  assert.ok(all.values.length >= 25);
   for (const v of all.values) { assert.match(v.url, /^https:/); assert.match(v.checked, /^\d{4}-\d{2}-\d{2}$/); assert.ok(v.basis && v.cite.endsWith(`#${v.id}`)); }
   const wage = krReferenceValues({ group: "wage" });
   assert.deepEqual(wage.values.map((v) => v.number), [10320, 10700]);
   assert.deepEqual(krReferenceValues({ group: "wage", date: "2027-01-01" }).values.map((v) => v.number), [10700]);
   assert.deepEqual(krReferenceValues({ group: "wage", date: "2026-12-31" }).values.map((v) => v.number), [10320]);
   assert.equal(all.values.find((v) => v.id === "employment-rate-2027").status, "announced");
+  assert.match(krReferenceValues({ group: "tax" }).values.find((v) => v.id === "income-tax-brackets").value, /10억 원 초과 45%$/);
   assert.equal(krReferenceValues({ group: "x" }).error, "unknown group");
   assert.equal(krReferenceValues({ date: "2027" }).error, "date must be YYYY-MM-DD");
 });
