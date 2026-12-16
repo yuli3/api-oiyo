@@ -14,7 +14,7 @@ import { ES_TAX_AS_OF, ES_TAX_NOTE, esAmortizacion, esAutonomo, esIva, esPlazos,
 import { UK_TAX_AS_OF, UK_TAX_NOTE, ukAppealDeadlines, ukCapitalAllowances, ukInterest, ukSaPenalties, ukSelfEmployed, ukTaxCalendar, ukVatCheck } from "./vendor/tools-tax/uk-tax-pack-2026.mjs";
 import { TW_TAX_AS_OF, TW_TAX_NOTE, twAppealDeadlines, twBusinessTax, twDepreciation, twIncomeTax, twLateFee, twTaxCalendar } from "./vendor/tools-tax/tw-tax-pack-2026.mjs";
 import { intake as worldIntake } from "./vendor/tools-tax/world-law-intake-2026.mjs";
-import { CELLS as SCOPE_CELLS, COUNTRIES as SCOPE_COUNTRIES, TASKS as SCOPE_TASKS, STATUS_LABEL as SCOPE_STATUS, FROM_LABEL as SCOPE_FROM, SCOPE_AS_OF, filledCount as scopeFilled, totalCells as scopeTotal, registersFor as scopeRegisters, selfHelpFor as scopeSelfHelp } from "./vendor/tools-tax/world-pro-scope.mjs";
+import { CELLS as SCOPE_CELLS, COUNTRIES as SCOPE_COUNTRIES, TASKS as SCOPE_TASKS, STATUS_LABEL as SCOPE_STATUS, FROM_LABEL as SCOPE_FROM, SCOPE_AS_OF, filledCount as scopeFilled, totalCells as scopeTotal, registersFor as scopeRegisters, selfHelpFor as scopeSelfHelp, sourcesFor as scopeSources, CHANNEL_KIND as SCOPE_CHANNEL } from "./vendor/tools-tax/world-pro-scope.mjs";
 import { KR_LEDGER_AS_OF, LEDGER_GROUPS, LEDGER_STATUS, ledgerJson, ledgerState } from "./vendor/tools-tax/kr-value-ledger.mjs";
 import { twDebtClearance, esSecondChance, esInheritanceDeadline } from "./vendor/tools-tax/world-fresh-start-2026.mjs";
 import { jpCourtFee, deCourtFee } from "./vendor/tools-tax/world-court-fees-2026.mjs";
@@ -400,7 +400,7 @@ export function worldProfessionalScope(i = {}) {
     coverage: { verified: scopeFilled(), total: scopeTotal },
     statusLegend: { ...SCOPE_STATUS, unverified: "읽지 못한 칸. 추정하지 마세요." },
     page: "https://tools.oiyo.net/ko/world-pro-scope-map/",
-    disclaimer: "법령 정보예요. 법률 자문이 아니에요. 칸마다 읽은 날과 출처가 다르니 일을 맡기기 전에 그 나라 공식 안내를 확인하세요. checkRegister가 있으면 맡길 사람이 그 공식 명부에 등록돼 있는지 먼저 확인하라고 안내하세요. doItYourself가 있으면 본인이 직접 하거나 무료로 도움받는 공식 창구도 함께 알려 주세요.",
+    disclaimer: "법령 정보예요. 법률 자문이 아니에요. 칸마다 읽은 날과 출처가 다르니 일을 맡기기 전에 그 나라 공식 안내를 확인하세요. checkRegister가 있으면 맡길 사람이 그 공식 명부에 등록돼 있는지 먼저 확인하라고 안내하세요. doItYourself가 있으면 본인이 직접 하거나 무료로 도움받는 공식 창구도 함께 알려 주세요. 답할 때 sources(공식 원문 주소)를 출처로 밝히고, channels(전화·방문·온라인 창구)가 있으면 빠짐없이 전해 주세요.",
   };
   if (!c && !t) {
     return { ...base, tasks: SCOPE_TASKS.map((x) => ({ id: x.id, name: x.name, group: x.group, desc: x.desc })), matrix: Object.fromEntries(SCOPE_COUNTRIES.map((x) => [x.id.toUpperCase(), Object.fromEntries(SCOPE_TASKS.map((k) => [k.id, SCOPE_CELLS[x.id][k.id]?.s ?? "unverified"]))])), next: "Call again with country or task for the titles, summaries and citations." };
@@ -409,7 +409,7 @@ export function worldProfessionalScope(i = {}) {
   for (const x of countries) for (const k of tasks) {
     const v = SCOPE_CELLS[x.id][k.id];
     if (!v) { unverified.push({ country: x.id.toUpperCase(), task: k.id, taskName: k.name }); continue; }
-    cells.push({ country: x.id.toUpperCase(), countryName: x.name, task: k.id, taskName: k.name, status: v.s, statusLabel: SCOPE_STATUS[v.s], who: v.who, summary: v.ko, cite: v.cite, readFrom: SCOPE_FROM[v.from], ...(v.gap ? { notRead: v.gap } : {}), ...((r) => (r.length ? { checkRegister: r.map(({ name, by, url, checked }) => ({ name, by, url, checked })) } : {}))(scopeRegisters(x.id, k.id)), ...((r) => (r.length ? { doItYourself: r.map(({ name, by, url, what, free, checked }) => ({ name, by, url, what, free, checked })) } : {}))(scopeSelfHelp(x.id, k.id)) });
+    cells.push({ country: x.id.toUpperCase(), countryName: x.name, task: k.id, taskName: k.name, status: v.s, statusLabel: SCOPE_STATUS[v.s], who: v.who, summary: v.ko, cite: v.cite, ...((r) => (r.length ? { sources: r } : {}))(scopeSources(x.id, k.id)), readFrom: SCOPE_FROM[v.from], ...(v.gap ? { notRead: v.gap } : {}), ...((r) => (r.length ? { checkRegister: r.map(({ name, by, url, checked }) => ({ name, by, url, checked })) } : {}))(scopeRegisters(x.id, k.id)), ...((r) => (r.length ? { doItYourself: r.map(({ name, by, url, what, free, checked, channels }) => ({ name, by, url, what, free, checked, ...(channels ? { channels: channels.map((ch) => ({ ...ch, kindLabel: SCOPE_CHANNEL[ch.kind] })) } : {}) })) } : {}))(scopeSelfHelp(x.id, k.id)) });
   }
   return { ...base, cells, unverified, ...(c ? { countryPage: `https://tools.oiyo.net/ko/pro-scope-${c}/` } : {}) };
 }
