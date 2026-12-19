@@ -7,6 +7,8 @@ const TOOLS = "https://tools.oiyo.net/ko/";
 
 export const SOURCE_PAGES = Object.freeze({
   find_oiyo_tools: TOOLS,
+  list_kr_life_themes: TOOLS,
+  get_kr_public_jobs_guide: `${TOOLS}public-jobs/`,
   get_kr_minimum_wage: `${TOOLS}salary-calculator/`,
   get_kr_holidays: `${TOOLS}business-day-checker/`,
   check_kr_business_day: `${TOOLS}business-day-checker/`,

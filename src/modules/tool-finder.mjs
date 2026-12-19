@@ -9,6 +9,7 @@
 import { TOOLS_SPEC, TOOL_ENDPOINTS } from "./tools-spec.mjs";
 import { SOURCE_PAGES } from "./source-pages.mjs";
 import { FINDER_ENDPOINTS, FINDER_TOOL_NAME } from "./tool-finder-spec.mjs";
+import { handleLifeThemesCatalog } from "./life-themes-catalog.mjs";
 
 // Korean everyday words → tokens that appear in tool names. Only words whose tool-name form is not
 // already in the Korean description text need to be here.
@@ -153,6 +154,8 @@ export function findTools(question, limit = 5) {
 }
 
 export async function handleToolFinder(request, url, headers) {
+  const catalogResponse = handleLifeThemesCatalog(request, url, headers);
+  if (catalogResponse) return catalogResponse;
   if (url.pathname !== FINDER_ENDPOINTS[FINDER_TOOL_NAME].path) return null;
   if (request.method !== "POST") {
     return Response.json({ error: "method_not_allowed" }, { status: 405, headers: { ...headers, Allow: "POST" } });
