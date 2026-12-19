@@ -7,6 +7,8 @@ import { SOURCE_PAGES, mcpMedium, sourcePageUrl } from "../src/modules/source-pa
 
 const fixtures = {
   find_oiyo_tools: { question: "퇴직금이랑 실업급여 얼마 받아요?" },
+  list_kr_life_themes: { query: "노후 대비" },
+  get_kr_public_jobs_guide: { region: "서울", keyword: "AI" },
   get_kr_minimum_wage: { year: 2027 },
   get_kr_holidays: { year: 2026 },
   check_kr_business_day: { date: "2026-10-16" },
