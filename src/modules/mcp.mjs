@@ -59,47 +59,93 @@ export function toolTitle(name) {
   return words.join(" ");
 }
 
+const TOOLS_BY_NAME = new Map(TOOLS_SPEC.tools.map(({ function: tool }) => [tool.name, tool]));
+const TOOL_NAME = z.string().max(80).regex(/^[a-z0-9_]+$/);
+const unknownTool = (name) => ({
+  content: [{ type: "text", text: JSON.stringify({ error: "unknown_tool", name, hint: "Call find_oiyo_tools with the question to get valid tool names." }) }],
+  structuredContent: { error: "unknown_tool", name }, isError: true,
+});
+const GATEWAY_ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
+// 2026-12-21: /mcp/lite gateway (see mcp-profiles.mjs). Arguments are checked with the exact schema the
+// full server registers, so a call through run_oiyo_tool can never accept what /mcp would refuse.
+function registerGateway(server, runTool) {
+  server.registerTool("describe_oiyo_tool", {
+    title: "Describe OIYO tool",
+    description: "Returns the full description and JSON input schema of up to 5 OIYO tools by exact name (names come from find_oiyo_tools). Read this before run_oiyo_tool. No calculation.",
+    inputSchema: z.strictObject({ names: z.array(TOOL_NAME).min(1).max(5).describe("Exact tool names, e.g. ['calculate_severance_pay']") }),
+    annotations: { title: "Describe OIYO tool", ...GATEWAY_ANNOTATIONS },
+  }, async ({ names }) => {
+    const tools = names.map((name) => {
+      const tool = TOOLS_BY_NAME.get(name);
+      return tool ? { name, description: tool.description, inputSchema: tool.parameters } : { name, error: "unknown_tool" };
+    });
+    const structured = { tools };
+    return { content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured, isError: tools.every((t) => t.error) };
+  });
+  server.registerTool("run_oiyo_tool", {
+    title: "Run OIYO tool",
+    description: "Runs one OIYO calculation tool by exact name with its arguments (schema from describe_oiyo_tool). Same formulas, validation and result as calling that tool on the full OIYO MCP server. Read-only, deterministic, no LLM.",
+    inputSchema: z.strictObject({
+      name: TOOL_NAME.describe("Exact tool name from find_oiyo_tools"),
+      arguments: z.record(z.string(), z.unknown()).describe("The tool's own arguments as an object"),
+    }),
+    annotations: { title: "Run OIYO tool", ...GATEWAY_ANNOTATIONS },
+  }, async ({ name, arguments: args }) => {
+    const tool = TOOLS_BY_NAME.get(name);
+    if (!tool) return unknownTool(name);
+    const parsed = inputSchema(tool.parameters).safeParse(args);
+    if (!parsed.success) {
+      const issues = parsed.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }));
+      return { content: [{ type: "text", text: JSON.stringify({ error: "invalid_arguments", name, issues }) }], structuredContent: { error: "invalid_arguments", name, issues }, isError: true };
+    }
+    return runTool(tool, parsed.data);
+  });
+}
+
 export function createCalculationServer(dispatch, medium = "unknown", profileName = null) {
   const profile = profileName ? MCP_PROFILES[profileName] : null;
   if (profileName && !profile) throw new Error("Unknown MCP profile");
   const allowed = profile ? new Set(profile.tools) : null;
   const server = new McpServer({ name: profile ? profile.serverName : "oiyo-calculations", version: TOOLS_SPEC.version });
+  const runTool = async (tool, args) => {
+    const endpoint = TOOL_ENDPOINTS[tool.name];
+    // 2026-10-25: route through the in-process REST dispatcher, never public HTTP,
+    // so MCP cannot acquire a second formula or send birth/financial inputs elsewhere.
+    const url = new URL(endpoint.path, "https://api.oiyo.net");
+    const options = { method: endpoint.method || "GET" };
+    if (options.method === "POST") {
+      options.headers = { "Content-Type": "application/json" };
+      options.body = JSON.stringify(args);
+    } else {
+      for (const [key, value] of Object.entries(args)) url.searchParams.set(key, String(value));
+    }
+    const response = await dispatch(new Request(url, options));
+    const result = await response.json();
+    if (!response.ok) {
+      return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result, isError: true };
+    }
+    // Additive field only: every REST field stays byte-for-byte the same (see test/mcp.test.mjs).
+    const sourcePage = sourcePageUrl(tool.name, medium);
+    const structured = { ...result, sourcePage };
+    return {
+      content: [
+        { type: "text", text: JSON.stringify(structured) },
+        { type: "text", text: `Interactive calculator (Korean, OIYO): ${sourcePage}` },
+      ],
+      structuredContent: structured, isError: false,
+    };
+  };
   for (const { function: tool } of TOOLS_SPEC.tools) {
     if (allowed && !allowed.has(tool.name)) continue;
-    const endpoint = TOOL_ENDPOINTS[tool.name];
-    if (!endpoint) throw new Error("Tool endpoint missing");
+    if (!TOOL_ENDPOINTS[tool.name]) throw new Error("Tool endpoint missing");
     server.registerTool(tool.name, {
       title: toolTitle(tool.name), description: tool.description,
       inputSchema: inputSchema(tool.parameters),
       annotations: { title: toolTitle(tool.name), readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    }, async (args) => {
-      // 2026-10-25: route through the in-process REST dispatcher, never public HTTP,
-      // so MCP cannot acquire a second formula or send birth/financial inputs elsewhere.
-      const url = new URL(endpoint.path, "https://api.oiyo.net");
-      const options = { method: endpoint.method || "GET" };
-      if (options.method === "POST") {
-        options.headers = { "Content-Type": "application/json" };
-        options.body = JSON.stringify(args);
-      } else {
-        for (const [key, value] of Object.entries(args)) url.searchParams.set(key, String(value));
-      }
-      const response = await dispatch(new Request(url, options));
-      const result = await response.json();
-      if (!response.ok) {
-        return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result, isError: true };
-      }
-      // Additive field only: every REST field stays byte-for-byte the same (see test/mcp.test.mjs).
-      const sourcePage = sourcePageUrl(tool.name, medium);
-      const structured = { ...result, sourcePage };
-      return {
-        content: [
-          { type: "text", text: JSON.stringify(structured) },
-          { type: "text", text: `Interactive calculator (Korean, OIYO): ${sourcePage}` },
-        ],
-        structuredContent: structured, isError: false,
-      };
-    });
+    }, (args) => runTool(tool, args));
   }
+  if (profile?.gateway) registerGateway(server, runTool);
   return server;
 }
 

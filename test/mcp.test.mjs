@@ -632,3 +632,37 @@ test("get_kr_reference_values gives each value with its source and never marks a
   assert.equal(krReferenceValues({ group: "x" }).error, "unknown group");
   assert.equal(krReferenceValues({ date: "2027" }).error, "date must be YYYY-MM-DD");
 });
+
+test("/mcp/lite lists four tools and runs any catalog tool with the same result as /mcp", async () => {
+  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "node", "MCP-Protocol-Version": "2025-06-18" };
+  const parse = async (response) => { const text = await response.text(); return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+  const post = (path, body) => worker.fetch(new Request(`https://api.oiyo.net${path}`, { method: "POST", headers, body: JSON.stringify(body) }));
+  const init = await parse(await post("/mcp/lite", { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }));
+  assert.equal(init.result.serverInfo.name, "oiyo-lite");
+  const lite = await post("/mcp/lite/", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
+  const liteText = await lite.clone().text();
+  const list = await parse(lite);
+  assert.deepEqual(list.result.tools.map(t => t.name).sort(), ["describe_oiyo_tool", "find_oiyo_tools", "list_kr_life_themes", "run_oiyo_tool"]);
+  const fullText = await (await post("/mcp", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} })).text();
+  assert.ok(liteText.length * 50 < fullText.length, `lite tools/list ${liteText.length} chars vs full ${fullText.length}`);
+
+  const call = (path, name, args) => post(path, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: args } });
+  const described = await parse(await call("/mcp/lite", "describe_oiyo_tool", { names: ["calculate_severance_pay", "no_such_tool"] }));
+  const [known, unknown] = described.result.structuredContent.tools;
+  assert.deepEqual(known.inputSchema, TOOLS_SPEC.tools.find(t => t.function.name === "calculate_severance_pay").function.parameters);
+  assert.equal(unknown.error, "unknown_tool");
+
+  for (const name of ["calculate_severance_pay", "calculate_jp_take_home", "calculate_kr_work_child_incentive"]) {
+    const viaLite = await parse(await call("/mcp/lite", "run_oiyo_tool", { name, arguments: fixtures[name] }));
+    const direct = await parse(await call("/mcp", name, fixtures[name]));
+    assert.equal(viaLite.result.isError, false, name);
+    assert.deepEqual(viaLite.result.structuredContent, direct.result.structuredContent, name);
+  }
+  const bad = await parse(await call("/mcp/lite", "run_oiyo_tool", { name: "calculate_severance_pay", arguments: { ...fixtures.calculate_severance_pay, surprise: 1 } }));
+  assert.equal(bad.result.isError, true);
+  assert.equal(bad.result.structuredContent.error, "invalid_arguments", "unknown keys are refused exactly as on /mcp");
+  const missing = await parse(await call("/mcp/lite", "run_oiyo_tool", { name: "not_a_tool", arguments: {} }));
+  assert.equal(missing.result.structuredContent.error, "unknown_tool");
+  const hidden = await parse(await call("/mcp/lite", "calculate_severance_pay", fixtures.calculate_severance_pay));
+  assert.ok(hidden.error || hidden.result?.isError, "catalog tools are reached only through run_oiyo_tool");
+});
