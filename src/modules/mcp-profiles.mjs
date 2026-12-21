@@ -46,6 +46,17 @@ export const MCP_PROFILES = {
       "diagnose_hug_guarantee",
     ],
   },
+  // 2026-12-21: the full /mcp lists 360+ tools (~480k characters of schemas) on every tools/list, which
+  // can cost a client more context than the question. REA (morluto/rea) loads tools on demand for the
+  // same reason. This server is stateless (no per-connection tools/list_changed), so lite lists only the
+  // finder plus two gateway tools: describe_oiyo_tool returns full input schemas, run_oiyo_tool runs any
+  // catalog tool with the same schema check and the same in-process dispatcher as /mcp.
+  lite: {
+    serverName: "oiyo-lite",
+    paths: ["/mcp/lite", "/mcp/lite/"],
+    gateway: true,
+    tools: ["find_oiyo_tools", "list_kr_life_themes"],
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],
