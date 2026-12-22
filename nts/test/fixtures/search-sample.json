@@ -1,0 +1,176 @@
+{
+ "status": "SUCCESS",
+ "message": null,
+ "data": {
+  "ASEISA001MR01": {
+   "searchResultVO": {
+    "debugMsg": "search server 10.10.1.2:7000",
+    "collectionList": [
+     {
+      "nameEn": "question",
+      "nameKr": "질의",
+      "totalCount": 213,
+      "resultList": [
+       {
+        "FRS_RGT_DTM": "20090728150500",
+        "NTST_TLAW_CL_NM": "법인세",
+        "NTST_DCM_SRCS_ORGN_CL_CD": "01",
+        "DOC_ID": "010000000000094680",
+        "GIST_CNTN": "조세감면규제법에 의한 각 중앙회의 기부금 손금산입<!HS>한도<!HE>초과액은 <!HS>접대비<!HE>한도 미달액 범위내에서 손금산입하는 것임",
+        "LBL1_TTL": "질의회신",
+        "NTST_DCM_CL_NM": "질의",
+        "MAIN_ID": "001_02",
+        "CNTN": "귀 질의의 경우 조세감면규제법 별표중 제34호 내지 제36호의 법인의 지정기부금 손금산입한도액은 조세감면규제법시행규칙 제16조의2에 의하는 것이며 동 손금산입<!HS>한도<!HE>초과액은 법인세법 제18조의2 규정에 의한 <!HS>접대비<!HE>에 미달하는 금액이 있는 경우에는 그 미달하는 금액의 범위내에서 이를 당해 사업년도의 소득금액계산상 손금에 산입하는 것임.",
+        "BSAF_RFK_NO2": "",
+        "NTST_FLE_ID": "100000000001335820",
+        "DCM_RGT_DTM_S": "19850422",
+        "NTST_DCM_RPLY_CNTN": "",
+        "NTST_DCM_DSCM_CNTN": "법인22601-1201",
+        "TTL": "○○중앙회의 기부금 <!HS>한도<!HE>초과액을 <!HS>접대비<!HE> <!HS>한도<!HE>미달액의 범위내 손금산입 여부",
+        "FILE_CN": "1. 질의내용 요약 ○ 조감법 제49조 제7항 ...",
+        "DCM_RGT_DTM": "19850422000000",
+        "BSAF_RFK_NO1": "",
+        "BSAF_RFK_NO3": "",
+        "NTST_DCM_DCS_CL_NM": ""
+       },
+       {
+        "FRS_RGT_DTM": "20230515143300",
+        "NTST_TLAW_CL_NM": "조세특례",
+        "NTST_DCM_SRCS_ORGN_CL_CD": "01",
+        "DOC_ID": "010000000000574868",
+        "GIST_CNTN": "통산 물적시설이 없는 인적용역사업자는 소득세법 제35조에 규정된 <!HS>접대비<!HE> 기본<!HS>한도<!HE>금액 산정시 중소기업에 해당하지 아니하는 것임",
+        "LBL1_TTL": "사전답변",
+        "NTST_DCM_CL_NM": "사전",
+        "MAIN_ID": "001_01",
+        "CNTN": "귀 사전답변 신청에 대하여는 기획재정부의 해석(기획재정부 소득세제과-19, 2023.1.4.)을 참고하시기 바랍니다.",
+        "NTST_FLE_ID": "100000000000815441",
+        "DCM_RGT_DTM_S": "20230110",
+        "NTST_DCM_RPLY_CNTN": "법규과-73",
+        "NTST_DCM_DSCM_CNTN": "사전-2020-법규소득-0419",
+        "TTL": "인적용역사업자의 <!HS>접대비<!HE> 기본<!HS>한도<!HE>금액 산정",
+        "FILE_CN": "...<!HS>접대비<!HE> 3. ...",
+        "DCM_RGT_DTM": "20230110000000",
+        "BSAF_RFK_NO1": "",
+        "BSAF_RFK_NO2": "",
+        "BSAF_RFK_NO3": "",
+        "NTST_DCM_DCS_CL_NM": ""
+       },
+       {
+        "BSAF_RFK_NO1": "ZZ^ZZ^기획재정부 조세정책과-1837^20230905^010000000000575089",
+        "FRS_RGT_DTM": "20261110083610",
+        "NTST_TLAW_CL_NM": "조세특례",
+        "NTST_DCM_SRCS_ORGN_CL_CD": "",
+        "NTST_ITRP_MNTC_CL_CD": "01",
+        "DOC_ID": "200000000000000149",
+        "GIST_CNTN": "",
+        "LBL1_TTL": "세법해석정비",
+        "NTST_DCM_CL_NM": "정비",
+        "NTST_ITRP_MNTC_RSN_CL_CD": "11",
+        "MAIN_ID": "002_01",
+        "CNTN": "재정경제부에서 종전<!HS>해석<!HE>을 변경하는 경우",
+        "BSAF_RFK_NO3": "",
+        "BSAF_RFK_NO2": "ZZ^ZZ^서면-2021-법령해석법인-1922^20210616^010000000000514814",
+        "NTST_FLE_ID": "",
+        "BSAF_RFK_NO2_S": "<!HS>서면<!HE>-<!HS>2021<!HE>-<!HS>법령해석법인<!HE>-<!HS>1922<!HE>",
+        "DCM_RGT_DTM_S": "",
+        "NTST_DCM_DSCM_CNTN": "",
+        "TTL": "개인사업자가 사업의 포괄양수도 방법으로 <!HS>법인<!HE>전환함으로써 종전 사업의 상시근로자를 승계한 경우 상시근로자수 계산방법",
+        "FILE_CN": "",
+        "BSAF_RFK_NO1_S": "기획재정부 조세정책과-1837",
+        "DCM_RGT_DTM": "20261110083610",
+        "NTST_DCM_DCS_CL_NM": ""
+       }
+      ]
+     },
+     {
+      "nameEn": "precedent",
+      "nameKr": "판례",
+      "totalCount": 818,
+      "resultList": [
+       {
+        "NTST_TLAW_CL_NM": "법인세",
+        "NTST_DCM_SRCS_ORGN_CL_CD": "04",
+        "DOC_ID": "000000000000236381",
+        "GIST_CNTN": "청구법인이 제품단가를 재조정 해 준 것은 거래관행에 부합하는 것으로 보이는 점 등에 비추어 ... 손금불산입한 처분은 잘못이 있음",
+        "LBL1_TTL": "심판청구",
+        "NTST_DCM_CL_NM": "심판",
+        "MAIN_ID": "001_08",
+        "CNTN": "결정 내용은 붙임과 같습니다.",
+        "NTST_FLE_ID": "100000000001053311",
+        "DCM_RGT_DTM_S": "20160616",
+        "NTST_DCM_DSCM_CNTN": "조심-2016-중-0233",
+        "TTL": "청구법인이 흑색잉크를 저가공급한 것에 대하여 <!HS>접대비<!HE>로 보아 <!HS>한도<!HE>초과액을 손금불산입한 처분의 당부 등",
+        "FILE_CN": "...<!HS>접대비<!HE>로 보아 ...",
+        "NTST_DCM_DCS_CL_NM": "인용",
+        "DCM_RGT_DTM": "20160616000000",
+        "BSAF_RFK_NO1": "",
+        "BSAF_RFK_NO2": "",
+        "BSAF_RFK_NO3": ""
+       }
+      ]
+     },
+     {
+      "nameEn": "statute",
+      "nameKr": "법령",
+      "totalCount": 15,
+      "resultList": [
+       {
+        "STTT_CL_NM": "집행기준",
+        "DOC_ID": "100000000000001565_2026_2026267",
+        "LBL1_TTL": "집행기준",
+        "MAIN_ID": "BM001_05",
+        "LBL2_TTL": "소득세법",
+        "NM": "소득세법",
+        "TEXT_KRN_CNTN": "",
+        "TEXT_KRN_NM": "41-0-1\t <!HS>부당행위계산<!HE>",
+        "TLAW_CL_CD": "106",
+        "PMG_DT": "20260101",
+        "DCM_RGT_DTM": ""
+       }
+      ]
+     },
+     {
+      "nameEn": "hometaxCnslThan",
+      "nameKr": "홈택스 상담사례",
+      "totalCount": 3,
+      "resultList": [
+       {
+        "FRS_RGT_DTM": "20230308155154",
+        "ANSWER_STD_CONTENT": "1회 <!HS>접대비<!HE> 사용 금액에 대한 <!HS>한도<!HE>와 관련된 별도의 규정은 없으며, ... 증빙으로 수취하여야 합니다.",
+        "DOC_ID": "1453",
+        "STD_TITLE": "1회 <!HS>접대비<!HE> <!HS>한도<!HE> 및 <!HS>접대비<!HE>의 정규영수증 수취의무",
+        "LBL1_TTL": "홈택스 상담사례",
+        "VIEW_CNT": "17498",
+        "REGST_DT": "20230308155154",
+        "MAIN_ID": "001_01",
+        "REQ_TP_NM": "법인세-손금",
+        "DCM_RGT_DTM": "20230308155154"
+       }
+      ]
+     },
+     {
+      "nameEn": "formerLibrary",
+      "nameKr": "전자도서관",
+      "totalCount": 62,
+      "resultList": [
+       {
+        "FRS_RGT_DTM": "20221028000000",
+        "NTST_JRSD_DNO_NM": "법규과",
+        "STTT_CL_NM": "책자",
+        "FILE_CN": "...<!HS>한도<!HE>초과액 ∙ 기부금 ...",
+        "PLCN_DT": "20221028",
+        "DOC_ID": "511100000000000003_511100000027_701364",
+        "LBL1_TTL": "발간책자",
+        "NTST_PLCN_BK_TTL": "법인세 집행기준",
+        "DCM_RGT_DTM": "20221028000000",
+        "NTST_FLE_ID": "300000000000839554",
+        "NM": "법인세 집행기준 2022.10.28",
+        "MAIN_ID": "BM051_00"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

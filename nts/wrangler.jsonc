@@ -1,0 +1,13 @@
+{
+  // OIYO 국세청 MCP. api.oiyo.net 본체(../wrangler.jsonc)와 다른 Worker다.
+  "name": "oiyo-nts-mcp",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-22",
+  "workers_dev": true,
+  "routes": [{ "pattern": "nts.oiyo.net", "custom_domain": true }],
+  // 국세청 국세법령정보시스템은 한국에서 접속 확인됨(2026-12-22). 미국 등 먼 곳에서 돌면 막히거나 느릴 수 있어 서울 근처에 둔다.
+  "placement": { "region": "aws:ap-northeast-2" },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "2312", "simple": { "limit": 60, "period": 60 } }]
+  // 비밀값: DATA_GO_KR_KEY (공공데이터포털 인증키, `wrangler secret put DATA_GO_KR_KEY`). 없으면 사업자번호 형식 검사만 한다.
+}
