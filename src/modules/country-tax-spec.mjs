@@ -1239,6 +1239,12 @@ export const COUNTRY_TAX_ENDPOINTS = {
   calculate_au_redundancy_pay: { path: "/v1/gap/au/redundancy-pay", method: "POST" },
   check_au_gst_registration: { path: "/v1/gap/au/gst-registration", method: "POST" },
   check_au_rental_bond: { path: "/v1/gap/au/rental-bond", method: "POST" },
+  check_fr_minimum_wage: { path: "/v1/min-wage/fr", method: "POST" },
+  check_es_minimum_wage: { path: "/v1/min-wage/es", method: "POST" },
+  check_cn_minimum_wage: { path: "/v1/min-wage/cn", method: "POST" },
+  check_tw_minimum_wage: { path: "/v1/min-wage/tw", method: "POST" },
+  check_ca_minimum_wage: { path: "/v1/min-wage/ca", method: "POST" },
+  check_au_minimum_wage: { path: "/v1/min-wage/au", method: "POST" },
   calculate_sg_stamp_duty: { path: "/v1/gap/sg/stamp-duty", method: "POST" },
   get_sg_tax_calendar: { path: "/v1/gap/sg/tax-calendar", method: "POST" },
   calculate_sg_tdsr: { path: "/v1/gap/sg/tdsr", method: "POST" },
@@ -1391,4 +1397,20 @@ export const GAP_TOOLS = [
   fn("calculate_sg_tdsr", `Singapore TDSR (55%) and MSR (30%) for a property loan: income after the 30% haircut on variable and rental income, the 4% (residential) or 5% test rate floor, and the largest loan that fits (MAS). ${GAP}`,
     { fixedIncome: num("Fixed gross monthly income (SGD)"), variableIncome: num("Variable monthly income, average (SGD)"), rentalIncome: num("Rental income per month (SGD)"), otherDebts: num("Other monthly debt repayments (SGD)"), otherPropertyLoans: num("Other property loan instalments per month (SGD)"), loan: num("Loan wanted (SGD)"), ratePct: num("Loan interest rate %", 0, 20), years: int("Loan tenure in years", 1, 35), residential: yes("Residential property"), msrApplies: yes("HDB flat or executive condominium within its minimum occupation period") }, ["fixedIncome", "years"]),
 ];
-export const COUNTRY_TAX_TOOLS = [...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+// 최저임금 6나라 (2026-12-23, 나라 × 분야 채우기 1묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-minimum-wage-2026.ts.
+const MW = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026; values that could not be verified return null and are not computed. General information only, not legal advice.";
+export const MIN_WAGE_TOOLS = [
+  fn("check_fr_minimum_wage", `France SMIC check: 12.02 EUR gross an hour from 1 January 2026, 12.51 EUR from 1 December 2026 (1,897.35 EUR a month for 35 hours), Mayotte 9.33 / 9.71 EUR, with the monthly minimum for the weekly hours given and the shortfall of an hourly or monthly gross wage. Branch minimums are not checked. ${MW}`,
+    { date: date("Date to check (default today)"), mayotte: yes("Work in Mayotte"), hourly: num("Hourly gross wage (EUR)"), monthly: num("Monthly gross wage (EUR), if no hourly wage"), hoursPerWeek: num("Hours per week (default 35)", 0, 80) }),
+  fn("check_es_minimum_wage", `Spain SMI check in annual terms (Real Decreto art. 3): 2026 1,221 EUR a month in 14 payments, 17,094 EUR a year (RD 126/2026); 2027 1,286 EUR, 18,004 EUR (RD 1013/2026); pro rata for part-time; also the hourly rate for domestic work and the daily rate for temporary workers. Collective agreements are not checked. ${MW}`,
+    { year: int("Year: 2026 or 2027", 2026, 2027), annualGross: num("Gross annual salary including extra payments (EUR)"), jornadaPct: num("Working time as a percentage of full time (default 100)", 0, 100) }),
+  fn("check_cn_minimum_wage", `China minimum wage check under 最低工资规定 (劳动和社会保障部令第21号): monthly standard for full-time, hourly for part-time (art. 5); overtime pay, special-condition allowances and statutory welfare are excluded before comparing (art. 12); back pay and 1 to 5 times compensation (art. 13). The local standard is typed by the user (provinces set it). ${MW}`,
+    { fullTime: yes("Full-time employee (monthly standard); false = part-time (hourly)"), localStandard: num("Local minimum wage standard (CNY per month, or per hour for part-time)"), wage: num("Wage paid for the month, or per hour (CNY)"), overtimePay: num("Overtime pay included in it (CNY)"), specialAllowances: num("Night, high-temperature and other special allowances included (CNY)"), welfare: num("Statutory welfare included (CNY)"), monthsOwed: int("Months the shortfall lasted", 1, 120) }, ["localStandard", "wage"]),
+  fn("check_tw_minimum_wage", `Taiwan minimum wage check: 2026 (民國115年) NT$29,500 a month and NT$196 an hour; from 1 January 2027 NT$30,900 and NT$205 (approved by the Executive Yuan on 14 Oct 2026). Give a monthly or hourly wage. ${MW}`,
+    { date: date("Date to check (default today)"), monthly: num("Monthly wage (TWD)"), hourly: num("Hourly wage (TWD), if no monthly wage") }),
+  fn("check_ca_minimum_wage", `Canada federal minimum wage check: $18.15 an hour from 1 April 2026 for the federally regulated private sector; the employer pays the higher of the federal and the provincial or territorial rate (typed by the user). Provincial rates are not stored. ${MW}`,
+    { date: date("Date to check (default today)"), hourly: num("Hourly wage (CAD)"), provincialRate: num("Province or territory minimum wage (CAD), optional") }),
+  fn("check_au_minimum_wage", `Australia National Minimum Wage check for award and agreement free adults: $26.44 an hour ($1,004.90 for 38 hours), casual $33.05 including the 25% loading, from the first full pay period on or after 1 July 2026. Award rates (+4.75%) and junior rates are not computed. ${MW}`,
+    { date: date("Date to check (default today)"), casual: yes("Casual employee"), hourly: num("Hourly rate (AUD)") }),
+];
+export const COUNTRY_TAX_TOOLS = [...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
