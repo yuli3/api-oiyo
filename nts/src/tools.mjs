@@ -1,9 +1,9 @@
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
-import * as z from "zod";
 import {
-  KINDS, DEFAULT_KINDS, STATUTE_TYPES, TAX_TYPES, SORTS, NtsUpstreamError,
+  DEFAULT_KINDS, NtsUpstreamError,
   searchRulings, getRulingByDocNo, getAttachments, getRulingDetail, NTS_SEARCH_PAGE,
 } from "./nts-client.mjs";
+import { NTS_TOOL_DEFS, SEARCH_SCHEMA, GET_SCHEMA, NEW_SCHEMA, BIZ_SCHEMA } from "./tool-defs.mjs";
 import { checkBizNoFormat, formatBizNo, lookupBusinessStatus, BizStatusError, STATUS_API_DOC } from "./bizno.mjs";
 
 export const SERVER_NAME = "oiyo-nts";
@@ -19,42 +19,7 @@ export const INSTRUCTIONS = [
 const DISCLAIMER = "국세청 공개 자료를 찾아 보여 줄 뿐 세무 상담이 아닙니다. 해석은 사실관계에 따라 달라지고 이후 바뀌었을 수 있으니 원문(url)과 날짜를 확인하세요.";
 const SOURCE = { name: "국세청 국세법령정보시스템", url: NTS_SEARCH_PAGE };
 
-const KIND_ENUM = z.enum(Object.keys(KINDS));
-const DATE = z.string().regex(/^\d{4}-?\d{2}-?\d{2}$/, "YYYY-MM-DD");
-const kindDescription = Object.entries(KINDS).map(([k, v]) => `${k}=${v.label}`).join(", ");
-
-export const SEARCH_SCHEMA = z.strictObject({
-  query: z.string().trim().min(1).max(100).describe("검색어. 쟁점 낱말로 짧게(예: '접대비 한도', '폐업자 세금계산서', '사택 부당행위')"),
-  kinds: z.array(KIND_ENUM).min(1).max(7).optional().describe(`찾을 자료 종류. 기본 ruling·court_tribunal·statute. ${kindDescription}`),
-  statute_types: z.array(z.enum(Object.keys(STATUTE_TYPES))).max(6).optional().describe("법령 자료를 종류로 좁힐 때(예: ['집행기준'], ['기본통칙'])"),
-  tax_type: z.enum(Object.keys(TAX_TYPES)).optional().describe("세목으로 좁히기"),
-  date_from: DATE.optional().describe("기간 시작(YYYY-MM-DD)"),
-  date_to: DATE.optional().describe("기간 끝(YYYY-MM-DD)"),
-  date_base: z.enum(["decision", "registered"]).optional().describe("기간 기준: decision=생산·결정일(기본), registered=국세청 등록일"),
-  sort: z.enum(Object.keys(SORTS)).optional().describe("relevance=정확도순(기본), newest=최신 결정순, oldest, newly_registered=국세청 등록 최신순"),
-  page: z.number().int().min(1).max(20).optional().describe("쪽 번호(1부터)"),
-  per_kind: z.number().int().min(1).max(10).optional().describe("종류마다 가져올 건수(기본 5)"),
-});
-
-export const GET_SCHEMA = z.strictObject({
-  doc_no: z.string().trim().min(3).max(80).describe("문서번호·사건번호(예: '서면-2021-법령해석법인-1922', '조심-2023-서-9465', '대법원-2020-두-12345')"),
-  include_attachments: z.boolean().optional().describe("붙임 파일 목록과 내려받기 주소도 가져오기(기본 true)"),
-});
-
-export const NEW_SCHEMA = z.strictObject({
-  days: z.number().int().min(1).max(90).optional().describe("최근 며칠 사이 국세청에 새로 등록된 자료(기본 14)"),
-  query: z.string().trim().min(1).max(100).optional().describe("좁힐 낱말(없으면 '세금')"),
-  tax_type: z.enum(Object.keys(TAX_TYPES)).optional().describe("세목으로 좁히기"),
-  kinds: z.array(KIND_ENUM).min(1).max(7).optional().describe("기본 ruling·court_tribunal"),
-  per_kind: z.number().int().min(1).max(10).optional(),
-});
-
-export const BIZ_SCHEMA = z.strictObject({
-  business_numbers: z.array(z.string().trim().min(10).max(14)).min(1).max(100)
-    .describe("사업자등록번호 1~100개(하이픈 있어도 됨, 예: '123-45-67890'). 대표자 이름 등 다른 정보는 받지 않습니다."),
-});
-
-const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+export { SEARCH_SCHEMA, GET_SCHEMA, NEW_SCHEMA, BIZ_SCHEMA };
 
 const ok = (structured) => ({ content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured, isError: false });
 const fail = (structured) => ({ content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured, isError: true });
@@ -176,30 +141,15 @@ export function createNtsServer({ fetcher, serviceKey }) {
   const wrap = (fn) => async (args) => {
     try { return ok(await fn(args)); } catch (error) { return upstreamFailure(error); }
   };
-  server.registerTool("search_nts_tax_rulings", {
-    title: "Search NTS tax rulings",
-    description: "Searches the Korean National Tax Service law database (국세법령정보시스템) for 질의회신·예규, 판례·심판례, 기본통칙·집행기준, 서식, 홈택스 상담사례. 세법 쟁점·국세청 해석·예규·판례 찾기. Returns document numbers, dates, summaries and the official NTS link for each item. Read-only.",
-    inputSchema: SEARCH_SCHEMA,
-    annotations: { title: "Search NTS tax rulings", ...READ_ONLY },
-  }, wrap((args) => runSearch(fetcher, args)));
-  server.registerTool("get_nts_tax_ruling", {
-    title: "Get NTS tax ruling",
-    description: "Opens one NTS ruling, court or tribunal decision by its document number (문서번호·사건번호), with summary, reply text where published, attachment download links and the official NTS link. 예규·판례 원문 확인, 인용 검증. Read-only.",
-    inputSchema: GET_SCHEMA,
-    annotations: { title: "Get NTS tax ruling", ...READ_ONLY },
-  }, wrap((args) => runGet(fetcher, args)));
-  server.registerTool("list_new_nts_rulings", {
-    title: "List new NTS rulings",
-    description: "Lists rulings and decisions newly registered on the NTS law database in the last N days (최근 새로 올라온 국세청 예규·판례·심판례), optionally by tax type or keyword. Read-only.",
-    inputSchema: NEW_SCHEMA,
-    annotations: { title: "List new NTS rulings", ...READ_ONLY },
-  }, wrap((args) => runNew(fetcher, args)));
-  server.registerTool("check_kr_business_status", {
-    title: "Check Korea business status",
-    description: "Checks up to 100 Korean business registration numbers (사업자등록번호) against the National Tax Service: 계속·휴업·폐업 상태, 폐업일, 과세유형(일반·간이·면세), 세금계산서 발급 여부. 거래처 폐업 확인, 세금계산서 받기 전 확인. Validates the check digit first. Read-only.",
-    inputSchema: BIZ_SCHEMA,
-    annotations: { title: "Check Korea business status", ...READ_ONLY },
-  }, wrap((args) => runBizStatus(fetcher, serviceKey, args)));
+  const run = {
+    search_nts_tax_rulings: (args) => runSearch(fetcher, args),
+    get_nts_tax_ruling: (args) => runGet(fetcher, args),
+    list_new_nts_rulings: (args) => runNew(fetcher, args),
+    check_kr_business_status: (args) => runBizStatus(fetcher, serviceKey, args),
+  };
+  for (const { name, title, description, inputSchema, annotations } of NTS_TOOL_DEFS) {
+    server.registerTool(name, { title, description, inputSchema, annotations }, wrap(run[name]));
+  }
   return server;
 }
 

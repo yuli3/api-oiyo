@@ -3,6 +3,8 @@ import * as z from "zod";
 import { TOOLS_SPEC, TOOL_ENDPOINTS } from "./tools-spec.mjs";
 import { mcpMedium, sourcePageUrl } from "./source-pages.mjs";
 import { MCP_PROFILES } from "./mcp-profiles.mjs";
+import { NTS_TOOL_DEFS } from "./nts-bridge.mjs";
+import { calculationReceipt, ntsReceipt } from "./receipt.mjs";
 
 // 2026-11-12 세운 승인: Glama health checks send Origin https://glama.ai; allow exactly that origin.
 const ALLOWED_ORIGINS = new Set([
@@ -103,11 +105,25 @@ function registerGateway(server, runTool) {
   });
 }
 
-export function createCalculationServer(dispatch, medium = "unknown", profileName = null) {
+// 2026-12-23: the four NTS tools of a profile with nts: true. The bridge returns the NTS Worker's REST
+// response untouched; only the receipt is added.
+function registerNtsTools(server, callNtsTool) {
+  for (const { name, title, description, inputSchema: schema, annotations } of NTS_TOOL_DEFS) {
+    server.registerTool(name, { title, description, inputSchema: schema, annotations }, async (args) => {
+      const response = await callNtsTool(name, args);
+      const result = await response.json().catch(() => ({ error: "nts_unavailable" }));
+      const structured = response.ok ? { ...result, receipt: ntsReceipt(name, args, result) } : result;
+      return { content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured, isError: !response.ok };
+    });
+  }
+}
+
+export function createCalculationServer(dispatch, medium = "unknown", profileName = null, callNtsTool = null) {
   const profile = profileName ? MCP_PROFILES[profileName] : null;
   if (profileName && !profile) throw new Error("Unknown MCP profile");
   const allowed = profile ? new Set(profile.tools) : null;
-  const server = new McpServer({ name: profile ? profile.serverName : "oiyo-calculations", version: TOOLS_SPEC.version });
+  const server = new McpServer({ name: profile ? profile.serverName : "oiyo-calculations", version: TOOLS_SPEC.version },
+    profile?.instructions ? { instructions: profile.instructions } : undefined);
   const runTool = async (tool, args) => {
     const endpoint = TOOL_ENDPOINTS[tool.name];
     // 2026-10-25: route through the in-process REST dispatcher, never public HTTP,
@@ -127,7 +143,8 @@ export function createCalculationServer(dispatch, medium = "unknown", profileNam
     }
     // Additive field only: every REST field stays byte-for-byte the same (see test/mcp.test.mjs).
     const sourcePage = sourcePageUrl(tool.name, medium);
-    const structured = { ...result, sourcePage };
+    const receipt = profile?.receipts ? { receipt: calculationReceipt(tool.name, args, result, TOOLS_SPEC.version) } : {};
+    const structured = { ...result, sourcePage, ...receipt };
     return {
       content: [
         { type: "text", text: JSON.stringify(structured) },
@@ -146,10 +163,11 @@ export function createCalculationServer(dispatch, medium = "unknown", profileNam
     }, (args) => runTool(tool, args));
   }
   if (profile?.gateway) registerGateway(server, runTool);
+  if (profile?.nts) registerNtsTools(server, callNtsTool);
   return server;
 }
 
-export async function handleMcp(request, dispatch, profileName = null) {
+export async function handleMcp(request, dispatch, profileName = null, callNtsTool = null) {
   const headers = {
     "Cache-Control": "no-store", "X-Robots-Tag": "noindex",
     "X-Content-Type-Options": "nosniff",
@@ -164,7 +182,7 @@ export async function handleMcp(request, dispatch, profileName = null) {
   if (request.method !== "POST") return Response.json({ error: "method_not_allowed" }, { status: 405, headers: { ...headers, Allow: "POST, OPTIONS" } });
   // No server subscriptions, persistence, or shared session state in this gateway.
   const medium = mcpMedium(request);
-  const handler = createMcpHandler(() => createCalculationServer(dispatch, medium, profileName), {
+  const handler = createMcpHandler(() => createCalculationServer(dispatch, medium, profileName, callNtsTool), {
     responseMode: "auto", maxRequestBodySize: 32768, maxSubscriptions: 0,
   });
   try {

@@ -2,7 +2,7 @@
 
 ## 역할 및 설계 계약
 - LLM 토큰 0개, 외부 유료 API 의존 0개의 결정적 연산 전용 Cloudflare Worker Gateway.
-- 예외는 `nts/` 하나다(2026-12-22, 세운 「국세청 MCP 만들기」): 국세청 사이트를 실시간 조회하는 **별도 Worker** `oiyo-nts-mcp`(nts.oiyo.net). 본체 `src/`는 nts를 import하지 않고, nts는 본체 계산을 부르지 않는다. 자세한 것은 `nts/README.md`.
+- 예외는 `nts/` 하나다(2026-12-22, 세운 「국세청 MCP 만들기」): 국세청 사이트를 실시간 조회하는 **별도 Worker** `oiyo-nts-mcp`(nts.oiyo.net). 본체 `src/`가 nts에서 가져오는 것은 도구 정의 `nts/src/tool-defs.mjs` 하나이고(`nts-bridge.mjs`), 실행은 서비스 바인딩 `NTS`로 nts Worker에 맡긴다. nts는 본체 계산을 부르지 않는다. 자세한 것은 `nts/README.md`.
 - B2A (Business-to-Agent) 아키텍처: AI 에이전트 및 웹 클라이언트가 직접 호출 가능한 구조화된 OpenAPI 3.0 엔드포인트 제공.
 
 ## 엔드포인트
@@ -59,6 +59,7 @@
 - `server.json`이 공식 MCP Registry 등록 정보다(`io.github.yuli3/oiyo-calculations`, remote `https://api-oiyo.861106.workers.dev/mcp` 우선, `https://api.oiyo.net/mcp` 보조). `version`은 `tools-spec.mjs`의 `version`과 같이 올린다(테스트가 확인).
 - 2026-11-22 `/mcp/world`(`io.github.yuli3/oiyo-world`, `registry/oiyo-world/server.json`): 한국 밖 국가 도구만 모은 프로필. 도구 목록은 이름 패턴(`WORLD_TOOL_PATTERN`, `_jp_`·`_uk_`… `_world_`)으로 자동이라 새 국가 도구는 이름만 규칙대로 지으면 들어가요.
 - 2026-12-21 `/mcp/lite`(`io.github.yuli3/oiyo-lite`, `registry/oiyo-lite/server.json`): 전체 `/mcp`의 tools/list가 약 60만 자(도구 360여 개)라 클라이언트 맥락을 먹는다(REA hot/cold 참고). lite는 `find_oiyo_tools`·`list_kr_life_themes`와 게이트웨이 2개(`describe_oiyo_tool` 전체 입력 스키마, `run_oiyo_tool` 이름+인자 실행)만 알린다(약 3,600자). 실행은 `/mcp`와 같은 스키마 검사·같은 디스패처라 결과가 같다(테스트가 확인). 서버가 상태 없음이라 연결별 `tools/list_changed` 로딩은 쓰지 않는다.
+- 2026-12-23 `/mcp/tax`(`io.github.yuli3/oiyo-tax`, `registry/oiyo-tax/server.json`): 세무 묶음. 한국 세무 도구 37개 + 국세청 도구 4개(nts Worker로 전달). 이 프로필만 결과 끝에 `receipt`(근거 영수증: 입력값·값 기준일·조문·문서번호·해석 변경 여부, `src/modules/receipt.mjs`)를 붙인다. REST와 다른 프로필의 응답은 그대로다. `nts/src/tool-defs.mjs`를 고치면 맥에서 nts를 다시 배포해야 두 곳의 입력 규칙이 맞는다.
 - main에서 server.json이 바뀌면 `.github/workflows/publish-mcp-registry.yml`이 GitHub OIDC로 게시한다. 수동 실행도 가능.
 
 ## 도구 찾기 (2026-11-24)

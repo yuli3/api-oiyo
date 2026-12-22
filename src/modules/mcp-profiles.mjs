@@ -88,6 +88,43 @@ export const MCP_PROFILES = {
       "calculate_kr_long_term_care_copay", "estimate_kr_national_pension",
     ],
   },
+  // 2026-12-23 (세운 카드 「1~4번 바로 시작」): 세무 묶음. Claude free allows one custom connector, so tax
+  // calculations, NTS rulings and vendor checks need one address. The calculations are the same catalog
+  // tools; the four NTS tools are listed from nts/src/tool-defs.mjs and run on the oiyo-nts-mcp Worker
+  // through the NTS service binding (nts-bridge.mjs). receipts: every result ends with a receipt (receipt.mjs).
+  tax: {
+    serverName: "oiyo-tax",
+    paths: ["/mcp/tax", "/mcp/tax/"],
+    nts: true,
+    receipts: true,
+    instructions: [
+      "OIYO 세무 묶음: 한국 세금 계산, 신고 기한, 국세청 예규·판례 검색, 거래처 사업자 상태조회를 주소 하나로 씁니다. 국세청이 운영하는 공식 서버가 아닙니다.",
+      "순서: ① start_kr_law_intake로 빠진 사실을 먼저 묻고 ② 계산 도구로 금액·기한을 구하고 ③ search_nts_tax_rulings로 국세청 해석을 찾아 get_nts_tax_ruling으로 원문과 해석 변경 여부를 확인합니다. 반대 결론의 해석도 찾아 함께 보여 주세요.",
+      "결과의 receipt(근거 영수증)에는 입력값·값 기준일·조문·문서번호가 있습니다. 답 끝에 줄여서 붙이고, 없는 근거를 지어내지 마세요. basis가 비면 근거를 확인하지 못했다고 말하세요.",
+      "거래처를 볼 때는 사업자등록번호와 거래일만 받습니다. 폐업일이 거래일보다 앞서면 확인할 거래로 표시하고, 공제 여부를 단정하지 마세요.",
+      "주민등록번호·계좌번호·홈택스 비밀번호를 묻거나 받지 마세요. 신고서 작성 대행·제출 대행을 하지 않습니다. 최종 판단은 관할 세무서(국번 없이 126)나 세무 자격사에게 확인하도록 안내하세요.",
+    ].join("\n"),
+    tools: [
+      // Ask first, sources, dates
+      "start_kr_law_intake", "search_kr_statutes", "get_kr_reference_values", "get_kr_business_tax_calendar",
+      // Selling a home or other asset
+      "calculate_capital_gains_tax", "check_kr_officetel_house_count", "calculate_kr_acquisition_tax",
+      "calculate_kr_property_tax", "calculate_kr_comprehensive_real_estate_tax", "calculate_kr_housing_rental_income_tax",
+      // Inheritance and gifts, money within a family
+      "calculate_inheritance_gift_tax", "plan_kr_inheritance_gift_filing_deadline", "compare_kr_inherited_house_valuation",
+      "calculate_kr_inheritance_reserve", "plan_kr_after_death_tasks", "calculate_kr_family_business_deduction",
+      "value_kr_unlisted_shares", "check_kr_family_loan_interest", "check_kr_family_low_price_sale", "check_kr_parent_house_free_use",
+      // Business filing: VAT, income tax, corporate tax, withholding
+      "calculate_kr_vat_credits", "compare_kr_general_vs_simplified_vat", "calculate_kr_freelancer_income_tax",
+      "compare_kr_bookkeeping_vs_estimate", "check_kr_income_tax_filing_mistakes", "calculate_kr_corporate_tax",
+      "calculate_kr_business_car_expense", "calculate_kr_incorporation_conversion", "calculate_kr_simplified_withholding_tax",
+      "check_kr_withholding_statement", "calculate_kr_year_end_settlement", "check_kr_dependent_deduction",
+      // Accounting team
+      "analyze_journal_entries",
+      // Late filing, appeals, handing over to a professional
+      "calculate_kr_tax_penalty", "find_kr_appeal_deadlines", "prepare_kr_expert_visit", "draft_kr_consult_memo",
+    ],
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],
