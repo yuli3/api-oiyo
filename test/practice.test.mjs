@@ -38,3 +38,21 @@ test("practice: MCP 도구 이름 8개가 등록돼요", () => {
   const names = BIZ_TOOLS.map((t) => t.function.name);
   for (const n of ["calculate_kr_fine_reduction", "calculate_kr_import_duty", "simulate_ifrs17_csm", "calculate_kics_ratio", "calculate_insurance_claim_payout", "analyze_journal_entries", "get_kr_practice_guide", "check_insurance_explanation_record"]) assert.ok(names.includes(n), n);
 });
+
+test("shop AI plan: asks back when unclear, else ranked ideas with prompts", async () => {
+  const { handleBiz } = await import("../src/modules/biz-strategy.mjs");
+  const call = async (path, body) => (await handleBiz(new Request(`https://api.oiyo.net${path}`, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }), new URL(`https://api.oiyo.net${path}`), {})).json();
+  const ask = await call("/v1/business/kr/shop-ai-plan", { industry: "food", pains: [] });
+  assert.equal(ask.needsAnswers, true);
+  assert.equal(ask.questions.length, 4);
+  const plan = await call("/v1/business/kr/shop-ai-plan", { industry: "food", pains: ["review"], level: "none", shopName: "골목 국수집" });
+  assert.equal(plan.ideas[0].id, "review-reply");
+  assert.ok(plan.ideas[0].prompt.includes("골목 국수집"));
+  assert.equal(plan.form.pick, "assistant");
+  const bp = await call("/v1/business/ai-company-blueprint", { industry: "retail", size: "small", pains: ["stock"], builds: ["db", "org"], target: "supabase" });
+  assert.ok(bp.tables.some((t) => t.id === "inventory"));
+  assert.match(bp.schemaSql, /ROW LEVEL SECURITY/);
+  assert.ok(bp.org.some((r) => r.id === "stock"));
+  const bad = await call("/v1/business/ai-company-blueprint", { industry: "spaceship" });
+  assert.ok(bad.error);
+});

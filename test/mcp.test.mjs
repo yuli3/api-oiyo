@@ -367,6 +367,8 @@ const fixtures = {
   check_kr_freelance_contract: { contractText: "대금은 고객사로부터 결제를 받은 후 지급한다.", amount: 1000000, creative: true },
   get_kr_practice_guide: { guide: "visa-stay-status-guide", case: "arrival", dates: { register: "2026-09-01" } },
   check_insurance_explanation_record: { date: "2026-11-17", delivered: "paper", confirm: "sign" },
+  plan_shop_ai_adoption: { industry: "food", pains: ["review", "money"], level: "none" },
+  build_ai_company_blueprint: { industry: "food", size: "small", pains: ["stock"], builds: ["db", "dashboard", "org"], target: "notion" },
   calculate_kr_housing_rental_income_tax: { houses: 2, annualRent: 12000000, deposits: 0, registered: false, otherIncome: 40000000 },
 };
 

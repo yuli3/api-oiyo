@@ -135,6 +135,29 @@ export const PRACTICE_TOOLS = [
       replace: yes("Replacing an existing policy"),
       note: { type: "string", maxLength: 300, description: "Notes" },
     }),
+  fn("plan_shop_ai_adoption",
+    "Small-business AI adoption helper (자영업자·소상공인 AX): from industry, size, pains, channels, AI experience and budget, returns follow-up questions when the need is unclear (no pains → 4 diagnostic questions; more than 4 → narrow to two), otherwise ranked AI use cases (review replies, FAQ auto-reply, promo posts, sales dashboard, stock, no-show, tax deadlines, staff schedule, margin, regulars, documents …) with steps, copy-ready Korean prompt templates, example cases (fictional) and cautions, the recommended form (AI assistant instructions / Google Sheets dashboard / auto-reply & alerts / devices & government support), a week-month-quarter roadmap, dashboard mock tiles and assistant instructions. No tax or legal judgement, no vendor referral.",
+    {
+      industry: { type: "string", enum: ["food","retail","online","beauty","lesson","stay","service","office","other"], description: "Business type" },
+      size: { type: "string", enum: ["solo", "small", "team"], description: "solo, 2-4 people, 5+" },
+      pains: { type: "array", maxItems: 11, items: { type: "string", enum: ["inquiry","review","promo","stock","noshow","money","tax","staff","price","repeat","docs"] }, description: "What the owner wants to offload. Empty → follow-up questions are returned" },
+      channels: { type: "array", maxItems: 6, items: { type: "string", enum: ["store", "delivery", "online", "booking", "sns", "kakao"] }, description: "Where customers are met" },
+      level: { type: "string", enum: ["none", "some", "daily"], description: "AI experience" },
+      budget: { type: "string", enum: ["free", "low", "mid", "high"], description: "Monthly budget: free, ≤30k KRW, ≤100k KRW, more/government support" },
+      shopName: { type: "string", maxLength: 40, description: "Optional shop name used in templates" },
+      tone: { type: "string", maxLength: 40, description: "Optional reply tone" },
+    }, ["industry"]),
+  fn("build_ai_company_blueprint",
+    "AI-native company blueprint for a small business: picks database tables and fields (sales, expenses, products, suppliers, inventory, customers with consent, bookings, reviews, staff, shifts, posts, tasks, decisions) with relations and select options, dashboard KPIs as Google Sheets formulas and SQLite SQL, AI staff roles (chief of staff, front desk, books, promo, stock, people, documents) with tables read/written, routines and owner approval gates, an autonomy ladder, a migration plan from Excel or another service, and a copy-ready Korean build prompt for Google Sheets, Notion, Airtable, SQLite or Supabase. Also returns schema.sql. Design only: does not create accounts or connect services.",
+    {
+      industry: { type: "string", enum: ["food","retail","online","beauty","lesson","stay","service","office","other"], description: "Business type" },
+      size: { type: "string", enum: ["solo", "small", "team"], description: "solo, 2-4 people, 5+" },
+      pains: { type: "array", maxItems: 11, items: { type: "string", enum: ["inquiry","review","promo","stock","noshow","money","tax","staff","price","repeat","docs"] }, description: "Areas to organize; decides the tables" },
+      builds: { type: "array", maxItems: 4, items: { type: "string", enum: ["db", "dashboard", "org", "move"] }, description: "What to design (default db, dashboard, org)" },
+      target: { type: "string", enum: ["sheets", "notion", "airtable", "sqlite", "supabase"], description: "Where it will be built (default sheets)" },
+      from: { type: "string", maxLength: 40, description: "Current tool to migrate from, e.g. 엑셀 장부" },
+      shopName: { type: "string", maxLength: 40, description: "Optional business name" },
+    }, ["industry"]),
 ];
 
 export const PRACTICE_ENDPOINTS = {
@@ -150,4 +173,6 @@ export const PRACTICE_ENDPOINTS = {
   check_kr_employment_contract: { path: "/v1/labor/kr/employment-contract", method: "POST" },
   check_kr_income_tax_filing_mistakes: { path: "/v1/tax/kr/income-tax-filing-mistakes", method: "POST" },
   check_insurance_explanation_record: { path: "/v1/insurance/explanation-record", method: "POST" },
+  plan_shop_ai_adoption: { path: "/v1/business/kr/shop-ai-plan", method: "POST" },
+  build_ai_company_blueprint: { path: "/v1/business/ai-company-blueprint", method: "POST" },
 };
