@@ -42,3 +42,24 @@ test("statutes and professional scope", () => {
   assert.equal(appr.deadlines[0].due, "2026-12-10");
   assert.equal(calculateBiz("/v1/law/kr/statutes", { query: "공지예외" }).results[0].id, "pa-30");
 });
+
+test("tax case file: new case, continue with receipts, reject a wrong file", () => {
+  const path = "/v1/law/kr/tax-case";
+  const first = calculateBiz(path, { topic: "tax-estate", title: "어머니 상속", answers: { kind: "inherit", eventDate: "2026-10-05", nope: 1 }, today: "2026-12-23" });
+  assert.equal(first.case_file.format, "oiyo-tax-case/1");
+  assert.deepEqual(first.dropped, ["nope"]);
+  assert.ok(first.summary.deadlines.some((d) => d.due === "2027-04-30"));
+  assert.ok(first.summary.missing.length > 0);
+  const receipt = { format: "oiyo-receipt/1", kind: "ruling", tool: "get_nts_tax_ruling", madeOn: "2026-12-23", ruling: { docNo: "서면-2020-1", url: "https://taxlaw.nts.go.kr/x" }, changed: true };
+  const next = calculateBiz(path, { case_file: { readMe: "x", case: first.case_file }, answers: { value: 1e9 }, receipts: [receipt, { format: "zzz" }], today: "2026-12-24" });
+  assert.equal(next.case_file.id, first.case_file.id);
+  assert.equal(next.case_file.title, "어머니 상속");
+  assert.deepEqual(next.case_file.answers, { kind: "inherit", eventDate: "2026-10-05", value: 1e9 });
+  assert.equal(next.case_file.receipts.length, 1);
+  assert.deepEqual(next.summary.changedRulings, ["서면-2020-1"]);
+  assert.equal(next.dropped.length, 1);
+  assert.notEqual(calculateBiz(path, { topic: "tax-fix" }).case_file.id, calculateBiz(path, { topic: "tax-fix" }).case_file.id);
+  assert.throws(() => calculateBiz(path, {}), (e) => e.problems[0].startsWith("topic"));
+  assert.throws(() => calculateBiz(path, { case_file: { format: "x" } }), (e) => e.problems[0].startsWith("case_file"));
+  assert.throws(() => calculateBiz(path, { topic: "labor-wages" }), (e) => e.problems[0].startsWith("topic"));
+});

@@ -4,7 +4,7 @@ import { TOOLS_SPEC, TOOL_ENDPOINTS } from "./tools-spec.mjs";
 import { mcpMedium, sourcePageUrl } from "./source-pages.mjs";
 import { MCP_PROFILES } from "./mcp-profiles.mjs";
 import { NTS_TOOL_DEFS } from "./nts-bridge.mjs";
-import { calculationReceipt, ntsReceipt } from "./receipt.mjs";
+import { NO_RECEIPT, calculationReceipt, ntsReceipt } from "./receipt.mjs";
 
 // 2026-11-12 세운 승인: Glama health checks send Origin https://glama.ai; allow exactly that origin.
 const ALLOWED_ORIGINS = new Set([
@@ -143,7 +143,7 @@ export function createCalculationServer(dispatch, medium = "unknown", profileNam
     }
     // Additive field only: every REST field stays byte-for-byte the same (see test/mcp.test.mjs).
     const sourcePage = sourcePageUrl(tool.name, medium);
-    const receipt = profile?.receipts ? { receipt: calculationReceipt(tool.name, args, result, TOOLS_SPEC.version) } : {};
+    const receipt = profile?.receipts && !NO_RECEIPT.has(tool.name) ? { receipt: calculationReceipt(tool.name, args, result, TOOLS_SPEC.version) } : {};
     const structured = { ...result, sourcePage, ...receipt };
     return {
       content: [

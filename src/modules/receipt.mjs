@@ -4,6 +4,8 @@
 import { SOURCE_PAGES } from "./source-pages.mjs";
 
 export const RECEIPT_FORMAT = "oiyo-receipt/1";
+// 사건 파일은 영수증을 담는 그릇이라 영수증을 또 붙이지 않는다(입력에 사건 전체가 들어 있어 답이 두 배가 된다).
+export const NO_RECEIPT = new Set(["build_kr_tax_case_file"]);
 
 // 결과에 근거 조문 칸이 없는 도구만 여기서 채운다. 조문은 tools-oiyo 각 lib 머리말의 근거와 같다
 // (kr-payroll-2026.ts·kr-expert-guide-2026.ts·kr-corp-tax-2026.ts·kr-vat-credits-2026.ts·kr-inheritance-share-2026.ts·kr-withholding-table-2026.ts).
