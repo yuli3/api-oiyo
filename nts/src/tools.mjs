@@ -2,7 +2,7 @@ import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import * as z from "zod";
 import {
   KINDS, DEFAULT_KINDS, STATUTE_TYPES, TAX_TYPES, SORTS, NtsUpstreamError,
-  searchRulings, getRulingByDocNo, getAttachments, NTS_SEARCH_PAGE,
+  searchRulings, getRulingByDocNo, getAttachments, getRulingDetail, NTS_SEARCH_PAGE,
 } from "./nts-client.mjs";
 import { checkBizNoFormat, formatBizNo, lookupBusinessStatus, BizStatusError, STATUS_API_DOC } from "./bizno.mjs";
 
@@ -103,6 +103,18 @@ export async function runGet(fetcher, args) {
     return { found: false, docNo: args.doc_no, message: "그 문서번호와 똑같은 자료를 찾지 못했습니다. 아래 후보를 확인하세요.", candidates: found.candidates, source: SOURCE };
   }
   const item = { ...found.item };
+  const docId = item.url ? new URL(item.url).searchParams.get("ntstDcmId") : null;
+  if (docId && (item.kind === "ruling" || item.kind === "court_tribunal")) {
+    try {
+      const detail = await getRulingDetail(fetcher, docId);
+      if (detail?.fullText && !/붙임과\s*같습니다/.test(detail.fullText)) item.body = detail.fullText;
+      if (detail?.similar?.length) item.similar = detail.similar;
+      if (!item.attachmentId && detail?.attachmentId) item.attachmentId = detail.attachmentId;
+    } catch (error) {
+      if (!(error instanceof NtsUpstreamError)) throw error;
+      item.detailNote = "상세 본문을 가져오지 못해 검색 결과의 본문(일부일 수 있음)을 보여 줍니다.";
+    }
+  }
   if (item.attachmentId && args.include_attachments !== false) {
     try {
       item.attachments = await getAttachments(fetcher, item.attachmentId);

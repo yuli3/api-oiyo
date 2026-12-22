@@ -114,9 +114,11 @@ function formatDate(value) {
 
 export const STATUTE_TYPE_BY_MAIN_ID = Object.fromEntries(Object.entries(STATUTE_TYPES).map(([k, v]) => [v, k]));
 
-export function detailUrl(docId) {
-  return docId ? `${NTS_BASE}/qt/USEQTA002P.do?ntstDcmId=${encodeURIComponent(docId)}` : null;
+// 상세 화면 주소(사이트 common_link.js LinkBroker 기준, 2026-12-22 한국 IP에서 200 확인).
+export function detailUrl(docId, page = "/qt/USEQTA002P.do") {
+  return docId ? `${NTS_BASE}${page}?ntstDcmId=${encodeURIComponent(docId)}` : null;
 }
+const q = (params) => new URLSearchParams(params).toString();
 
 // 세법해석정비 기록의 BSAF_RFK_NO1~3 = "ZZ^ZZ^문서번호^YYYYMMDD^DOC_ID".
 export function parseRevisionRef(value) {
@@ -141,18 +143,24 @@ export function cleanItem(raw, collection, { snippetLimit = 600 } = {}) {
     return dropEmpty({
       kind, title: plain(raw.STD_TITLE), category: plain(raw.REQ_TP_NM), date: formatDate(raw.REGST_DT ?? raw.DCM_RGT_DTM),
       answer: plain(raw.ANSWER_STD_CONTENT, 1500), views: Number(raw.VIEW_CNT) || null, docType: "홈택스 상담사례",
+      url: raw.REQ_STD_ID || docId ? `${NTS_BASE}/is/USEISA004P.do?${q({ reqStdId: raw.REQ_STD_ID || docId })}` : null,
     });
   }
   if (collection === "statute") {
     return dropEmpty({
       kind, statuteType: plain(raw.STTT_CL_NM) ?? STATUTE_TYPE_BY_MAIN_ID[raw.MAIN_ID] ?? null, law: plain(raw.NM ?? raw.LBL2_TTL),
       title: plain(raw.TEXT_KRN_NM), body: plain(raw.TEXT_KRN_CNTN, 3000), effectiveFrom: formatDate(raw.PMG_DT),
+      // 집행기준은 본문 API가 없고 PDF 뷰어 화면만 있다.
+      url: raw.MAIN_ID === "BM001_05" && raw.BSC_ID && raw.RGT_YR && raw.TEXT_SN
+        ? `${NTS_BASE}/st/USESTE001P.do?${q({ ntstBscId: raw.BSC_ID, rgtYr: raw.RGT_YR, ntstExrBaseSn: raw.TEXT_SN })}` : null,
     });
   }
   if (collection === "formerLibrary") {
     return dropEmpty({
       kind, title: plain(raw.NM ?? raw.NTST_PLCN_BK_TTL), docType: plain(raw.STTT_CL_NM ?? raw.LBL1_TTL), date: formatDate(raw.PLCN_DT ?? raw.DCM_RGT_DTM),
-      dept: plain(raw.NTST_JRSD_DNO_NM), snippet: plain(raw.FILE_CN, snippetLimit), attachmentId: raw.NTST_FLE_ID || null,
+      dept: plain(raw.NTST_JRSD_DNO_NM), snippet: plain(raw.FILE_CN, snippetLimit),
+      url: raw.NTST_PLCN_BK_ID && raw.NTST_FLE_ID
+        ? `${NTS_BASE}/el/USEELA002P.do?${q({ ntstPlcnBkId: raw.NTST_PLCN_BK_ID, ntstPlcnBkTtl: raw.NTST_PLCN_BK_TTL ?? "", ntstFleId: raw.NTST_FLE_ID, pageNum: raw.PAGE_NUM ?? "1" })}` : null,
     });
   }
   const org = raw.NTST_DCM_SRCS_ORGN_CL_CD;
@@ -172,7 +180,9 @@ export function cleanItem(raw, collection, { snippetLimit = 600 } = {}) {
     body: body && !/붙임과\s*같습니다/.test(body) ? plain(raw.CNTN, 3000) : null,
     snippet: plain(raw.FILE_CN, snippetLimit),
     attachmentId: raw.NTST_FLE_ID || null,
-    url: detailUrl(docId),
+    url: collection === "precedent" ? detailUrl(docId, "/pd/USEPDA002P.do")
+      : collection === "question" ? detailUrl(docId, raw.MAIN_ID === "001_41" ? "/qt/USEQTM002P.do" : "/qt/USEQTA002P.do")
+        : null,
   };
   // 세법해석정비: 예전 해석(BSAF_RFK_NO2)이 새 해석(BSAF_RFK_NO1)으로 바뀌었거나 삭제된 기록.
   if (raw.MAIN_ID === "002_01" || raw.LBL1_TTL === "세법해석정비") {
@@ -182,8 +192,8 @@ export function cleanItem(raw, collection, { snippetLimit = 600 } = {}) {
       revised: [parseRevisionRef(raw.BSAF_RFK_NO2), parseRevisionRef(raw.BSAF_RFK_NO3)].filter(Boolean),
     });
     item.body = null;
+    item.url = null; // 정비 기록 자체는 상세 화면이 열리지 않는다(사이트가 「등록된 게시물이 없습니다」).
   }
-  if (kind !== "ruling") delete item.url; // 판례 등 상세 주소 형식은 아직 확인 전
   return dropEmpty(item);
 }
 
@@ -279,6 +289,26 @@ export async function getRulingByDocNo(fetcher, docNo) {
   if (revisions.length) return { found: false, revisions };
   const partial = all.filter((it) => it.docNo && normalizeDocNo(it.docNo).includes(target));
   return { found: false, candidates: (partial.length ? partial : all).slice(0, 5), revisions };
+}
+
+const DETAIL_ACTION = "ASIQTB002PR01";
+const unescapeHtml = (t) => (t == null ? t : String(t).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+
+// 질의회신·판례 상세(본문 전체, 비슷한 문서). 사이트 상세 화면과 같은 호출 모양 {dcmDVO:{ntstDcmId}}.
+export async function getRulingDetail(fetcher, docId) {
+  const json = await postAction(fetcher, DETAIL_ACTION, { dcmDVO: { ntstDcmId: docId } });
+  if (json?.status !== "SUCCESS") throw new NtsUpstreamError("국세법령정보시스템 상세 조회가 실패했습니다.", { status: json?.status ?? null });
+  const data = json.data?.[DETAIL_ACTION];
+  const dvo = data?.dcmDVO;
+  if (!dvo) return null;
+  const similar = (data.trilPsagList ?? []).map((d) => dropEmpty({ docNo: plain(d.ntstDcmDscmCntn), url: detailUrl(d.ntstDcmId) })).filter((d) => d.docNo).slice(0, 5);
+  return dropEmpty({
+    title: plain(unescapeHtml(dvo.ntstDcmTtl)),
+    summary: plain(unescapeHtml(dvo.ntstDcmGistCntn)),
+    fullText: plain(unescapeHtml(dvo.ntstDcmCntn), 12000),
+    attachmentId: dvo.fleId || null,
+    similar,
+  });
 }
 
 export async function getAttachments(fetcher, attachmentId) {

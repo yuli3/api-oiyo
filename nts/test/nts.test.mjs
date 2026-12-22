@@ -11,6 +11,11 @@ import worker, { cachedFetcher } from "../src/worker.mjs";
 const FIXTURE = new URL("./fixtures/search-sample.json", import.meta.url);
 const sample = JSON.parse(readFileSync(FIXTURE, "utf8"));
 const fileMeta = JSON.parse(readFileSync(new URL("./fixtures/file-meta.json", import.meta.url), "utf8"));
+const detail = JSON.parse(readFileSync(new URL("./fixtures/detail.json", import.meta.url), "utf8"));
+const byAction = (init) => {
+  const action = new URLSearchParams(String(init.body)).get("actionId");
+  return okJson(action === "ACMCMA001MR02" ? fileMeta : action === "ASIQTB002PR01" ? detail : sample);
+};
 
 function fakeFetch(handler) {
   const calls = [];
@@ -58,6 +63,12 @@ test("종류별 필드: 홈택스 상담·집행기준·심판례", () => {
   assert.equal(tribunal.outcome, "인용");
   assert.equal(tribunal.sourceOrg, "조세심판원");
   assert.equal(tribunal.body, undefined, "붙임 안내 문구는 본문으로 쓰지 않는다");
+  assert.equal(tribunal.url, "https://taxlaw.nts.go.kr/pd/USEPDA002P.do?ntstDcmId=000000000000236381");
+  assert.equal(parsed.statute.items[0].url, "https://taxlaw.nts.go.kr/st/USESTE001P.do?ntstBscId=100000000000001565&rgtYr=2026&ntstExrBaseSn=2026267");
+  assert.equal(parsed.hometax_qa.items[0].url, "https://taxlaw.nts.go.kr/is/USEISA004P.do?reqStdId=1453");
+  assert.match(parsed.old_ruling.items[0].url, /^https:\/\/taxlaw\.nts\.go\.kr\/el\/USEELA002P\.do\?ntstPlcnBkId=511100000000000003/);
+  const rev = parsed.ruling.items.find((it) => it.revision);
+  assert.equal(rev.url, undefined, "정비 기록은 상세 화면이 안 열리니 주소를 주지 않는다");
 });
 
 test("세법해석정비: 문서번호로 열면 바뀐 해석 경고와 원문 주소를 준다", async () => {
@@ -70,8 +81,12 @@ test("세법해석정비: 문서번호로 열면 바뀐 해석 경고와 원문 
 });
 
 test("문서번호로 열면 붙임 내려받기 주소를 붙인다", async () => {
-  const f = fakeFetch((url, init) => okJson(new URLSearchParams(String(init.body)).get("actionId") === "ACMCMA001MR02" ? fileMeta : sample));
+  const f = fakeFetch((url, init) => byAction(init));
   const out = await runGet(f, { doc_no: "법인22601-1201" });
+  assert.deepEqual(paramOf(f.calls[1].init), { dcmDVO: { ntstDcmId: "010000000000094680" } });
+  assert.match(out.item.body, /\(전문\)$/, "상세 본문 전체로 바꾼다");
+  assert.equal(out.item.similar[0].docNo, "법인22601-1300");
+  assert.ok(!JSON.stringify(out).includes("inptOptrMemNo") && !JSON.stringify(out).includes("ZZZZZZZ"));
   assert.equal(out.found, true);
   assert.equal(out.item.attachments[0].downloadUrl, "https://taxlaw.nts.go.kr/downloadFile.do?fleId=100000000001335820&fleSn=1585383");
   assert.equal(out.item.attachments[0].format, "hwp");
