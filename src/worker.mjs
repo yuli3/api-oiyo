@@ -45,6 +45,7 @@ import { TOOLS_SPEC } from "./modules/tools-spec.mjs";
 import { minimumWageForYear } from "./modules/kr-rates-registry.mjs";
 import { handleMcp } from "./modules/mcp.mjs";
 import { PROFILE_PATHS, profileForPath } from "./modules/mcp-profiles.mjs";
+import { callNts } from "./modules/nts-bridge.mjs";
 import { handlePersonalTax } from "./modules/kr-personal-tax.mjs";
 import { handleAdvisory } from "./modules/kr-advisory.mjs";
 import { handleBiz } from "./modules/biz-strategy.mjs";
@@ -147,7 +148,13 @@ async function route(request, env) {
         const response = await route(restRequest, env);
         recordUsage(env, restRequest, response, Date.now() - started, "mcp-tool");
         return response;
-      }, profileForPath(path));
+      }, profileForPath(path), async (name, args) => {
+        const started = Date.now();
+        const response = await callNts(env?.NTS, name, args, request.headers.get("CF-Connecting-IP"));
+        // Tool name only; queries and business numbers are never recorded (usage.mjs).
+        recordUsage(env, new Request(`https://api.oiyo.net/nts/${name}`, { method: "POST", headers: { "User-Agent": request.headers.get("User-Agent") ?? "" } }), response, Date.now() - started, "mcp-tool");
+        return response;
+      });
     }
 
     // 1. CORS Preflight

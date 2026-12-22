@@ -696,3 +696,67 @@ test("/mcp/korea serves the Korea listing's tools, and every one of them answers
   const outside = await parse(await post("/mcp/korea", { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "calculate_jp_take_home", arguments: fixtures.calculate_jp_take_home } }));
   assert.ok(outside.error || outside.result?.isError, "tools outside the profile are not callable");
 });
+
+test("/mcp/tax puts Korean tax tools and the four NTS tools behind one address, each with a receipt", async () => {
+  const { MCP_PROFILES } = await import("../src/modules/mcp-profiles.mjs");
+  const { NTS_TOOL_NAMES } = await import("../src/modules/nts-bridge.mjs");
+  const { default: nts } = await import("../nts/src/worker.mjs");
+  const { readFileSync } = await import("node:fs");
+  const sample = readFileSync(new URL("../nts/test/fixtures/search-sample.json", import.meta.url), "utf8");
+  const profile = MCP_PROFILES.tax.tools;
+  const names = new Set(TOOLS_SPEC.tools.map(t => t.function.name));
+  assert.equal(new Set(profile).size, profile.length, "no duplicates");
+  for (const name of profile) assert.ok(names.has(name), `${name} exists in TOOLS_SPEC`);
+  assert.deepEqual(NTS_TOOL_NAMES.filter(name => names.has(name)), [], "NTS tools never enter the calculation catalog");
+
+  // The binding runs the real NTS Worker over saved upstream answers.
+  const forwarded = [];
+  const upstream = async (url) => (String(url).includes("odcloud")
+    ? Response.json({ status_code: "OK", data: [{ b_no: "1248100998", b_stt: "폐업자", b_stt_cd: "03", tax_type: "부가가치세 일반과세자", tax_type_cd: "01", end_dt: "20261130" }] })
+    : new Response(sample, { headers: { "Content-Type": "application/json" } }));
+  const env = { NTS: { fetch: (request) => { forwarded.push(request); return nts.fetch(request, { FETCH: upstream, DATA_GO_KR_KEY: "test" }, null); } } };
+  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "node", "MCP-Protocol-Version": "2025-06-18", "CF-Connecting-IP": "203.0.113.7" };
+  const parse = async (response) => { const text = await response.text(); return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+  const post = (path, body, bindings = env) => worker.fetch(new Request(`https://api-oiyo.861106.workers.dev${path}`, { method: "POST", headers, body: JSON.stringify(body) }), bindings);
+  const call = async (path, name, args, bindings) => (await parse(await post(path, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: args } }, bindings)));
+
+  const init = await parse(await post("/mcp/tax", { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }));
+  assert.equal(init.result.serverInfo.name, "oiyo-tax");
+  assert.match(init.result.instructions, /공식 서버가 아닙니다/);
+  const list = await parse(await post("/mcp/tax/", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }));
+  assert.deepEqual(list.result.tools.map(t => t.name).sort(), [...profile, ...NTS_TOOL_NAMES].sort());
+  assert.ok(JSON.stringify(list.result.tools).length < 120_000, "tools/list stays small");
+
+  const noBasis = [];
+  for (const name of profile) {
+    const { result } = await call("/mcp/tax", name, fixtures[name]);
+    assert.equal(result?.isError, false, name);
+    const { receipt, ...rest } = result.structuredContent;
+    assert.equal(receipt.format, "oiyo-receipt/1", name);
+    assert.deepEqual(receipt.inputs, fixtures[name], name);
+    assert.ok(receipt.basis.every(b => typeof b === "string"), name);
+    if (!receipt.basis.length) noBasis.push(name);
+    const full = await call("/mcp", name, fixtures[name]);
+    assert.deepEqual(rest, full.result.structuredContent, `${name}: only the receipt is added, /mcp stays as it was`);
+  }
+  // Tools that compute an amount must name their statutes. The rest list sources, dates or papers.
+  assert.deepEqual(noBasis.filter(name => /^(calculate|compare|value)_/.test(name)), []);
+
+  const search = await call("/mcp/tax", "search_nts_tax_rulings", { query: "가산세" });
+  assert.equal(search.result.isError, false);
+  assert.ok(search.result.structuredContent.total > 0);
+  assert.equal(search.result.structuredContent.receipt.kind, "search");
+  const vendor = await call("/mcp/tax", "check_kr_business_status", { business_numbers: ["124-81-00998"] });
+  assert.equal(vendor.result.structuredContent.receipt.numbers, 1);
+  assert.ok(!JSON.stringify(vendor.result.structuredContent.receipt).includes("00998"), "receipt does not repeat business numbers");
+  assert.ok(forwarded.every(r => r.method === "POST" && !new URL(r.url).search), "inputs travel in the body, not in a URL");
+  assert.equal(forwarded[0].headers.get("CF-Connecting-IP"), "203.0.113.7");
+
+  const strict = await call("/mcp/tax", "check_kr_business_status", { business_numbers: ["124-81-00998"], owner: "x" });
+  assert.ok(strict.error || strict.result?.isError, "extra personal fields are refused");
+  const unbound = await call("/mcp/tax", "search_nts_tax_rulings", { query: "가산세" }, {});
+  assert.equal(unbound.result.isError, true);
+  assert.equal(unbound.result.structuredContent.error, "nts_unavailable");
+  const outside = await call("/mcp", "search_nts_tax_rulings", { query: "가산세" });
+  assert.ok(outside.error || outside.result?.isError, "NTS tools exist only on /mcp/tax");
+});
