@@ -434,9 +434,9 @@ export const PRO_GAP_TOOLS = [
       withheld: num("Income tax already withheld (national, excluding local tax)"),
       nationalPension: num("National pension paid (employee share)"),
       healthEmployment: num("Health, long-term care and employment insurance paid (employee share)"),
-      extra: obj({
+      extra: { ...obj({
         persons: int("Basic deduction persons incl. self", 1, 20),
-        card: obj({ credit: num("Credit card spending (full year)"), debit: num("Debit card and cash receipts (full year)") }),
+        card: { ...obj({ credit: num("Credit card spending (full year)"), debit: num("Debit card and cash receipts (full year)") }), description: "Card spending for the full year (KRW), e.g. {credit: 12000000, debit: 3000000}" },
         medical: num("Medical expenses for dependants (general)"),
         medicalSpecific: num("Medical expenses for self, 65+, disabled, under 6"),
         education: num("Eligible education expenses"),
@@ -447,7 +447,7 @@ export const PRO_GAP_TOOLS = [
         irp: num("IRP contributions"),
         insurancePremium: num("Protection-type insurance premiums"),
         creditChildren: int("Children eligible for the child tax credit", 0, 20),
-      }),
+      }), description: "Items only the May filing can add (dependants, cards, medical, education, donations, rent, pension savings); leave out to compare on the leaving-month settlement alone" },
     }, ["salaryToDate", "withheld"]),
 ];
 
