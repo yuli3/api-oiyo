@@ -1255,6 +1255,9 @@ export const COUNTRY_TAX_ENDPOINTS = {
   calculate_au_company_tax: { path: "/v1/corporate-tax/au", method: "POST" },
   calculate_sg_corporate_tax: { path: "/v1/corporate-tax/sg", method: "POST" },
   calculate_tw_corporate_tax: { path: "/v1/corporate-tax/tw", method: "POST" },
+  calculate_ca_cca: { path: "/v1/depreciation/ca", method: "POST" },
+  calculate_au_small_business_depreciation: { path: "/v1/depreciation/au", method: "POST" },
+  calculate_sg_capital_allowance: { path: "/v1/depreciation/sg", method: "POST" },
   calculate_sg_stamp_duty: { path: "/v1/gap/sg/stamp-duty", method: "POST" },
   get_sg_tax_calendar: { path: "/v1/gap/sg/tax-calendar", method: "POST" },
   calculate_sg_tdsr: { path: "/v1/gap/sg/tdsr", method: "POST" },
@@ -1423,6 +1426,16 @@ export const MIN_WAGE_TOOLS = [
   fn("check_au_minimum_wage", `Australia National Minimum Wage check for award and agreement free adults: $26.44 an hour ($1,004.90 for 38 hours), casual $33.05 including the 25% loading, from the first full pay period on or after 1 July 2026. Award rates (+4.75%) and junior rates are not computed. ${MW}`,
     { date: date("Date to check (default today)"), casual: yes("Casual employee"), hourly: num("Hourly rate (AUD)") }),
 ];
+// 감가상각 3나라 (2026-12-23, 3묶음). tools-oiyo lib/world-depreciation-2-2026.ts.
+const DP2 = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026. Methods that were not read are not computed; general information, not tax advice.";
+export const DEPRECIATION_2_TOOLS = [
+  fn("calculate_ca_cca", `Canada capital cost allowance by class at CRA rates (class 1 4%, 8 20%, 10 30%, 10.1 30%, 12 100%, 50 55%, 54 30%; T4002 modified 2026-04-16), declining balance with the half-year rule in the first year. AIIP, zero-emission vehicle rules and immediate expensing are not computed. ${DP2}`,
+    { cost: num("Cost of the property (CAD)"), classId: pick(["1", "8", "10", "10.1", "12", "50", "54"], "CCA class"), years: int("Years to show", 1, 15) }, ["cost"]),
+  fn("calculate_au_small_business_depreciation", `Australia simpler depreciation for small business (aggregated turnover under $10 million): assets costing less than $20,000 written off at once (permanent from 1 July 2026); others go into the small business pool at 15% in the first year and 30% after, with a pool balance under $20,000 written off (ATO, 4 Sep 2026). ${DP2}`,
+    { cost: num("Cost of the asset (AUD)"), turnover: num("Aggregated annual turnover (AUD)"), poolOpening: num("Small business pool balance at the start (AUD)"), years: int("Years to show", 1, 15) }, ["cost", "turnover"]),
+  fn("calculate_sg_capital_allowance", `Singapore capital allowances (IRAS): 100% in 1 year for computers, prescribed automation equipment and low-value assets costing not more than $5,000 (total $30,000 per YA, s. 19A(2), 19A(10A)); otherwise 1/3 a year over 3 years (s. 19A(1)). The working-life method is not computed. ${DP2}`,
+    { cost: num("Cost (SGD)"), kind: pick(["computer", "lowValue", "other"], "Kind of asset"), lowValueClaimedThisYa: num("Low-value assets already claimed this YA (SGD)") }, ["cost"]),
+];
 // 법인세 4나라 (2026-12-23, 나라 × 분야 채우기 3묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-corporate-tax-2-2026.ts.
 const CT2 = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026. National tax only; general information, not tax advice.";
 export const CORPORATE_TAX_2_TOOLS = [
@@ -1451,4 +1464,4 @@ export const PARENTAL_2_TOOLS = [
   fn("calculate_sg_maternity_leave_pay", `Singapore Government-Paid Maternity Leave: 16 weeks; 1st and 2nd child employer pays weeks 1-8 and the Government reimburses weeks 9-16, 3rd child onwards the Government reimburses all 16 weeks, capped at $10,000 per 4 weeks ($20,000 / $40,000 per child; $12,000 per 4 weeks from 1 Jan 2028). Shared Parental Leave is 10 weeks for SC children born from 1 Apr 2026 (MSF). ${PP}`,
     { monthlyGross: num("Monthly gross pay (SGD)"), childOrder: int("Birth order of the child", 1, 20), selfEmployed: yes("Self-employed") }, ["monthlyGross"]),
 ];
-export const COUNTRY_TAX_TOOLS = [...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+export const COUNTRY_TAX_TOOLS = [...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
