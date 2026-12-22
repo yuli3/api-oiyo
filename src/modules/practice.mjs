@@ -6,6 +6,8 @@ import { PRIVACY_AS_OF, breachClock, checkPolicy, parseAt } from "./vendor/tools
 import { CONTRACT_AS_OF, checkContract } from "./vendor/tools-tax/freelance-contract-check-2026.mjs";
 import { CHECKS_AS_OF, CLAUSES, contractCheck } from "./vendor/tools-tax/kr-office-checks-2026.mjs";
 import { MISTAKE_QUESTIONS, checkMistakes, isMistakeAnswer } from "./vendor/tools-tax/kr-income-tax-mistakes-2026.mjs";
+import { SHOP_AS_OF, buildKit as shopKit, clarify as shopClarify, promptFor as shopPrompt } from "./vendor/tools-tax/shop-ai-helper.mjs";
+import { BLUEPRINT_AS_OF, buildBlueprint } from "./vendor/tools-tax/company-blueprint.mjs";
 
 const TOOLS = "https://tools.oiyo.net/ko/";
 const NOTE = "정보·계산 도구예요. 과태료 부과, 품목분류, 책임준비금·지급여력 산출, 손해사정, 감사의견, 신고·서류 대리를 하지 않아요.";
@@ -100,7 +102,48 @@ export function makePracticeHandlers(InputError) {
     return { ...r, hits: r.hits.map((h) => ({ ...h, tools: (h.tools ?? []).map((t) => ({ ...t, href: `https://tools.oiyo.net${t.href}` })) })), page: `${TOOLS}income-tax-filing-mistake-check/`, note: "점검기예요. 세액을 계산하거나 신고를 대신하지 않아요. 문의: 국세상담센터 126." };
   }
 
+  const shopInput = (i) => ({ industry: i.industry, size: i.size ?? "solo", pains: [...new Set(i.pains ?? [])], channels: [...new Set(i.channels ?? ["store"])], level: i.level ?? "some", budget: i.budget ?? "free", shopName: i.shopName ?? "", tone: i.tone ?? "" });
+  const SHOP_NOTE = "AI 도입 순서를 고르는 도구예요. 특정 유료 서비스를 소개하지 않고 세금·노무·계약을 판단하지 않아요. 시간 절약은 추정, 사용 예는 가상 예시예요. 지원사업 문의: 소상공인24, 콜센터 1357.";
+
+  function shopAi(i) {
+    const input = shopInput(i);
+    const ask = shopClarify(input);
+    if (ask) return { asOf: SHOP_AS_OF, needsAnswers: true, reason: ask.reason, questions: ask.questions, page: `${TOOLS}shop-ai-helper/`, note: SHOP_NOTE };
+    const kit = shopKit(input);
+    return {
+      asOf: SHOP_AS_OF,
+      needsAnswers: false,
+      form: { pick: kit.pick.form, why: kit.pick.why, also: kit.pick.also },
+      ideas: kit.ranked.map(({ useCase: u, why }) => ({ id: u.id, title: u.title, what: u.what, saves: u.saves, difficulty: u.difficulty, steps: u.steps, prompt: shopPrompt(u, input), example: u.example, caution: u.caution ?? null, links: (u.links ?? []).map(([href, label]) => ({ href: href.startsWith("/") ? `https://tools.oiyo.net${href}` : href, label })), why })),
+      roadmap: { week1: kit.plan.week1.map((u) => u.id), month1: kit.plan.month1.map((u) => u.id), month3: kit.plan.month3.map((u) => u.id) },
+      dashboardMock: kit.tiles,
+      assistantInstructions: kit.instructions,
+      page: `${TOOLS}shop-ai-helper/`,
+      note: SHOP_NOTE,
+    };
+  }
+
+  function blueprint(i) {
+    const bp = buildBlueprint({ ...shopInput(i), builds: i.builds ? [...new Set(i.builds)] : undefined, target: i.target, from: i.from ?? "" });
+    return {
+      asOf: BLUEPRINT_AS_OF,
+      builds: bp.builds,
+      target: bp.target,
+      tables: bp.tables,
+      dashboard: bp.dashboard,
+      org: bp.org,
+      move: bp.move,
+      buildPrompt: bp.prompt,
+      schemaSql: bp.files.find((f) => f.path === "schema.sql").content,
+      page: `${TOOLS}ai-company-blueprint/`,
+      skill: "https://tools.oiyo.net/downloads/oiyo-ai-company-builder-skill.zip",
+      note: "설계도예요. 계정을 만들거나 서비스에 연결하지 않아요. 수식은 구글 시트, SQL은 SQLite 기준이에요(target이 supabase면 Postgres). 주민등록번호·카드번호·비밀번호 칸은 만들지 마세요.",
+    };
+  }
+
   return {
+    "/v1/business/kr/shop-ai-plan": shopAi,
+    "/v1/business/ai-company-blueprint": blueprint,
     "/v1/labor/kr/employment-contract": employmentContract,
     "/v1/tax/kr/income-tax-filing-mistakes": incomeTaxMistakes,
     "/v1/law/kr/freelance-contract": contract,

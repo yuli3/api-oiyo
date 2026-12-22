@@ -368,6 +368,8 @@ export const SOURCE_PAGES = Object.freeze({
   analyze_journal_entries: `${TOOLS}journal-entry-analytics/`,
   get_kr_practice_guide: `${TOOLS}eportal-practice-guide/`,
   check_insurance_explanation_record: `${TOOLS}insurance-explanation-record/`,
+  plan_shop_ai_adoption: `${TOOLS}shop-ai-helper/`,
+  build_ai_company_blueprint: `${TOOLS}ai-company-blueprint/`,
 });
 
 // Listings point at /mcp?ref=<registry>; only these values are trusted so the tag can't be abused.
