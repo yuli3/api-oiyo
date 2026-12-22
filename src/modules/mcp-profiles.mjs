@@ -11,6 +11,30 @@ import { TOOLS_SPEC } from "./tools-spec.mjs";
 // 2026-11-24: au added (calculate_au_take_home etc. existed but never reached /mcp/world).
 export const WORLD_TOOL_PATTERN = /_(jp|uk|us|fr|es|de|cn|tw|sg|ca|au|world)_/;
 
+// Countries with their own connector (/mcp/<cc>). Korea keeps /mcp/korea, /mcp/welfare and /mcp/tax.
+export const COUNTRY_SERVERS = {
+  jp: "Japan Tax, Payroll & Everyday Law",
+  us: "US Tax, Payroll & Everyday Law",
+  uk: "UK Tax, Payroll & Everyday Law",
+  de: "Germany Tax, Payroll & Everyday Law",
+  fr: "France Tax, Payroll & Everyday Law",
+  es: "Spain Tax, Payroll & Everyday Law",
+  cn: "China Tax, Payroll & Everyday Law",
+  tw: "Taiwan Tax, Payroll & Everyday Law",
+  sg: "Singapore Tax, Payroll & Everyday Law",
+  ca: "Canada Tax, Payroll & Everyday Law",
+  au: "Australia Tax, Payroll & Everyday Law",
+};
+
+/** A tool belongs to country cc when its name carries _cc_, or it is a shared _world_ tool whose country enum lists cc. */
+export function countryAccepts(tool, cc) {
+  const name = tool.function.name;
+  if (name.includes(`_${cc}_`)) return true;
+  if (!name.includes("_world_")) return false;
+  const accepted = tool.function.parameters?.properties?.country?.enum;
+  return Array.isArray(accepted) && accepted.map(c => c.toLowerCase()).includes(cc);
+}
+
 export const MCP_PROFILES = {
   welfare: {
     serverName: "oiyo-welfare",
@@ -126,6 +150,17 @@ export const MCP_PROFILES = {
       "calculate_kr_tax_penalty", "find_kr_appeal_deadlines", "prepare_kr_expert_visit", "draft_kr_consult_memo",
     ],
   },
+  // 2026-12-23 (세운 「도구를 주요 나라별로 … mcp, api 등을 만들고」): one connector per country. The Claude
+  // directory review of /mcp/korea suggested one huge server is the problem, so each country gets its own
+  // address with only that country's tools plus the shared world tools that accept it. Derived from the tool
+  // names, like world, so a new calculate_<cc>_… tool joins its country without editing this file.
+  ...Object.fromEntries(Object.entries(COUNTRY_SERVERS).map(([cc, title]) => [cc, {
+    serverName: `oiyo-${cc}`,
+    paths: [`/mcp/${cc}`, `/mcp/${cc}/`],
+    title,
+    instructions: `OIYO ${title}: ${cc.toUpperCase()} only. Ask for the facts a tool needs before calling it; each result names its official source and as-of date. General information, not professional advice.`,
+    tools: TOOLS_SPEC.tools.filter(t => countryAccepts(t, cc)).map(t => t.function.name),
+  }])),
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],
