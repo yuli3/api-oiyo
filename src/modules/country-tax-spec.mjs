@@ -1258,6 +1258,8 @@ export const COUNTRY_TAX_ENDPOINTS = {
   calculate_ca_cca: { path: "/v1/depreciation/ca", method: "POST" },
   calculate_au_small_business_depreciation: { path: "/v1/depreciation/au", method: "POST" },
   calculate_sg_capital_allowance: { path: "/v1/depreciation/sg", method: "POST" },
+  get_ca_tax_calendar: { path: "/v1/tax-calendar/ca", method: "POST" },
+  get_au_tax_calendar: { path: "/v1/tax-calendar/au", method: "POST" },
   calculate_sg_stamp_duty: { path: "/v1/gap/sg/stamp-duty", method: "POST" },
   get_sg_tax_calendar: { path: "/v1/gap/sg/tax-calendar", method: "POST" },
   calculate_sg_tdsr: { path: "/v1/gap/sg/tdsr", method: "POST" },
@@ -1436,6 +1438,13 @@ export const DEPRECIATION_2_TOOLS = [
   fn("calculate_sg_capital_allowance", `Singapore capital allowances (IRAS): 100% in 1 year for computers, prescribed automation equipment and low-value assets costing not more than $5,000 (total $30,000 per YA, s. 19A(2), 19A(10A)); otherwise 1/3 a year over 3 years (s. 19A(1)). The working-life method is not computed. ${DP2}`,
     { cost: num("Cost (SGD)"), kind: pick(["computer", "lowValue", "other"], "Kind of asset"), lowValueClaimedThisYa: num("Low-value assets already claimed this YA (SGD)") }, ["cost"]),
 ];
+// 세금 달력 2나라 (2026-12-23, 4묶음). tools-oiyo lib/world-tax-calendar-2-2026.ts.
+export const TAX_CALENDAR_2_TOOLS = [
+  fn("get_ca_tax_calendar", `Canada CRA dates for 2027 (2026 tax year): file and pay by April 30, 2027 (self-employed file by June 15, pay by April 30); instalments March 15, June 15, September 15, December 15; GST/HST one month after a monthly or quarterly period, annual filers pay April 30 and file June 15; T4 slips by the last day of February; T2 six months after year end, balance two or three months after (canada.ca, modified 2026-10-16). Weekends move to the next business day; CRA holidays are not stored. ${DP2}`,
+    { selfEmployed: yes("You or your spouse are self-employed"), instalments: yes("You pay instalments"), gst: pick(["none", "monthly", "quarterly", "annual"], "GST/HST filing frequency"), employer: yes("You issue T4 slips"), corpYearEnd: date("Corporation tax year end, if any"), ccpc3Months: yes("CCPC whose balance is due three months after year end"), today: date("Today YYYY-MM-DD (default: server date)") }),
+  fn("get_au_tax_calendar", `Australia ATO dates for the 2026-27 income year: quarterly BAS 28 October, 28 February, 28 April, 28 July; monthly BAS the 21st of the next month (ATO, 17 Sep 2026); lodging your own tax return by 31 October (ATO, 27 Apr 2026). Weekends move to the next business day; public holidays are not stored; agents may have later dates. ${DP2}`,
+    { bas: pick(["none", "quarterly", "monthly"], "BAS frequency"), ownReturn: yes("You lodge your own tax return (default true)"), today: date("Today YYYY-MM-DD (default: server date)") }),
+];
 // 법인세 4나라 (2026-12-23, 나라 × 분야 채우기 3묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-corporate-tax-2-2026.ts.
 const CT2 = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026. National tax only; general information, not tax advice.";
 export const CORPORATE_TAX_2_TOOLS = [
@@ -1464,4 +1473,4 @@ export const PARENTAL_2_TOOLS = [
   fn("calculate_sg_maternity_leave_pay", `Singapore Government-Paid Maternity Leave: 16 weeks; 1st and 2nd child employer pays weeks 1-8 and the Government reimburses weeks 9-16, 3rd child onwards the Government reimburses all 16 weeks, capped at $10,000 per 4 weeks ($20,000 / $40,000 per child; $12,000 per 4 weeks from 1 Jan 2028). Shared Parental Leave is 10 weeks for SC children born from 1 Apr 2026 (MSF). ${PP}`,
     { monthlyGross: num("Monthly gross pay (SGD)"), childOrder: int("Birth order of the child", 1, 20), selfEmployed: yes("Self-employed") }, ["monthlyGross"]),
 ];
-export const COUNTRY_TAX_TOOLS = [...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+export const COUNTRY_TAX_TOOLS = [...TAX_CALENDAR_2_TOOLS, ...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];

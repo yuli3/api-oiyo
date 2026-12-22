@@ -340,6 +340,8 @@ export const SOURCE_PAGES = Object.freeze({
   calculate_ca_cca: "https://tools.oiyo.net/en/canada-cca-depreciation-calculator/",
   calculate_au_small_business_depreciation: "https://tools.oiyo.net/en/australia-instant-asset-write-off-calculator/",
   calculate_sg_capital_allowance: "https://tools.oiyo.net/en/singapore-capital-allowance-calculator/",
+  get_ca_tax_calendar: "https://tools.oiyo.net/en/canada-tax-deadlines-2027/",
+  get_au_tax_calendar: "https://tools.oiyo.net/en/australia-tax-due-dates-2026-27/",
   calculate_sg_stamp_duty: "https://tools.oiyo.net/en/singapore-bsd-absd-stamp-duty-calculator/",
   get_sg_tax_calendar: "https://tools.oiyo.net/en/singapore-tax-calendar-2026/",
   calculate_sg_tdsr: "https://tools.oiyo.net/en/singapore-tdsr-msr-calculator/",

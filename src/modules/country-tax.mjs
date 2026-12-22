@@ -37,6 +37,7 @@ import { caRrspRoom, caTfsaRoom, caFhsaRoom, caCppEi, caSelfEmployed, caGstRegis
 import { caCrsScore, auSkilledPoints, jpHspPoints, ukSkilledWorkerSalary } from "./vendor/tools-tax/world-immigration-points-2026.mjs";
 import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForeignTaxCredit, ukStatePensionAbroad, caOasAbroad, leavingCountryChecklist } from "./vendor/tools-tax/world-abroad-money-2026.mjs";
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
+import { auTaxCalendar2026_27, caTaxCalendar2027 } from "./vendor/tools-tax/world-tax-calendar-2-2026.mjs";
 import { auSmallBusinessDepreciation, caCca, sgCapitalAllowance } from "./vendor/tools-tax/world-depreciation-2-2026.mjs";
 import { auCompanyTax, caCorporateTax, sgCorporateTax, twProfitSeekingTax } from "./vendor/tools-tax/world-corporate-tax-2-2026.mjs";
 import { auParentalLeavePay, caEiParental, esBirthLeave, frMaternity, sgMaternity, twParental } from "./vendor/tools-tax/world-parental-pay-2-2026.mjs";
@@ -264,6 +265,8 @@ export function makeCountryTaxHandlers() {
     "/v1/min-wage/cn": (i) => mw("/zh/china-minimum-wage-check/", cnMinimumWage({ fullTime: i?.fullTime !== false, localStandard: n(i?.localStandard), wage: n(i?.wage), overtimePay: n(i?.overtimePay), specialAllowances: n(i?.specialAllowances), welfare: n(i?.welfare), monthsOwed: n(i?.monthsOwed, 1) })),
     "/v1/min-wage/tw": (i) => mw("/zh/taiwan-minimum-wage-2027/", twMinimumWage({ date: S(i?.date) || undefined, monthly: n(i?.monthly) || undefined, hourly: n(i?.hourly) || undefined })),
     "/v1/min-wage/ca": (i) => mw("/en/canada-federal-minimum-wage-check/", caFederalMinimumWage({ date: S(i?.date) || undefined, hourly: n(i?.hourly) || undefined, provincialRate: n(i?.provincialRate) || undefined })),
+    "/v1/tax-calendar/ca": (i) => ct("/en/canada-tax-deadlines-2027/", caTaxCalendar2027({ selfEmployed: i?.selfEmployed === true, instalments: i?.instalments === true, gst: ["monthly", "quarterly", "annual"].includes(i?.gst) ? i.gst : "none", employer: i?.employer === true, corpYearEnd: S(i?.corpYearEnd) || undefined, ccpc3Months: i?.ccpc3Months === true, today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
+    "/v1/tax-calendar/au": (i) => ct("/en/australia-tax-due-dates-2026-27/", auTaxCalendar2026_27({ bas: ["quarterly", "monthly"].includes(i?.bas) ? i.bas : "none", ownReturn: i?.ownReturn !== false, today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
     "/v1/depreciation/ca": (i) => ct("/en/canada-cca-depreciation-calculator/", caCca({ cost: n(i?.cost), classId: S(i?.classId) || undefined, years: i?.years === undefined ? undefined : n(i.years) })),
     "/v1/depreciation/au": (i) => ct("/en/australia-instant-asset-write-off-calculator/", auSmallBusinessDepreciation({ cost: n(i?.cost), turnover: n(i?.turnover), poolOpening: n(i?.poolOpening), years: i?.years === undefined ? undefined : n(i.years) })),
     "/v1/depreciation/sg": (i) => ct("/en/singapore-capital-allowance-calculator/", sgCapitalAllowance({ cost: n(i?.cost), kind: ["computer", "lowValue", "other"].includes(i?.kind) ? i.kind : "other", lowValueClaimedThisYa: n(i?.lowValueClaimedThisYa) })),

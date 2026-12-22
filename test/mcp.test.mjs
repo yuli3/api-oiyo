@@ -336,6 +336,8 @@ const fixtures = {
   calculate_ca_cca: { cost: 10000, classId: "8", years: 3 },
   calculate_au_small_business_depreciation: { cost: 50000, turnover: 1000000 },
   calculate_sg_capital_allowance: { cost: 4000, kind: "lowValue" },
+  get_ca_tax_calendar: { selfEmployed: true, instalments: true, gst: "quarterly", today: "2027-01-10" },
+  get_au_tax_calendar: { bas: "quarterly", today: "2026-12-23" },
   calculate_sg_stamp_duty: {"value": 1000000, "buyer": "sc", "propertyCount": 2},
   get_sg_tax_calendar: {"type": "gst", "today": "2026-06-01"},
   calculate_sg_tdsr: {"fixedIncome": 10000, "otherDebts": 500, "years": 25, "loan": 500000},
