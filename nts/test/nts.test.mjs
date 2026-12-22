@@ -225,3 +225,12 @@ test("REST: 입력 검사와 검색", async () => {
   const health = await worker.fetch(new Request("https://nts.oiyo.net/health"), env, null);
   assert.equal((await health.json()).ok, true);
 });
+
+test("registry/oiyo-nts/server.json은 서버 이름·버전·주소와 맞는다", async () => {
+  const { SERVER_NAME, VERSION } = await import("../src/tools.mjs");
+  const server = JSON.parse(readFileSync(new URL("../../registry/oiyo-nts/server.json", import.meta.url), "utf8"));
+  assert.equal(server.name, `io.github.yuli3/${SERVER_NAME}`);
+  assert.equal(server.version, VERSION, "nts VERSION을 올리면 server.json도 같이 올린다");
+  assert.ok(server.description.length <= 100);
+  assert.equal(server.remotes[0].url, "https://nts.oiyo.net/mcp");
+});

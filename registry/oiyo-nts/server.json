@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yuli3/oiyo-nts",
+  "title": "OIYO Korea NTS Tax Rulings",
+  "description": "Korean NTS tax rulings, court cases and statutes search, plus business status lookup. Unofficial.",
+  "websiteUrl": "https://nts.oiyo.net/",
+  "repository": {
+    "url": "https://github.com/yuli3/api-oiyo",
+    "source": "github",
+    "subfolder": "nts"
+  },
+  "icons": [
+    {
+      "src": "https://oiyo.net/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://nts.oiyo.net/mcp"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://oiyo-nts-mcp.861106.workers.dev/mcp"
+    }
+  ]
+}
