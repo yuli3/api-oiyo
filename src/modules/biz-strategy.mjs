@@ -23,6 +23,7 @@ import { HOME_TAX_AS_OF, comprehensiveRealEstateTax, rentalIncomeTax } from "./v
 import { HOUSEHOLD_TAX_AS_OF, dependentsTax, majorShareholderTax, familyLoanGift, freeUseGift, lowPriceSale, commercialRentCheck, smeYouthReduction, yellowUmbrella, vatTypeCompare, businessCarExpense, overseasCompare, officetelHouseCount, ticketPresaleTax, inheritedValuation, filingDeadlines } from "./vendor/tools-tax/kr-household-tax-2026.mjs";
 import { AFTER_DEATH_AS_OF, afterDeathTimeline } from "./vendor/tools-tax/after-death-timeline-2026.mjs";
 import { DISCLAIMER as LAW_DISCLAIMER, LAW_GUIDE_AS_OF, PROFESSIONS, SCOPE_MATRIX, TOPICS, findStatutes, intake, statuteUrl, suggestTopics } from "./vendor/tools-tax/kr-expert-guide-2026.mjs";
+import { addReceipt, caseView, cleanAnswers, cleanReceipt, newCase, parseCase } from "./vendor/tools-tax/tax-case.mjs";
 import { BIZ_ENDPOINTS, BIZ_TOOLS } from "./biz-tools-spec.mjs";
 import { makePracticeHandlers } from "./practice.mjs";
 import { makeProGapHandlers } from "./pro-gap.mjs";
@@ -660,6 +661,36 @@ function lawIntake(i) {
     page: `${TOOLS_KO}${LAW_PAGE[r.topic.domain]}/`,
   };
 }
+function taxCase(i) {
+  const today = i.today ?? seoulToday();
+  const dropped = [];
+  let c;
+  if (i.case_file) {
+    try {
+      const read = parseCase(i.case_file, today);
+      c = read.case;
+      dropped.push(...read.dropped);
+    } catch (error) {
+      throw new InputError([`case_file: ${error.message}`]);
+    }
+  } else if (i.topic) {
+    // The server keeps nothing, so the id only has to differ between files the user loads on one device.
+    c = newCase(i.topic, today, `case-${crypto.randomUUID().slice(0, 12)}`);
+  } else throw new InputError(["topic: required for a new case (or pass case_file)"]);
+  const added = cleanAnswers(c.topic, lawAnswers(i.answers));
+  dropped.push(...added.dropped);
+  c = { ...c, ...(i.title?.trim() ? { title: i.title.trim() } : {}), ...(i.memo === undefined ? {} : { memo: i.memo }), answers: { ...c.answers, ...added.answers }, updatedOn: today };
+  for (const raw of i.receipts ?? []) {
+    const receipt = cleanReceipt(raw);
+    if (receipt) c = addReceipt(c, receipt, today);
+    else dropped.push("receipts (not oiyo-receipt/1)");
+  }
+  return {
+    asOf: LAW_GUIDE_AS_OF, today, case_file: c, summary: caseView(c, today), dropped,
+    howToUse: "Ask the user the questions in summary.missing (2-3 at a time, with the 'why') and call again with case_file and the new answers. Give the user case_file as a .json file to keep: it opens at https://tools.oiyo.net/ko/tax-case-file/. Nothing was stored on the server.",
+    disclaimer: LAW_DISCLAIMER,
+  };
+}
 function statutes(i) {
   return { asOf: LAW_GUIDE_AS_OF, results: findStatutes(i.query, i.domain, i.limit ?? 8).map((s) => ({ ...s, url: statuteUrl(s) })), note: "plain is a plain-Korean summary, not the official text; confirm the article at law.go.kr", disclaimer: LAW_DISCLAIMER };
 }
@@ -721,6 +752,7 @@ const HANDLERS = {
   "/v1/benefits/kr/special-supply": specialSupply,
   "/v1/law/kr/professional-scope": professionalScope,
   "/v1/law/kr/intake": lawIntake,
+  "/v1/law/kr/tax-case": taxCase,
   "/v1/law/kr/statutes": statutes,
   // 2026-11-17: 전문 실무 계산·길잡이 8종(practice.mjs)
   ...makePracticeHandlers(InputError),

@@ -93,6 +93,7 @@ const fixtures = {
   check_kr_special_supply: { sector: "private", householdSize: 3, monthlyIncome: 9000000, dualIncome: true, realEstate: 0, noHome: true, neverOwned: true, marriedYears: 2, childUnder2: false, minorChildren: 1, taxPaid5y: true, elderParent3y: false },
   find_kr_policy_housing_loans: { purpose: "jeonse", age: 28, income: 40000000, netAssets: 50000000, newlywed: false, children: 0, newbornWithin2y: false, firstTimeBuyer: true, metro: true, amount: 200000000 },
   get_kr_professional_scope: { domain: "labor" },
+  build_kr_tax_case_file: { case_file: { format: "oiyo-tax-case/1", id: "case-1", topic: "tax-estate" }, answers: { kind: "inherit", eventDate: "2026-10-05" }, today: "2026-12-23" },
   start_kr_law_intake: { situation: "회사에서 문자로 해고 통보를 받았어요", answers: { size: "5plus", dismissDate: "2026-10-30" }, today: "2026-11-16" },
   search_kr_statutes: { query: "경정청구" },
   calculate_kr_fine_reduction: { fine: 500000, noticeDate: "2026-11-02", when: "early" },
@@ -732,6 +733,7 @@ test("/mcp/tax puts Korean tax tools and the four NTS tools behind one address, 
     const { result } = await call("/mcp/tax", name, fixtures[name]);
     assert.equal(result?.isError, false, name);
     const { receipt, ...rest } = result.structuredContent;
+    if (name === "build_kr_tax_case_file") { assert.equal(receipt, undefined, "a case file holds receipts and gets none"); continue; }
     assert.equal(receipt.format, "oiyo-receipt/1", name);
     assert.deepEqual(receipt.inputs, fixtures[name], name);
     assert.ok(receipt.basis.every(b => typeof b === "string"), name);
