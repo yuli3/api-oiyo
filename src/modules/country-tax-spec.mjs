@@ -1260,6 +1260,10 @@ export const COUNTRY_TAX_ENDPOINTS = {
   calculate_sg_capital_allowance: { path: "/v1/depreciation/sg", method: "POST" },
   get_ca_tax_calendar: { path: "/v1/tax-calendar/ca", method: "POST" },
   get_au_tax_calendar: { path: "/v1/tax-calendar/au", method: "POST" },
+  check_kr_withdrawal_deadline: { path: "/v1/cooling-off/kr", method: "POST" },
+  check_ca_cooling_off: { path: "/v1/cooling-off/ca", method: "POST" },
+  check_au_cooling_off: { path: "/v1/cooling-off/au", method: "POST" },
+  check_sg_cooling_off: { path: "/v1/cooling-off/sg", method: "POST" },
   calculate_sg_stamp_duty: { path: "/v1/gap/sg/stamp-duty", method: "POST" },
   get_sg_tax_calendar: { path: "/v1/gap/sg/tax-calendar", method: "POST" },
   calculate_sg_tdsr: { path: "/v1/gap/sg/tdsr", method: "POST" },
@@ -1445,6 +1449,18 @@ export const TAX_CALENDAR_2_TOOLS = [
   fn("get_au_tax_calendar", `Australia ATO dates for the 2026-27 income year: quarterly BAS 28 October, 28 February, 28 April, 28 July; monthly BAS the 21st of the next month (ATO, 17 Sep 2026); lodging your own tax return by 31 October (ATO, 27 Apr 2026). Weekends move to the next business day; public holidays are not stored; agents may have later dates. ${DP2}`,
     { bas: pick(["none", "quarterly", "monthly"], "BAS frequency"), ownReturn: yes("You lodge your own tax return (default true)"), today: date("Today YYYY-MM-DD (default: server date)") }),
 ];
+// 청약철회 4나라 (2026-12-23, 4묶음). tools-oiyo lib/world-cooling-off-2-2026.ts.
+const CO2 = "Same code as tools.oiyo.net, from official pages and statutes read on 23 Dec 2026. General information, not legal advice.";
+export const COOLING_OFF_2_TOOLS = [
+  fn("check_kr_withdrawal_deadline", `Korea 청약철회 last day: online and mail order 7 days (전자상거래법 제17조), 3 months from receipt or 30 days from learning if not as advertised (제17조 제3항), door-to-door and telemarketing 14 days (방문판매법 제8조), installment 7 days (할부거래법 제8조); first day excluded, a last day on a Korean public holiday moves to the next day; refund within 3 business days (제18조). ${CO2}`,
+    { kind: pick(["online", "door", "installment"], "How it was bought"), received: date("Day the contract or goods were received (the later one)"), notAsAdvertised: yes("Not as advertised or contracted"), learned: date("Day you learned it was not as advertised"), today: date("Today YYYY-MM-DD (default: server date)") }, ["received"]),
+  fn("check_ca_cooling_off", `Canada (Ontario only) cooling-off for contracts signed in your home: cancel within 10 days of receiving a written copy; most refunds within 15 days (ontario.ca). ${CO2}`,
+    { copyReceived: date("Day the written copy was received"), today: date("Today YYYY-MM-DD (default: server date)") }, ["copyReceived"]),
+  fn("check_au_cooling_off", `Australia unsolicited consumer agreements (door-to-door, telemarketing): 10 business days starting the first business day after signing or receiving the agreement; 3 months if contacted outside allowed hours, 6 months if supplied or paid during the period (ACCC, modified 2026-11-02). Public holidays are not skipped. ${CO2}`,
+    { signed: date("Day the agreement was signed or received"), brokeRules: pick(["none", "hours", "supplied"], "Seller broke the rules"), today: date("Today YYYY-MM-DD (default: server date)") }, ["signed"]),
+  fn("check_sg_cooling_off", `Singapore cancellation period for direct sales, time share and long-term holiday product contracts: 5 days excluding Saturdays, Sundays and public holidays after the contract day, or the later day the consumer information notice was given (CPFTA Cancellation of Contracts Regulations 2009, reg. 4(1)). Public holidays are not skipped. ${CO2}`,
+    { entered: date("Day the contract was entered into"), noticeGiven: date("Day the consumer information notice was given, if later"), today: date("Today YYYY-MM-DD (default: server date)") }, ["entered"]),
+];
 // 법인세 4나라 (2026-12-23, 나라 × 분야 채우기 3묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-corporate-tax-2-2026.ts.
 const CT2 = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026. National tax only; general information, not tax advice.";
 export const CORPORATE_TAX_2_TOOLS = [
@@ -1473,4 +1489,4 @@ export const PARENTAL_2_TOOLS = [
   fn("calculate_sg_maternity_leave_pay", `Singapore Government-Paid Maternity Leave: 16 weeks; 1st and 2nd child employer pays weeks 1-8 and the Government reimburses weeks 9-16, 3rd child onwards the Government reimburses all 16 weeks, capped at $10,000 per 4 weeks ($20,000 / $40,000 per child; $12,000 per 4 weeks from 1 Jan 2028). Shared Parental Leave is 10 weeks for SC children born from 1 Apr 2026 (MSF). ${PP}`,
     { monthlyGross: num("Monthly gross pay (SGD)"), childOrder: int("Birth order of the child", 1, 20), selfEmployed: yes("Self-employed") }, ["monthlyGross"]),
 ];
-export const COUNTRY_TAX_TOOLS = [...TAX_CALENDAR_2_TOOLS, ...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+export const COUNTRY_TAX_TOOLS = [...COOLING_OFF_2_TOOLS, ...TAX_CALENDAR_2_TOOLS, ...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
