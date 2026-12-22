@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yuli3/oiyo-sg",
+  "title": "OIYO Singapore Tax, Payroll & Everyday Law",
+  "description": "Singapore tax, take-home pay, labor, tenancy and consumer-law calculators with official sources.",
+  "websiteUrl": "https://tools.oiyo.net/en/world-law-guide",
+  "repository": {
+    "url": "https://github.com/yuli3/api-oiyo",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://oiyo.net/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://oiyo.net/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
+  "version": "1.91.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api-oiyo.861106.workers.dev/mcp/sg"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://api.oiyo.net/mcp/sg"
+    }
+  ]
+}

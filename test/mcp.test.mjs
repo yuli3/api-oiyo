@@ -604,6 +604,33 @@ test("/mcp/world serves every country tool outside Korea and nothing Korean", as
   assert.ok(outside.error || outside.result?.isError, "Korean tools are not callable on /mcp/world");
 });
 
+test("/mcp/<country> serves only that country's tools plus shared world tools that accept it", async () => {
+  const { MCP_PROFILES, COUNTRY_SERVERS } = await import("../src/modules/mcp-profiles.mjs");
+  assert.equal(Object.keys(COUNTRY_SERVERS).length, 11);
+  for (const cc of Object.keys(COUNTRY_SERVERS)) {
+    const tools = MCP_PROFILES[cc].tools;
+    assert.ok(tools.length >= 8, `${cc} has ${tools.length} tools`);
+    assert.ok(tools.every(name => name.includes(`_${cc}_`) || name.includes("_world_")), cc);
+    assert.ok(tools.includes("get_world_professional_scope"), cc);
+  }
+  assert.ok(MCP_PROFILES.jp.tools.includes("start_world_law_intake"));
+  assert.ok(!MCP_PROFILES.ca.tools.includes("start_world_law_intake"), "intake does not accept CA yet");
+  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "node", "MCP-Protocol-Version": "2025-06-18" };
+  const parse = async (response) => { const text = await response.text(); return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+  const post = (path, body) => worker.fetch(new Request(`https://api.oiyo.net${path}`, { method: "POST", headers, body: JSON.stringify(body) }));
+  const init = await parse(await post("/mcp/jp", { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }));
+  assert.equal(init.result.serverInfo.name, "oiyo-jp");
+  const list = await parse(await post("/mcp/jp/", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }));
+  assert.deepEqual(list.result.tools.map(t => t.name).sort(), [...MCP_PROFILES.jp.tools].sort());
+  const call = (path, name) => post(path, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: fixtures[name] } });
+  const jp = await parse(await call("/mcp/jp", "calculate_jp_take_home"));
+  const full = await parse(await call("/mcp", "calculate_jp_take_home"));
+  assert.equal(jp.result.isError, false);
+  assert.deepEqual(jp.result.structuredContent, full.result.structuredContent);
+  const other = await parse(await call("/mcp/jp", "calculate_uk_take_home"));
+  assert.ok(other.error || other.result?.isError, "another country's tool is not callable on /mcp/jp");
+});
+
 test("get_world_professional_scope returns read cells with citations and lists unread cells as unverified", async () => {
   const { worldProfessionalScope } = await import("../src/modules/country-tax.mjs");
   const all = worldProfessionalScope({});
