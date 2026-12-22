@@ -1,0 +1,20 @@
+{
+ "status": "SUCCESS",
+ "message": null,
+ "data": {
+  "ACMCMA001MR02": [
+   {
+    "mateStatClCd": "01",
+    "fleId": "100000000001335820",
+    "fleSn": 1585383,
+    "orcFleNm": " ",
+    "flePth": "qstn/20231114",
+    "fleNm": "100000000001335820_1585383",
+    "fleSz": 52224,
+    "fleXsnNm": "hwp",
+    "fleDwldUri": "/downloadFile.do?fleId=100000000001335820&fleSn=1585383",
+    "prvYn": null
+   }
+  ]
+ }
+}

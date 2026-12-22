@@ -2,6 +2,7 @@
 
 ## 역할 및 설계 계약
 - LLM 토큰 0개, 외부 유료 API 의존 0개의 결정적 연산 전용 Cloudflare Worker Gateway.
+- 예외는 `nts/` 하나다(2026-12-22, 세운 「국세청 MCP 만들기」): 국세청 사이트를 실시간 조회하는 **별도 Worker** `oiyo-nts-mcp`(nts.oiyo.net). 본체 `src/`는 nts를 import하지 않고, nts는 본체 계산을 부르지 않는다. 자세한 것은 `nts/README.md`.
 - B2A (Business-to-Agent) 아키텍처: AI 에이전트 및 웹 클라이언트가 직접 호출 가능한 구조화된 OpenAPI 3.0 엔드포인트 제공.
 
 ## 엔드포인트
