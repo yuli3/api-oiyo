@@ -1245,6 +1245,12 @@ export const COUNTRY_TAX_ENDPOINTS = {
   check_tw_minimum_wage: { path: "/v1/min-wage/tw", method: "POST" },
   check_ca_minimum_wage: { path: "/v1/min-wage/ca", method: "POST" },
   check_au_minimum_wage: { path: "/v1/min-wage/au", method: "POST" },
+  calculate_fr_maternity_pay: { path: "/v1/parental/fr", method: "POST" },
+  calculate_es_birth_leave: { path: "/v1/parental/es", method: "POST" },
+  calculate_tw_parental_leave_allowance: { path: "/v1/parental/tw", method: "POST" },
+  calculate_ca_ei_parental: { path: "/v1/parental/ca", method: "POST" },
+  calculate_au_parental_leave_pay: { path: "/v1/parental/au", method: "POST" },
+  calculate_sg_maternity_leave_pay: { path: "/v1/parental/sg", method: "POST" },
   calculate_sg_stamp_duty: { path: "/v1/gap/sg/stamp-duty", method: "POST" },
   get_sg_tax_calendar: { path: "/v1/gap/sg/tax-calendar", method: "POST" },
   calculate_sg_tdsr: { path: "/v1/gap/sg/tdsr", method: "POST" },
@@ -1413,4 +1419,20 @@ export const MIN_WAGE_TOOLS = [
   fn("check_au_minimum_wage", `Australia National Minimum Wage check for award and agreement free adults: $26.44 an hour ($1,004.90 for 38 hours), casual $33.05 including the 25% loading, from the first full pay period on or after 1 July 2026. Award rates (+4.75%) and junior rates are not computed. ${MW}`,
     { date: date("Date to check (default today)"), casual: yes("Casual employee"), hourly: num("Hourly rate (AUD)") }),
 ];
-export const COUNTRY_TAX_TOOLS = [...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+// 출산·육아 급여 6나라 (2026-12-23, 나라 × 분야 채우기 2묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-parental-pay-2-2026.ts.
+const PP = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026; eligibility is not checked and unverified values are not computed. General information only.";
+export const PARENTAL_2_TOOLS = [
+  fn("calculate_fr_maternity_pay", `France congé maternité (salariée): duration 16 weeks (1st/2nd child, 6 before + 10 after), 26 (3rd child), 34 (twins), 46 (triplets); daily allowance = 3 last gross salaries, each capped at the PMSS 4,005 EUR, divided by 91.25, minus 21 %, between 11.12 and 104.02 EUR in 2026 (code.travail.gouv.fr, service-public F2265). Employer salary maintenance is not computed. ${PP}`,
+    { monthlyGross: num("Average monthly gross salary of the last 3 months (EUR)"), situation: pick(["1", "3", "twins", "triplets"], "1 = 1st or 2nd child, 3 = 3rd child or more, twins, triplets") }, ["monthlyGross"]),
+  fn("calculate_es_birth_leave", `Spain prestación por nacimiento y cuidado de menor: births from 26 Nov 2026 get 20 weeks per parent (17 in the first year + 3 until age 8), 34 for single-parent families (28 + 6); earlier births 19 (17 + 2) and 32 (28 + 4) (La Moncloa 25 Nov 2026). Paid at 100 % of the base reguladora, IRPF-exempt; amount approximated as monthly base / 30 x 7 per week. ${PP}`,
+    { monthlyBase: num("Contribution base of the month before the birth (EUR)"), singleParent: yes("Single-parent family"), birthDate: date("Date of birth (default: on or after 26 Nov 2026)") }, ["monthlyBase"]),
+  fn("calculate_tw_parental_leave_allowance", `Taiwan 育嬰留職停薪津貼: 60 % of the average monthly insured salary of the 6 months before plus a 20 % government top-up (80 %), up to 6 months per child per parent, part months pro rata from 2026; optional 勞保生育給付 (2 months) topped up to NT$100,000 per birth from 1 Jan 2026 (勞動部). ${PP}`,
+    { insuredMonthly: num("Average monthly insured salary (TWD)"), months: num("Months of leave (max 6)", 0, 6), birth: yes("Also compute the birth benefit") }, ["insuredMonthly"]),
+  fn("calculate_ca_ei_parental", `Canada EI maternity and parental benefits (canada.ca, modified 16 Dec 2026): maternity 55 % up to $729 a week for 15 weeks; standard parental 55 % up to $729 for up to 35 weeks (40 shared); extended 33 % up to $437 for up to 61 weeks (69 shared). Quebec (QPIP), eligibility and the family supplement are not computed. ${PP}`,
+    { weeklyEarnings: num("Average weekly insurable earnings (CAD)"), maternity: yes("Also claim maternity benefits"), plan: pick(["standard", "extended"], "Parental option"), parentalWeeks: num("Parental weeks taken", 0, 61) }, ["weeklyEarnings"]),
+  fn("calculate_au_parental_leave_pay", `Australia Parental Leave Pay for a child born or adopted from 1 July 2026: $200.94 a day ($1,004.70 a 5-day week), up to 130 days with 20 reserved for the partner; taxable (Services Australia). Earlier births return null. Work and income tests are not checked. ${PP}`,
+    { days: num("Days claimed (max 130)", 0, 130), birthDate: date("Date of birth or adoption (default: from 1 July 2026)") }),
+  fn("calculate_sg_maternity_leave_pay", `Singapore Government-Paid Maternity Leave: 16 weeks; 1st and 2nd child employer pays weeks 1-8 and the Government reimburses weeks 9-16, 3rd child onwards the Government reimburses all 16 weeks, capped at $10,000 per 4 weeks ($20,000 / $40,000 per child; $12,000 per 4 weeks from 1 Jan 2028). Shared Parental Leave is 10 weeks for SC children born from 1 Apr 2026 (MSF). ${PP}`,
+    { monthlyGross: num("Monthly gross pay (SGD)"), childOrder: int("Birth order of the child", 1, 20), selfEmployed: yes("Self-employed") }, ["monthlyGross"]),
+];
+export const COUNTRY_TAX_TOOLS = [...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
