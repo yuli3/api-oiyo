@@ -57,6 +57,37 @@ export const MCP_PROFILES = {
     gateway: true,
     tools: ["find_oiyo_tools", "list_kr_life_themes"],
   },
+  // 2026-12-22: Claude directory listing "OIYO Korea Calculators". The directory's automatic review refused
+  // the full /mcp ("doesn't work, is incomplete, or isn't useful enough"): 364 tools and ~470k characters
+  // of schemas on every tools/list, most of them outside Korea, for a listing named Korea. This profile is
+  // what the listing promises: Korean payroll, labor rights, personal tax, benefits and holidays. No finder:
+  // find_oiyo_tools searches the whole catalog and would name tools this server can't run.
+  korea: {
+    serverName: "oiyo-korea",
+    paths: ["/mcp/korea", "/mcp/korea/"],
+    tools: [
+      // Calendar and minimum wage
+      "get_kr_holidays", "check_kr_business_day", "get_kr_minimum_wage",
+      // Payroll and leaving a job
+      "calculate_net_salary", "calculate_health_insurance", "calculate_weekly_allowance", "calculate_overtime_pay",
+      "calculate_annual_leave", "calculate_kr_ordinary_wage", "check_kr_probation_minimum_wage",
+      "calculate_severance_pay", "calculate_unemployment_benefits", "check_kr_voluntary_quit_unemployment",
+      "calculate_kr_dismissal_notice_pay", "calculate_kr_shutdown_allowance", "calculate_kr_wage_guarantee",
+      "calculate_kr_injury_leave_pay",
+      // Family leave
+      "calculate_kr_maternity_leave_pay", "calculate_kr_reduced_hours_childcare_pay",
+      // Personal tax
+      "calculate_kr_year_end_settlement", "calculate_kr_simplified_withholding_tax", "calculate_card_tax_deduction",
+      "calculate_kr_monthly_rent_credit", "check_kr_dependent_deduction", "calculate_kr_freelancer_income_tax",
+      "compare_kr_general_vs_simplified_vat", "get_kr_business_tax_calendar", "calculate_kr_tax_penalty",
+      // Housing and wealth tax
+      "calculate_kr_acquisition_tax", "calculate_kr_property_tax", "calculate_kr_comprehensive_real_estate_tax",
+      "calculate_kr_housing_rental_income_tax", "calculate_capital_gains_tax", "calculate_inheritance_gift_tax",
+      // Benefits and pensions
+      "calculate_kr_work_child_incentive", "check_kr_youth_rent_support", "find_kr_policy_housing_loans",
+      "calculate_kr_long_term_care_copay", "estimate_kr_national_pension",
+    ],
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],
