@@ -1251,6 +1251,10 @@ export const COUNTRY_TAX_ENDPOINTS = {
   calculate_ca_ei_parental: { path: "/v1/parental/ca", method: "POST" },
   calculate_au_parental_leave_pay: { path: "/v1/parental/au", method: "POST" },
   calculate_sg_maternity_leave_pay: { path: "/v1/parental/sg", method: "POST" },
+  calculate_ca_corporate_tax: { path: "/v1/corporate-tax/ca", method: "POST" },
+  calculate_au_company_tax: { path: "/v1/corporate-tax/au", method: "POST" },
+  calculate_sg_corporate_tax: { path: "/v1/corporate-tax/sg", method: "POST" },
+  calculate_tw_corporate_tax: { path: "/v1/corporate-tax/tw", method: "POST" },
   calculate_sg_stamp_duty: { path: "/v1/gap/sg/stamp-duty", method: "POST" },
   get_sg_tax_calendar: { path: "/v1/gap/sg/tax-calendar", method: "POST" },
   calculate_sg_tdsr: { path: "/v1/gap/sg/tdsr", method: "POST" },
@@ -1419,6 +1423,18 @@ export const MIN_WAGE_TOOLS = [
   fn("check_au_minimum_wage", `Australia National Minimum Wage check for award and agreement free adults: $26.44 an hour ($1,004.90 for 38 hours), casual $33.05 including the 25% loading, from the first full pay period on or after 1 July 2026. Award rates (+4.75%) and junior rates are not computed. ${MW}`,
     { date: date("Date to check (default today)"), casual: yes("Casual employee"), hourly: num("Hourly rate (AUD)") }),
 ];
+// 법인세 4나라 (2026-12-23, 나라 × 분야 채우기 3묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-corporate-tax-2-2026.ts.
+const CT2 = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026. National tax only; general information, not tax advice.";
+export const CORPORATE_TAX_2_TOOLS = [
+  fn("calculate_ca_corporate_tax", `Canada federal corporate income tax: 15% net general rate, 9% on income eligible for the small business deduction (canada.ca, modified 2026-10-21); CCPC business limit $500,000 reduced by the greater of A x 0.225% x (taxable capital - $10M) / $90,000 and A / $500,000 x 5 x (adjusted aggregate investment income - $50,000) (Income Tax Act s. 125(2), 125(5.1)). Provincial tax is not computed. ${CT2}`,
+    { taxableIncome: num("Taxable income (CAD)"), ccpc: yes("Canadian-controlled private corporation (default true)"), activeBusinessIncome: num("Active business income if lower than taxable income (CAD)"), businessLimit: num("Business limit if shared with associated corporations (default 500000)"), taxableCapital: num("Taxable capital employed in Canada (CAD)"), aaii: num("Adjusted aggregate investment income of the prior year (CAD)") }, ["taxableIncome"]),
+  fn("calculate_au_company_tax", `Australia company tax: 25% for base rate entities (aggregated turnover under $50 million and 80% or less base rate entity passive income), 30% otherwise (ATO 2025-26 rates, updated 24 Jun 2026; company tax rate changes, 4 Sep 2026). ${CT2}`,
+    { taxableIncome: num("Taxable income (AUD)"), turnover: num("Aggregated turnover (AUD)"), passivePct: num("Base rate entity passive income as % of assessable income", 0, 100) }, ["taxableIncome"]),
+  fn("calculate_sg_corporate_tax", `Singapore corporate income tax for YA 2026: 17% after partial tax exemption (75% of the first $10,000, 50% of the next $190,000) or the new start-up exemption (75% of the first $100,000, 50% of the next $100,000, first 3 YAs), less the enhanced YA 2026 CIT Rebate of 50% with a $2,000 cash grant for active companies with a local employee, capped at $40,000 (IRAS). ${CT2}`,
+    { chargeableIncome: num("Normal chargeable income (SGD)"), startUp: yes("Qualifies for the new start-up exemption"), localEmployee: yes("Employed at least one local employee in 2025") }, ["chargeableIncome"]),
+  fn("calculate_tw_corporate_tax", `Taiwan 營利事業所得稅 under 所得稅法第5條 (amended 2026-09-11): exempt at NT$120,000 or less; above that 20% of all taxable income but not more than half of the amount over NT$120,000. 未分配盈餘 surtax and AMT are not computed. ${CT2}`,
+    { taxableIncome: num("全年課稅所得額 (TWD)") }, ["taxableIncome"]),
+];
 // 출산·육아 급여 6나라 (2026-12-23, 나라 × 분야 채우기 2묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-parental-pay-2-2026.ts.
 const PP = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026; eligibility is not checked and unverified values are not computed. General information only.";
 export const PARENTAL_2_TOOLS = [
@@ -1435,4 +1451,4 @@ export const PARENTAL_2_TOOLS = [
   fn("calculate_sg_maternity_leave_pay", `Singapore Government-Paid Maternity Leave: 16 weeks; 1st and 2nd child employer pays weeks 1-8 and the Government reimburses weeks 9-16, 3rd child onwards the Government reimburses all 16 weeks, capped at $10,000 per 4 weeks ($20,000 / $40,000 per child; $12,000 per 4 weeks from 1 Jan 2028). Shared Parental Leave is 10 weeks for SC children born from 1 Apr 2026 (MSF). ${PP}`,
     { monthlyGross: num("Monthly gross pay (SGD)"), childOrder: int("Birth order of the child", 1, 20), selfEmployed: yes("Self-employed") }, ["monthlyGross"]),
 ];
-export const COUNTRY_TAX_TOOLS = [...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+export const COUNTRY_TAX_TOOLS = [...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];

@@ -37,6 +37,7 @@ import { caRrspRoom, caTfsaRoom, caFhsaRoom, caCppEi, caSelfEmployed, caGstRegis
 import { caCrsScore, auSkilledPoints, jpHspPoints, ukSkilledWorkerSalary } from "./vendor/tools-tax/world-immigration-points-2026.mjs";
 import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForeignTaxCredit, ukStatePensionAbroad, caOasAbroad, leavingCountryChecklist } from "./vendor/tools-tax/world-abroad-money-2026.mjs";
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
+import { auCompanyTax, caCorporateTax, sgCorporateTax, twProfitSeekingTax } from "./vendor/tools-tax/world-corporate-tax-2-2026.mjs";
 import { auParentalLeavePay, caEiParental, esBirthLeave, frMaternity, sgMaternity, twParental } from "./vendor/tools-tax/world-parental-pay-2-2026.mjs";
 import { auNationalMinimumWage, caFederalMinimumWage, cnMinimumWage, esSmi, frSmic, twMinimumWage } from "./vendor/tools-tax/world-minimum-wage-2026.mjs";
 import { sgStampDuty, sgDueDates, sgTdsr } from "./vendor/tools-tax/sg-gap-pack-2026.mjs";
@@ -129,6 +130,8 @@ export function makeCountryTaxHandlers() {
   const mw = (page, body) => ({ ...body, page: `${T}${page}`, note: MW_NOTE });
   const PP_NOTE = "General information only, from official parental pay pages read on 23 Dec 2026. Eligibility is not checked; unverified values are not computed.";
   const pp = (page, body) => ({ ...body, page: `${T}${page}`, note: PP_NOTE });
+  const CT_NOTE = "General information only, from official corporate tax pages read on 23 Dec 2026. National tax only; not tax advice.";
+  const ct = (page, body) => ({ ...body, page: `${T}${page}`, note: CT_NOTE });
   const S = (v) => (v === undefined || v === null ? "" : String(v));
   const n = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null && v !== undefined ? Number(v) : d);
   const HOME_NOTE = "General information only: taxes on buying a home from official rates, not tax or legal advice; fees not included.";
@@ -260,6 +263,10 @@ export function makeCountryTaxHandlers() {
     "/v1/min-wage/cn": (i) => mw("/zh/china-minimum-wage-check/", cnMinimumWage({ fullTime: i?.fullTime !== false, localStandard: n(i?.localStandard), wage: n(i?.wage), overtimePay: n(i?.overtimePay), specialAllowances: n(i?.specialAllowances), welfare: n(i?.welfare), monthsOwed: n(i?.monthsOwed, 1) })),
     "/v1/min-wage/tw": (i) => mw("/zh/taiwan-minimum-wage-2027/", twMinimumWage({ date: S(i?.date) || undefined, monthly: n(i?.monthly) || undefined, hourly: n(i?.hourly) || undefined })),
     "/v1/min-wage/ca": (i) => mw("/en/canada-federal-minimum-wage-check/", caFederalMinimumWage({ date: S(i?.date) || undefined, hourly: n(i?.hourly) || undefined, provincialRate: n(i?.provincialRate) || undefined })),
+    "/v1/corporate-tax/ca": (i) => ct("/en/canada-corporate-tax-small-business-calculator/", caCorporateTax({ taxableIncome: n(i?.taxableIncome), ccpc: i?.ccpc !== false, activeBusinessIncome: i?.activeBusinessIncome === undefined ? undefined : n(i.activeBusinessIncome), businessLimit: i?.businessLimit === undefined ? undefined : n(i.businessLimit), taxableCapital: n(i?.taxableCapital), aaii: n(i?.aaii) })),
+    "/v1/corporate-tax/au": (i) => ct("/en/australia-company-tax-rate-calculator/", auCompanyTax({ taxableIncome: n(i?.taxableIncome), turnover: n(i?.turnover), passivePct: i?.passivePct === undefined ? undefined : n(i.passivePct) })),
+    "/v1/corporate-tax/sg": (i) => ct("/en/singapore-corporate-tax-ya2026-calculator/", sgCorporateTax({ chargeableIncome: n(i?.chargeableIncome), startUp: i?.startUp === true, localEmployee: i?.localEmployee === true })),
+    "/v1/corporate-tax/tw": (i) => ct("/zh/taiwan-profit-seeking-enterprise-income-tax/", twProfitSeekingTax({ taxableIncome: n(i?.taxableIncome) })),
     "/v1/parental/fr": (i) => pp("/fr/conge-maternite-indemnites-2026/", frMaternity({ monthlyGross: n(i?.monthlyGross), situation: ["1", "3", "twins", "triplets"].includes(i?.situation) ? i.situation : "1" })),
     "/v1/parental/es": (i) => pp("/es/permiso-nacimiento-20-semanas-calcular/", esBirthLeave({ monthlyBase: n(i?.monthlyBase), singleParent: i?.singleParent === true, birthDate: S(i?.birthDate) || undefined })),
     "/v1/parental/tw": (i) => pp("/zh/taiwan-parental-leave-allowance-2026/", twParental({ insuredMonthly: n(i?.insuredMonthly), months: i?.months === undefined ? undefined : n(i.months), birth: i?.birth === true })),
