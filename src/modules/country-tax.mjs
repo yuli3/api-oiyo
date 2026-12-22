@@ -37,6 +37,7 @@ import { caRrspRoom, caTfsaRoom, caFhsaRoom, caCppEi, caSelfEmployed, caGstRegis
 import { caCrsScore, auSkilledPoints, jpHspPoints, ukSkilledWorkerSalary } from "./vendor/tools-tax/world-immigration-points-2026.mjs";
 import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForeignTaxCredit, ukStatePensionAbroad, caOasAbroad, leavingCountryChecklist } from "./vendor/tools-tax/world-abroad-money-2026.mjs";
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
+import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-tax/world-employer-cost-2-2026.mjs";
 import { auUnsolicitedCoolingOff, caOntarioCoolingOff, krWithdrawal, sgCancellationPeriod } from "./vendor/tools-tax/world-cooling-off-2-2026.mjs";
 import { auTaxCalendar2026_27, caTaxCalendar2027 } from "./vendor/tools-tax/world-tax-calendar-2-2026.mjs";
 import { auSmallBusinessDepreciation, caCca, sgCapitalAllowance } from "./vendor/tools-tax/world-depreciation-2-2026.mjs";
@@ -266,6 +267,9 @@ export function makeCountryTaxHandlers() {
     "/v1/min-wage/cn": (i) => mw("/zh/china-minimum-wage-check/", cnMinimumWage({ fullTime: i?.fullTime !== false, localStandard: n(i?.localStandard), wage: n(i?.wage), overtimePay: n(i?.overtimePay), specialAllowances: n(i?.specialAllowances), welfare: n(i?.welfare), monthsOwed: n(i?.monthsOwed, 1) })),
     "/v1/min-wage/tw": (i) => mw("/zh/taiwan-minimum-wage-2027/", twMinimumWage({ date: S(i?.date) || undefined, monthly: n(i?.monthly) || undefined, hourly: n(i?.hourly) || undefined })),
     "/v1/min-wage/ca": (i) => mw("/en/canada-federal-minimum-wage-check/", caFederalMinimumWage({ date: S(i?.date) || undefined, hourly: n(i?.hourly) || undefined, provincialRate: n(i?.provincialRate) || undefined })),
+    "/v1/employer-cost/ca": (i) => ct("/en/canada-employer-payroll-cost-calculator/", caEmployerCost({ salary: n(i?.salary), year: String(i?.year) === "2026" ? 2026 : 2027 })),
+    "/v1/employer-cost/au": (i) => ct("/en/australia-employer-super-cost-calculator/", auEmployerCost({ salary: n(i?.salary), packageIncludesSuper: i?.packageIncludesSuper === true })),
+    "/v1/employer-cost/sg": (i) => ct("/en/singapore-employer-cpf-cost-calculator/", sgEmployerCost({ monthlyWage: n(i?.monthlyWage), age: n(i?.age), cpfMember: i?.cpfMember !== false })),
     "/v1/cooling-off/kr": (i) => ct("/ko/cheongyak-cheolhoe-deadline-calculator/", krWithdrawal({ kind: ["online", "door", "installment"].includes(i?.kind) ? i.kind : "online", received: S(i?.received), notAsAdvertised: i?.notAsAdvertised === true, learned: S(i?.learned) || undefined, today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
     "/v1/cooling-off/ca": (i) => ct("/en/ontario-contract-cooling-off-calculator/", caOntarioCoolingOff({ copyReceived: S(i?.copyReceived), today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
     "/v1/cooling-off/au": (i) => ct("/en/australia-unsolicited-sale-cooling-off/", auUnsolicitedCoolingOff({ signed: S(i?.signed), brokeRules: ["hours", "supplied"].includes(i?.brokeRules) ? i.brokeRules : "none", today: S(i?.today) || new Date().toISOString().slice(0, 10) })),

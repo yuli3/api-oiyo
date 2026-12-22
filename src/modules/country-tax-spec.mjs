@@ -1261,6 +1261,9 @@ export const COUNTRY_TAX_ENDPOINTS = {
   get_ca_tax_calendar: { path: "/v1/tax-calendar/ca", method: "POST" },
   get_au_tax_calendar: { path: "/v1/tax-calendar/au", method: "POST" },
   check_kr_withdrawal_deadline: { path: "/v1/cooling-off/kr", method: "POST" },
+  calculate_ca_employer_cost: { path: "/v1/employer-cost/ca", method: "POST" },
+  calculate_au_employer_cost: { path: "/v1/employer-cost/au", method: "POST" },
+  calculate_sg_employer_cost: { path: "/v1/employer-cost/sg", method: "POST" },
   check_ca_cooling_off: { path: "/v1/cooling-off/ca", method: "POST" },
   check_au_cooling_off: { path: "/v1/cooling-off/au", method: "POST" },
   check_sg_cooling_off: { path: "/v1/cooling-off/sg", method: "POST" },
@@ -1449,6 +1452,16 @@ export const TAX_CALENDAR_2_TOOLS = [
   fn("get_au_tax_calendar", `Australia ATO dates for the 2026-27 income year: quarterly BAS 28 October, 28 February, 28 April, 28 July; monthly BAS the 21st of the next month (ATO, 17 Sep 2026); lodging your own tax return by 31 October (ATO, 27 Apr 2026). Weekends move to the next business day; public holidays are not stored; agents may have later dates. ${DP2}`,
     { bas: pick(["none", "quarterly", "monthly"], "BAS frequency"), ownReturn: yes("You lodge your own tax return (default true)"), today: date("Today YYYY-MM-DD (default: server date)") }),
 ];
+// 고용주 인건비 3나라 (2026-12-23, 5묶음). tools-oiyo lib/world-employer-cost-2-2026.ts.
+const EC2 = "Same code as tools.oiyo.net, from official tables read in Dec 2026. General information, not payroll advice.";
+export const EMPLOYER_COST_2_TOOLS = [
+  fn("calculate_ca_employer_cost", `Canada employer cost of one employee for 2026 or 2027: salary plus the employer CPP and CPP2 match and 1.4 times the employee EI premium, at the CRA and ESDC yearly maximums. Provincial payroll or health taxes, workers' compensation and Quebec (QPP, QPIP) are not included. ${EC2}`,
+    { salary: num("Annual salary in CAD"), year: pick(["2026", "2027"], "Year (default 2027)") }, ["salary"]),
+  fn("calculate_au_employer_cost", `Australia employer cost for 2026-27: salary plus the 12% super guarantee on earnings up to the maximum contribution base of $270,830 a year (ATO; Payday Super from 1 July 2026). Can split a package that includes super. State payroll tax and workers' compensation are not included. ${EC2}`,
+    { salary: num("Annual salary, or package if packageIncludesSuper, in AUD"), packageIncludesSuper: yes("The amount includes super") }, ["salary"]),
+  fn("calculate_sg_employer_cost", `Singapore monthly employer cost: wage plus employer CPF by age band from 1 January 2026 (citizens and PRs, ordinary wage ceiling $8,000) and the Skills Development Levy of 0.25% of monthly wages, at least $2 and at most $11.25 (cpf.gov.sg). Wages of $750 or less, CPF rounding and the foreign worker levy are not computed. ${EC2}`,
+    { monthlyWage: num("Monthly wage in SGD"), age: int("Employee age"), cpfMember: yes("Singapore citizen or PR (default true)") }, ["monthlyWage", "age"]),
+];
 // 청약철회 4나라 (2026-12-23, 4묶음). tools-oiyo lib/world-cooling-off-2-2026.ts.
 const CO2 = "Same code as tools.oiyo.net, from official pages and statutes read on 23 Dec 2026. General information, not legal advice.";
 export const COOLING_OFF_2_TOOLS = [
@@ -1489,4 +1502,4 @@ export const PARENTAL_2_TOOLS = [
   fn("calculate_sg_maternity_leave_pay", `Singapore Government-Paid Maternity Leave: 16 weeks; 1st and 2nd child employer pays weeks 1-8 and the Government reimburses weeks 9-16, 3rd child onwards the Government reimburses all 16 weeks, capped at $10,000 per 4 weeks ($20,000 / $40,000 per child; $12,000 per 4 weeks from 1 Jan 2028). Shared Parental Leave is 10 weeks for SC children born from 1 Apr 2026 (MSF). ${PP}`,
     { monthlyGross: num("Monthly gross pay (SGD)"), childOrder: int("Birth order of the child", 1, 20), selfEmployed: yes("Self-employed") }, ["monthlyGross"]),
 ];
-export const COUNTRY_TAX_TOOLS = [...COOLING_OFF_2_TOOLS, ...TAX_CALENDAR_2_TOOLS, ...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+export const COUNTRY_TAX_TOOLS = [...EMPLOYER_COST_2_TOOLS, ...COOLING_OFF_2_TOOLS, ...TAX_CALENDAR_2_TOOLS, ...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
