@@ -668,3 +668,31 @@ test("/mcp/lite lists four tools and runs any catalog tool with the same result 
   const hidden = await parse(await call("/mcp/lite", "calculate_severance_pay", fixtures.calculate_severance_pay));
   assert.ok(hidden.error || hidden.result?.isError, "catalog tools are reached only through run_oiyo_tool");
 });
+
+test("/mcp/korea serves the Korea listing's tools, and every one of them answers its fixture", async () => {
+  const { MCP_PROFILES } = await import("../src/modules/mcp-profiles.mjs");
+  const profile = MCP_PROFILES.korea.tools;
+  const names = new Set(TOOLS_SPEC.tools.map(t => t.function.name));
+  assert.equal(new Set(profile).size, profile.length, "no duplicates");
+  for (const name of profile) assert.ok(names.has(name), `${name} exists in TOOLS_SPEC`);
+  assert.ok(!profile.includes("find_oiyo_tools"), "no finder that names tools outside the profile");
+  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "node", "MCP-Protocol-Version": "2025-06-18" };
+  const parse = async (response) => { const text = await response.text(); return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+  const post = (path, body) => worker.fetch(new Request(`https://api-oiyo.861106.workers.dev${path}`, { method: "POST", headers, body: JSON.stringify(body) }));
+  const init = await parse(await post("/mcp/korea", { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }));
+  assert.equal(init.result.serverInfo.name, "oiyo-korea");
+  const list = await parse(await post("/mcp/korea/", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }));
+  assert.deepEqual(list.result.tools.map(t => t.name).sort(), [...profile].sort());
+  assert.ok(JSON.stringify(list.result.tools).length < 120_000, "tools/list stays small");
+  for (const tool of list.result.tools) {
+    assert.equal(tool.annotations?.readOnlyHint, true, tool.name);
+    assert.ok(tool.annotations?.title, tool.name);
+  }
+  for (const name of profile) {
+    assert.ok(fixtures[name], `${name} has a fixture`);
+    const res = await parse(await post("/mcp/korea", { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: fixtures[name] } }));
+    assert.equal(res.result?.isError, false, `${name}: ${JSON.stringify(res.result ?? res.error).slice(0, 200)}`);
+  }
+  const outside = await parse(await post("/mcp/korea", { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "calculate_jp_take_home", arguments: fixtures.calculate_jp_take_home } }));
+  assert.ok(outside.error || outside.result?.isError, "tools outside the profile are not callable");
+});

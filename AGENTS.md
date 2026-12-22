@@ -160,3 +160,4 @@
 - `calculate_saju_astrology`·`/v1/astrology/saju/calculate`·`/v1/saju/elements-balance`의 연주는 입춘, 월주는 절입(태양 겉보기 황경) 기준이다. 산식 정본은 oiyo-astro `src/lib/ontology/kernel/astronomy.ts`·`saju/calculator-solar.ts`이고 `src/modules/solar-terms.mjs`는 옮겨 적은 것이다. 식을 바꾸면 oiyo-astro부터 고친다.
 - 2026-12-10 전에는 양력 월 번호로 월주를 계산해 모든 출생의 월주가 틀렸다. `test/saju.test.mjs`가 KASI 절입 골든(`test/fixtures/solar-terms-kasi.json`)으로 막는다.
 - 음력 입력은 변환하지 않고 400으로 거부한다(조용히 양력으로 처리하던 것을 막음). 응답의 `calculation_basis`는 진태양시·야자시 미적용 같은 한계를 적어 둔다.
+- 2026-12-22 `/mcp/korea`(`oiyo-korea`): Claude 디렉터리 등록 「OIYO Korea Calculators」용. 전체 `/mcp`(도구 364개·약 47만 자, 대부분 한국 밖)는 자동 심사에서 "doesn't work, is incomplete, or isn't useful enough"로 돌아왔다. 한국 급여·노동권·개인 세금·지원금·공휴일 39개만 알리고 `find_oiyo_tools`는 넣지 않는다(프로필 밖 도구를 가리킴). 테스트가 도구마다 fixture 호출 성공을 확인한다.
