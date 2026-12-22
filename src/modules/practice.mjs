@@ -7,7 +7,7 @@ import { CONTRACT_AS_OF, checkContract } from "./vendor/tools-tax/freelance-cont
 import { CHECKS_AS_OF, CLAUSES, contractCheck } from "./vendor/tools-tax/kr-office-checks-2026.mjs";
 import { MISTAKE_QUESTIONS, checkMistakes, isMistakeAnswer } from "./vendor/tools-tax/kr-income-tax-mistakes-2026.mjs";
 import { SHOP_AS_OF, buildKit as shopKit, clarify as shopClarify, promptFor as shopPrompt } from "./vendor/tools-tax/shop-ai-helper.mjs";
-import { BLUEPRINT_AS_OF, buildBlueprint } from "./vendor/tools-tax/company-blueprint.mjs";
+import { BLUEPRINT_AS_OF, METHODS, buildBlueprint } from "./vendor/tools-tax/company-blueprint.mjs";
 
 const TOOLS = "https://tools.oiyo.net/ko/";
 const NOTE = "정보·계산 도구예요. 과태료 부과, 품목분류, 책임준비금·지급여력 산출, 손해사정, 감사의견, 신고·서류 대리를 하지 않아요.";
@@ -132,6 +132,9 @@ export function makePracticeHandlers(InputError) {
       tables: bp.tables,
       dashboard: bp.dashboard,
       org: bp.org,
+      // 2026-12-22 세운: 사장님은 결정만. 흐름도·달력·경영 점검을 AI가 그림으로 보여 주게 같이 준다.
+      flows: bp.flows,
+      methods: METHODS,
       move: bp.move,
       buildPrompt: bp.prompt,
       schemaSql: bp.files.find((f) => f.path === "schema.sql").content,

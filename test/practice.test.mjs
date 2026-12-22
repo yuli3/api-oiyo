@@ -53,6 +53,8 @@ test("shop AI plan: asks back when unclear, else ranked ideas with prompts", asy
   assert.ok(bp.tables.some((t) => t.id === "inventory"));
   assert.match(bp.schemaSql, /ROW LEVEL SECURITY/);
   assert.ok(bp.org.some((r) => r.id === "stock"));
+  assert.ok(bp.flows.some((f) => f.role === "stock" && f.ai && f.owner));
+  assert.equal(bp.methods.length, 7);
   const bad = await call("/v1/business/ai-company-blueprint", { industry: "spaceship" });
   assert.ok(bad.error);
 });
