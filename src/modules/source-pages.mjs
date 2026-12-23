@@ -95,6 +95,7 @@ export const SOURCE_PAGES = Object.freeze({
   check_kr_special_supply: `${TOOLS}special-supply-eligibility-checker/`,
   get_kr_professional_scope: `${TOOLS}law-guide/`,
   start_kr_law_intake: `${TOOLS}law-guide/`,
+  get_kr_tax_brief: `${TOOLS}ai-tax-brief/`,
   build_kr_tax_case_file: `${TOOLS}tax-case-file/`,
   search_kr_statutes: `${TOOLS}law-guide/`,
   calculate_kr_fine_reduction: `${TOOLS}fine-reduction-calculator/`,

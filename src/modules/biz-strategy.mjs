@@ -24,6 +24,7 @@ import { HOUSEHOLD_TAX_AS_OF, dependentsTax, majorShareholderTax, familyLoanGift
 import { AFTER_DEATH_AS_OF, afterDeathTimeline } from "./vendor/tools-tax/after-death-timeline-2026.mjs";
 import { DISCLAIMER as LAW_DISCLAIMER, LAW_GUIDE_AS_OF, PROFESSIONS, SCOPE_MATRIX, TOPICS, findStatutes, intake, statuteUrl, suggestTopics } from "./vendor/tools-tax/kr-expert-guide-2026.mjs";
 import { addReceipt, caseView, cleanAnswers, cleanReceipt, newCase, parseCase } from "./vendor/tools-tax/tax-case.mjs";
+import { decodeProfile, taxBrief } from "./vendor/tools-tax/tax-brief.mjs";
 import { BIZ_ENDPOINTS, BIZ_TOOLS } from "./biz-tools-spec.mjs";
 import { makePracticeHandlers } from "./practice.mjs";
 import { makeProGapHandlers } from "./pro-gap.mjs";
@@ -300,6 +301,19 @@ function businessCalendar(i) {
   };
 }
 
+function taxBriefToday(i) {
+  try {
+    return {
+      asOf: CHECKLIST_AS_OF,
+      ...taxBrief(decodeProfile(i.profile_code), i.today ?? seoulToday(), i.since),
+      howToUse: "If notify is false, say nothing. If true, pass message on in Korean without changing dates or statutes. Skip checks before nextAlertOn and send since = the date of this check next time.",
+      notCovered: ["개별 고지서 금액과 직권연장된 기한, 12월 결산이 아닌 법인, 신고서 작성·제출"],
+      disclaimer: TAX_DISCLAIMER,
+    };
+  } catch (error) {
+    throw new InputError([error.message]);
+  }
+}
 function businessMonth(i) {
   const profile = { entity: i.entity, vat: i.vat, employer: !!i.employer, halfYearWithholding: !!i.halfYearWithholding, sincere: !!i.sincere, payday: i.payday };
   const r = monthlyBackoffice(i.month, profile, { hires: i.hires ?? [], leaves: i.leaves ?? [] }, i.today);
@@ -705,6 +719,7 @@ const HANDLERS = {
   "/v1/biz/priorities": priorities,
   "/v1/tax/kr/business-calendar": businessCalendar,
   "/v1/tax/kr/business-month": businessMonth,
+  "/v1/tax/kr/brief": taxBriefToday,
   "/v1/biz/campaign-supply": campaign,
   "/v1/biz/influencer-deal": influencer,
   "/v1/biz/quality-recovery": quality,
@@ -770,7 +785,7 @@ export function calculateBiz(path, raw, coerce = false) {
 export async function handleBiz(request, url, headers) {
   if (!Object.hasOwn(HANDLERS, url.pathname)) return null;
   const method = request.method;
-  const isGetRoute = url.pathname === "/v1/tax/kr/business-calendar";
+  const isGetRoute = ["/v1/tax/kr/business-calendar", "/v1/tax/kr/brief"].includes(url.pathname);
   const allowed = isGetRoute ? ["GET", "HEAD", "POST"] : ["POST"];
   if (!allowed.includes(method)) {
     return Response.json({ error: "method_not_allowed" }, { status: 405, headers: { ...headers, Allow: allowed.join(", ") } });

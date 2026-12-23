@@ -131,6 +131,14 @@ export const BIZ_TOOLS = [
       role: { type: "string", enum: ["ceo", "team", "bookkeeper", "advisor"], description: "Add the checklist for this role" },
     }, ["year", "entity", "vat", "employer"]),
 
+  // 2026-12-23: 먼저 말을 거는 AI(예약 실행)용. 알릴 것이 없으면 notify:false로 끝나고 다음 알림 날을 준다.
+  fn("get_kr_tax_brief",
+    "Daily check for a proactive or scheduled assistant: is there a Korean business tax or payroll deadline worth telling the user about today? Returns notify (false = stay silent), a short Korean message to pass on, the due items with where to file and the statute, reference values about to change (minimum wage, insurance rates, marked confirmed or only announced), and nextAlertOn, the next date with something to say, so there is no need to check before it. Alerts fire 7, 3, 1 and 0 days before a deadline. The profile is a short code without personal data; set it up at https://tools.oiyo.net/ko/ai-tax-brief/.",
+    {
+      profile_code: { type: "string", pattern: "^[Oo][Bb]1-[IiCc][GgSsXx](-[Ee])?(-[Hh])?(-[Rr])?(-[Pp][0-9]{1,2})?$", description: "OB1-<I sole proprietor | C company><G general VAT | S simplified | X exempt>, then optional -E pays employees or freelancers, -H half-yearly withholding, -R 성실신고 대상, -P<payday>. Example: OB1-IG-E-P25" },
+      since: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Date of the previous check (YYYY-MM-DD). Alerts missed since then are included, up to 31 days back. Default: yesterday" },
+      today: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Reference date YYYY-MM-DD (default: today in Asia/Seoul)" },
+    }, ["profile_code"]),
   fn("plan_kr_small_business_month",
     "One-page monthly back-office list for a Korean sole proprietor or small company: this month's filing deadlines (withholding tax, VAT, payment statements, income or corporate tax), 4 social insurance premiums (10th), monthly-total tax invoices (10th, 부가가치세법 제34조③), wage statements on payday (근로기준법 제48조②), and event deadlines for hires (written contract, insurance enrolment by the 15th of the next month) and leavers (settle wages and severance within 14 days, insurance loss report). Due dates move past weekends and public holidays; overdue items and deadlines that fall next month are separated; adds routine monthly bookkeeping. December fiscal year-end; no filing or drafting.",
     {
@@ -290,6 +298,7 @@ export const BIZ_ENDPOINTS = {
   calculate_unit_economics_runway: { path: "/v1/biz/unit-economics-runway", method: "POST" },
   rank_priorities: { path: "/v1/biz/priorities", method: "POST" },
   get_kr_business_tax_calendar: { path: "/v1/tax/kr/business-calendar" },
+  get_kr_tax_brief: { path: "/v1/tax/kr/brief" },
   plan_kr_small_business_month: { path: "/v1/tax/kr/business-month", method: "POST" },
   plan_campaign_supply: { path: "/v1/biz/campaign-supply", method: "POST" },
   evaluate_influencer_deal: { path: "/v1/biz/influencer-deal", method: "POST" },
