@@ -67,7 +67,7 @@ gemini extensions install https://github.com/yuli3/api-oiyo
 | `calculate_unemployment_benefits` | Simulates statutory South Korean unemployment benefits (실업급여) duration, daily benefit rate, and total expected payout. |
 | `calculate_weekly_allowance` | Calculates statutory South Korean weekly holiday allowance (주휴수당) for part-time and hourly workers. |
 | `calculate_overtime_pay` | Calculates statutory overtime, night, and holiday allowances under Korean Labor Standards Act. |
-| `calculate_net_salary` | Calculates net monthly take-home salary after the 4 major social insurances (2026 statutory rates) and an ESTIMATED income tax (annualized estimate, not the NTS withholding table) in South Korea. |
+| `calculate_net_salary` | Calculates net monthly take-home salary after the 4 major social insurances (2026 statutory rates) and the income tax from the NTS simplified withholding table (Income Tax Act Enforcement Decree Annex 2, 2026-02-27 revision, 100%, no child reduction) in South Korea. |
 | `calculate_severance_pay` | South Korean statutory severance arithmetic. Unknown or mixed four-week hours return null eligibility and amount; all-period self-confirmation is required for an estimate. |
 | `calculate_annual_leave` | Calculates statutory annual paid leave days (연차 휴가) and unused leave cash-out allowance by years of service. |
 | `calculate_military_service` | Calculates South Korea mandatory military service duration, completion rate, remaining days, and rank promotion dates. |

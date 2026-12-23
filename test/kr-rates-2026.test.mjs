@@ -123,6 +123,11 @@ test("vector: 4대보험 상·하한", () => {
   assert.equal(employeeInsurance2026(200_000, { payMonth: "2026-06" }).pensionBase, 400_000);
   // 건강보험 보수월액보험료 하한 20,160원(전체) → 근로자 10,080원.
   assert.equal(employeeInsurance2026(100_000).healthInsurance, 10_080);
+  // 2026-12-23: 보수가 0이면 하한 보험료도 없다(불변식 검사로 발견, 예전엔 실수령 −30,875원).
+  assert.equal(employeeInsurance2026(0).totalInsurance, 0);
+  assert.equal(netSalary2026({ salary: 0 }).netPayMonthly, 0);
+  // 기준소득월액은 1천 원 미만을 버린다(국민연금법 시행령 제5조).
+  assert.equal(employeeInsurance2026(3_300_999).pensionBase, 3_300_000);
 });
 
 test("vector: 근로소득세 추정 구성요소", () => {

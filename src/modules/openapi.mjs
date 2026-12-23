@@ -223,7 +223,7 @@ export const OPENAPI_SPEC = {
     "/v1/labor/kr/net-salary": {
       get: {
         summary: "South Korea 2026 Net Salary & 4 Major Insurances",
-        description: "Employee share of the 4 public insurances at 2026 statutory rates (pension 4.75%, health 3.595%, long-term care 13.14% of health, employment 0.9%; rates effective 2026-01-01). Income tax is an annualized ESTIMATE, not the NTS simplified withholding table (taxes.isEstimate=true).",
+        description: "Employee share of the 4 public insurances at 2026 statutory rates (pension 4.75%, health 3.595%, long-term care 13.14% of health, employment 0.9%; rates effective 2026-01-01). Income tax comes from the NTS simplified withholding table (Income Tax Act Enforcement Decree Annex 2, 2026-02-27 revision) at 100% with no child reduction (taxes.isEstimate=false, taxes.bracket = table row in thousand KRW).",
         parameters: [
           { name: "salary", in: "query", required: false, schema: { type: "number", default: 3500000 }, description: "Gross salary in KRW" },
           { name: "isAnnual", in: "query", required: false, schema: { type: "boolean", default: false }, description: "True if salary is annual, false if monthly" },

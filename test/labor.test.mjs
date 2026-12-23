@@ -104,10 +104,12 @@ test("calculateNetSalary uses 2026 rates (audit S-1 vector: 월 350만, 비과�
   assert.equal(res.insurances.healthInsurance, 118635); // 3,300,000 × 7.19% = 237,270 → half
   assert.equal(res.insurances.longTermCare, 15585); // 237,270 × 0.9448/7.19 = 31,178 → 31,170 → half
   assert.equal(res.insurances.employmentInsurance, 29700);
-  assert.equal(res.taxes.isEstimate, true);
-  assert.equal(res.taxes.incomeTax, 115170);
-  assert.equal(res.taxes.localTax, 11510);
-  assert.equal(res.netPayMonthly, 3052650);
+  // 2026-12-23: 간이세액표(별표2) 3,300~3,320천원 · 가족 1명 칸 = 102,770원 (예전 연간 추정 115,170원).
+  assert.equal(res.taxes.isEstimate, false);
+  assert.deepEqual(res.taxes.bracket, { from: 3300, to: 3320 });
+  assert.equal(res.taxes.incomeTax, 102770);
+  assert.equal(res.taxes.localTax, 10270);
+  assert.equal(res.netPayMonthly, 3066290);
 });
 
 test("calculateNetSalary pension bounds follow the pay month", () => {
