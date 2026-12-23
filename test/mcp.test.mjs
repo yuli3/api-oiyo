@@ -847,5 +847,6 @@ test("/mcp/assistant stays small for phone assistants and answers the brief", as
   assert.ok(JSON.stringify(list.result.tools).length < 30_000, `${JSON.stringify(list.result.tools).length}`);
   const brief = await post("tools/call", { name: "get_kr_tax_brief", arguments: fixtures.get_kr_tax_brief });
   assert.equal(brief.result.structuredContent.notify, true);
+  assert.ok(brief.result.structuredContent.askFirst.options.length >= 2);
   assert.ok(JSON.stringify(brief.result.structuredContent).length < 6_000, "a daily check costs little to read");
 });

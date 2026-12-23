@@ -306,7 +306,7 @@ function taxBriefToday(i) {
     return {
       asOf: CHECKLIST_AS_OF,
       ...taxBrief(decodeProfile(i.profile_code), i.today ?? seoulToday(), i.since),
-      howToUse: "If notify is false, say nothing. If true, pass message on in Korean without changing dates or statutes. Skip checks before nextAlertOn and send since = the date of this check next time.",
+      howToUse: "If notify is false, say nothing. If true, pass message on in Korean without changing dates or statutes. Then ask only askFirst.q with its options and, when the user picks one, tell them its then text. Answer follow-ups from readyAnswers with the basis. Skip checks before nextAlertOn and send since = the date of this check next time.",
       notCovered: ["개별 고지서 금액과 직권연장된 기한, 12월 결산이 아닌 법인, 신고서 작성·제출"],
       disclaimer: TAX_DISCLAIMER,
     };
