@@ -63,3 +63,17 @@ test("tax case file: new case, continue with receipts, reject a wrong file", () 
   assert.throws(() => calculateBiz(path, { case_file: { format: "x" } }), (e) => e.problems[0].startsWith("case_file"));
   assert.throws(() => calculateBiz(path, { topic: "labor-wages" }), (e) => e.problems[0].startsWith("topic"));
 });
+
+test("tax brief: silent days stay silent, alert days say what to pass on", () => {
+  const path = "/v1/tax/kr/brief";
+  const quiet = calculateBiz(path, { profile_code: "OB1-IG", today: "2027-01-19" });
+  assert.equal(quiet.notify, false);
+  assert.equal(quiet.message, "");
+  assert.equal(quiet.nextAlertOn, "2027-01-22");
+  const alert = calculateBiz(path, { profile_code: "ob1-ig", today: "2027-01-18" });
+  assert.equal(alert.notify, true);
+  assert.match(alert.message, /2027-01-25.*부가세/);
+  assert.match(calculateBiz(path, { profile_code: "OB1-IG" }).today, /^\d{4}-\d{2}-\d{2}$/);
+  assert.throws(() => calculateBiz(path, { profile_code: "OB1-IG-E-P32" }), (e) => /브리프 코드/.test(e.problems[0]));
+  assert.throws(() => calculateBiz(path, { profile_code: "OB1-IG", today: "2027-01-01", since: "2027-01-02" }), (e) => /since/.test(e.problems[0]));
+});

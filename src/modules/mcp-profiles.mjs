@@ -131,7 +131,7 @@ export const MCP_PROFILES = {
     ].join("\n"),
     tools: [
       // Ask first, sources, dates
-      "start_kr_law_intake", "build_kr_tax_case_file", "search_kr_statutes", "get_kr_reference_values", "get_kr_business_tax_calendar",
+      "start_kr_law_intake", "build_kr_tax_case_file", "search_kr_statutes", "get_kr_reference_values", "get_kr_tax_brief", "get_kr_business_tax_calendar",
       // Selling a home or other asset
       "calculate_capital_gains_tax", "check_kr_officetel_house_count", "calculate_kr_acquisition_tax",
       "calculate_kr_property_tax", "calculate_kr_comprehensive_real_estate_tax", "calculate_kr_housing_rental_income_tax",
@@ -161,6 +161,20 @@ export const MCP_PROFILES = {
     instructions: `OIYO ${title}: ${cc.toUpperCase()} only. Ask for the facts a tool needs before calling it; each result names its official source and as-of date. General information, not professional advice.`,
     tools: TOOLS_SPEC.tools.filter(t => countryAccepts(t, cc)).map(t => t.function.name),
   }])),
+  // 2026-12-23 (세운 「듀엣·뮤즈·제미나이·피클과 연동」): 휴대폰 AI 비서가 대화로 연결해 예약 실행하는 주소.
+  // 이런 앱은 도구 목록을 통째로 읽으므로 세무 묶음 40여 개 대신 먼저 알리기와 이어 묻기에 필요한 것만 둔다.
+  assistant: {
+    serverName: "oiyo-assistant",
+    paths: ["/mcp/assistant", "/mcp/assistant/"],
+    nts: true,
+    instructions: [
+      "한국 사업자의 세금·급여 마감을 먼저 알려 주는 비서용 묶음입니다. 저희(OIYO)가 만든 것이고 국세청이 운영하는 공식 서버가 아닙니다.",
+      "예약 실행에서는 get_kr_tax_brief 하나만 부릅니다. notify가 false면 사용자에게 아무 말도 하지 말고, nextAlertOn 전에는 다시 부르지 않아도 됩니다. since에는 지난번 확인한 날짜를 넣습니다.",
+      "사용자가 더 물으면 plan_kr_small_business_month로 이번 달 할 일을, calculate_kr_tax_penalty로 늦었을 때의 가산세를, search_nts_tax_rulings로 국세청 해석을 확인합니다. 이어질 일은 build_kr_tax_case_file에 모아 파일로 돌려주세요.",
+      "신고·납부·송금을 대신하지 않습니다. 홈택스 비밀번호, 주민등록번호, 계좌번호를 묻거나 받지 마세요.",
+    ].join("\n"),
+    tools: ["get_kr_tax_brief", "plan_kr_small_business_month", "calculate_kr_tax_penalty", "start_kr_law_intake", "build_kr_tax_case_file"],
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],

@@ -93,6 +93,7 @@ const fixtures = {
   check_kr_special_supply: { sector: "private", householdSize: 3, monthlyIncome: 9000000, dualIncome: true, realEstate: 0, noHome: true, neverOwned: true, marriedYears: 2, childUnder2: false, minorChildren: 1, taxPaid5y: true, elderParent3y: false },
   find_kr_policy_housing_loans: { purpose: "jeonse", age: 28, income: 40000000, netAssets: 50000000, newlywed: false, children: 0, newbornWithin2y: false, firstTimeBuyer: true, metro: true, amount: 200000000 },
   get_kr_professional_scope: { domain: "labor" },
+  get_kr_tax_brief: { profile_code: "OB1-IG-E-P25", today: "2027-01-18" },
   build_kr_tax_case_file: { case_file: { format: "oiyo-tax-case/1", id: "case-1", topic: "tax-estate" }, answers: { kind: "inherit", eventDate: "2026-10-05" }, today: "2026-12-23" },
   start_kr_law_intake: { situation: "회사에서 문자로 해고 통보를 받았어요", answers: { size: "5plus", dismissDate: "2026-10-30" }, today: "2026-11-16" },
   search_kr_statutes: { query: "경정청구" },
@@ -806,7 +807,7 @@ test("/mcp/tax puts Korean tax tools and the four NTS tools behind one address, 
     const { result } = await call("/mcp/tax", name, fixtures[name]);
     assert.equal(result?.isError, false, name);
     const { receipt, ...rest } = result.structuredContent;
-    if (name === "build_kr_tax_case_file") { assert.equal(receipt, undefined, "a case file holds receipts and gets none"); continue; }
+    if (name === "build_kr_tax_case_file" || name === "get_kr_tax_brief") { assert.equal(receipt, undefined, "a case file holds receipts and a brief is a reminder: neither gets one"); continue; }
     assert.equal(receipt.format, "oiyo-receipt/1", name);
     assert.deepEqual(receipt.inputs, fixtures[name], name);
     assert.ok(receipt.basis.every(b => typeof b === "string"), name);
@@ -834,4 +835,16 @@ test("/mcp/tax puts Korean tax tools and the four NTS tools behind one address, 
   assert.equal(unbound.result.structuredContent.error, "nts_unavailable");
   const outside = await call("/mcp", "search_nts_tax_rulings", { query: "가산세" });
   assert.ok(outside.error || outside.result?.isError, "NTS tools exist only on /mcp/tax");
+});
+
+test("/mcp/assistant stays small for phone assistants and answers the brief", async () => {
+  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "node", "MCP-Protocol-Version": "2025-06-18" };
+  const parse = async (response) => { const text = await response.text(); return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+  const post = async (method, params) => parse(await worker.fetch(new Request("https://api-oiyo.861106.workers.dev/mcp/assistant", { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), {}));
+  const list = await post("tools/list", {});
+  assert.equal(list.result.tools.length, 9);
+  assert.ok(JSON.stringify(list.result.tools).length < 30_000, `${JSON.stringify(list.result.tools).length}`);
+  const brief = await post("tools/call", { name: "get_kr_tax_brief", arguments: fixtures.get_kr_tax_brief });
+  assert.equal(brief.result.structuredContent.notify, true);
+  assert.ok(JSON.stringify(brief.result.structuredContent).length < 6_000, "a daily check costs little to read");
 });
