@@ -322,6 +322,7 @@ export const SOURCE_PAGES = Object.freeze({
   calculate_au_redundancy_pay: "https://tools.oiyo.net/en/australia-redundancy-pay-calculator/",
   check_au_gst_registration: "https://tools.oiyo.net/en/australia-gst-registration-threshold-check/",
   check_au_rental_bond: "https://tools.oiyo.net/en/australia-rental-bond-maximum-check/",
+  estimate_3d_print_cost: "https://tools.oiyo.net/ko/3d-print-cost-calculator/",
   check_fr_minimum_wage: "https://tools.oiyo.net/fr/smic-2026-verifier-salaire-minimum/",
   check_es_minimum_wage: "https://tools.oiyo.net/es/salario-minimo-2026-2027-comprobar/",
   check_cn_minimum_wage: "https://tools.oiyo.net/zh/china-minimum-wage-check/",

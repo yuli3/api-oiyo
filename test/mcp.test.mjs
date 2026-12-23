@@ -318,6 +318,7 @@ const fixtures = {
   calculate_au_redundancy_pay: {"years": 5.5, "weeklyBasePay": 1500, "age": 50},
   check_au_gst_registration: {"last11Months": 55000, "thisMonth": 7000, "next11Months": 70000},
   check_au_rental_bond: {"state": "qld", "weeklyRent": 650, "asked": 3000},
+  estimate_3d_print_cost: {"material": "pla", "grams": 60},
   check_fr_minimum_wage: {"date": "2026-12-15", "hourly": 12.2},
   check_es_minimum_wage: {"year": 2026, "annualGross": 17000},
   check_cn_minimum_wage: {"localStandard": 2540, "wage": 3000, "overtimePay": 600, "monthsOwed": 3},

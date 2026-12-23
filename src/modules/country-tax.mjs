@@ -46,6 +46,7 @@ import { auTaxCalendar2026_27, caTaxCalendar2027 } from "./vendor/tools-tax/worl
 import { auSmallBusinessDepreciation, caCca, sgCapitalAllowance } from "./vendor/tools-tax/world-depreciation-2-2026.mjs";
 import { auCompanyTax, caCorporateTax, sgCorporateTax, twProfitSeekingTax } from "./vendor/tools-tax/world-corporate-tax-2-2026.mjs";
 import { auParentalLeavePay, caEiParental, esBirthLeave, frMaternity, sgMaternity, twParental } from "./vendor/tools-tax/world-parental-pay-2-2026.mjs";
+import { EXAMPLE_PRICES, gramsFromVolume, printCost, swings as printSwings } from "./vendor/tools-tax/print-cost.mjs";
 import { auNationalMinimumWage, caFederalMinimumWage, cnMinimumWage, esSmi, frSmic, twMinimumWage } from "./vendor/tools-tax/world-minimum-wage-2026.mjs";
 import { sgStampDuty, sgDueDates, sgTdsr } from "./vendor/tools-tax/sg-gap-pack-2026.mjs";
 import { krNpsEarlyDefer, twLaborPensionVoluntary, deRiester, deBasisrente, auSuper } from "./vendor/tools-tax/plan-gap-4-2026.mjs";
@@ -265,6 +266,23 @@ export function makeCountryTaxHandlers() {
     "/v1/gap/au/redundancy-pay": (i) => gap("/en/australia-redundancy-pay-calculator/", auRedundancy(i)),
     "/v1/gap/au/gst-registration": (i) => gap("/en/australia-gst-registration-threshold-check/", auGstRegistration(i)),
     "/v1/gap/au/rental-bond": (i) => gap("/en/australia-rental-bond-maximum-check/", auRentalBond({ state: i?.state === "vic" ? "vic" : "qld", weeklyRent: i?.weeklyRent, asked: i?.asked })),
+    "/v1/maker/print-cost": (i) => {
+      const country = /^[a-z]{2}$/i.test(S(i?.country)) ? S(i.country).toLowerCase() : "kr";
+      const currency = ["KRW", "USD", "JPY", "CNY", "EUR"].includes(i?.currency) ? i.currency : country === "kr" ? "KRW" : "USD";
+      const material = ["pla", "petg", "abs", "tpu", "resin"].includes(i?.material) ? i.material : "pla";
+      const printer = material === "resin" ? "resin" : ["basic", "fast"].includes(i?.printer) ? i.printer : "basic";
+      const ex = EXAMPLE_PRICES[currency];
+      const grams = n(i?.grams) > 0 ? n(i.grams) : gramsFromVolume(n(i?.volumeCm3), material);
+      if (!(grams > 0)) return { error: "Give grams or volumeCm3 (from your slicer)." };
+      const assumed = [];
+      const val = (key, v, d) => (n(v) > 0 ? n(v) : (assumed.push(key), d));
+      const pct = (key, v, d) => (v === undefined || v === null || v === "" ? (assumed.push(key), d) : n(v) / 100);
+      const job = { material, printer, grams, hours: n(i?.hours), pricePerKg: val("pricePerKg", i?.pricePerKg, ex.perKg[material]), kwhPrice: val("kwhPrice", i?.kwhPrice, ex.kwh), waste: pct("wastePct", i?.wastePct, 0.1), printerPrice: val("printerPrice", i?.printerPrice, printer === "resin" ? ex.resinPrinter : ex.printer), printerLifeHours: val("printerLifeHours", i?.printerLifeHours, 5000), laborRate: val("laborRate", i?.laborRate, ex.labor), laborMinutes: i?.laborMinutes === undefined ? (assumed.push("laborMinutes"), 10) : n(i.laborMinutes), failRate: pct("failPct", i?.failPct, 0.1), markup: pct("markupPct", i?.markupPct, 1) };
+      const noPrinter = country === "kr"
+        ? [{ name: "창업진흥원 메이커 스페이스 사업 안내", url: "https://www.kised.or.kr/menu.es?mid=a10211010000", contact: "창업진흥원 지역전략실 044-410-1959" }, { name: "메이크올 (KISED related maker portal)", url: "https://www.makeall.com/" }, { name: "K-Startup", url: "https://www.k-startup.go.kr/", contact: "중소기업통합콜센터 1357" }, { name: "fablabs.io (Korea)", url: "https://fablabs.io/labs?country=kr" }]
+        : [{ name: "fablabs.io lab directory (Fab Foundation)", url: `https://fablabs.io/labs?country=${country}` }, { name: "Fab Foundation global community", url: "https://fabfoundation.org/global-community" }];
+      return { input: { ...job, currency, country }, cost: printCost(job), swings: printSwings(job), assumed, assumedNote: "Assumed values are typical examples, not quotes; replace them with receipts and slicer numbers.", noPrinter, makeAModel: "https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds", page: `${T}/${country === "kr" ? "ko" : "en"}/3d-print-cost-calculator/`, note: "Estimate only. Test anything load-bearing or for children before use." };
+    },
     "/v1/min-wage/fr": (i) => mw("/fr/smic-2026-verifier-salaire-minimum/", frSmic({ date: S(i?.date) || undefined, mayotte: i?.mayotte === true, hourly: n(i?.hourly) || undefined, monthly: n(i?.monthly) || undefined, hoursPerWeek: n(i?.hoursPerWeek) || undefined })),
     "/v1/min-wage/es": (i) => mw("/es/salario-minimo-2026-2027-comprobar/", esSmi({ year: n(i?.year) === 2027 ? 2027 : 2026, annualGross: i?.annualGross === undefined ? undefined : n(i.annualGross), jornadaPct: n(i?.jornadaPct) || undefined })),
     "/v1/min-wage/cn": (i) => mw("/zh/china-minimum-wage-check/", cnMinimumWage({ fullTime: i?.fullTime !== false, localStandard: n(i?.localStandard), wage: n(i?.wage), overtimePay: n(i?.overtimePay), specialAllowances: n(i?.specialAllowances), welfare: n(i?.welfare), monthsOwed: n(i?.monthsOwed, 1) })),
