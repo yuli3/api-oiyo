@@ -37,6 +37,12 @@ import { caRrspRoom, caTfsaRoom, caFhsaRoom, caCppEi, caSelfEmployed, caGstRegis
 import { caCrsScore, auSkilledPoints, jpHspPoints, ukSkilledWorkerSalary } from "./vendor/tools-tax/world-immigration-points-2026.mjs";
 import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForeignTaxCredit, ukStatePensionAbroad, caOasAbroad, leavingCountryChecklist } from "./vendor/tools-tax/world-abroad-money-2026.mjs";
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
+import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-tax/world-employer-cost-2-2026.mjs";
+import { auUnsolicitedCoolingOff, caOntarioCoolingOff, krWithdrawal, sgCancellationPeriod } from "./vendor/tools-tax/world-cooling-off-2-2026.mjs";
+import { auTaxCalendar2026_27, caTaxCalendar2027 } from "./vendor/tools-tax/world-tax-calendar-2-2026.mjs";
+import { auSmallBusinessDepreciation, caCca, sgCapitalAllowance } from "./vendor/tools-tax/world-depreciation-2-2026.mjs";
+import { auCompanyTax, caCorporateTax, sgCorporateTax, twProfitSeekingTax } from "./vendor/tools-tax/world-corporate-tax-2-2026.mjs";
+import { auParentalLeavePay, caEiParental, esBirthLeave, frMaternity, sgMaternity, twParental } from "./vendor/tools-tax/world-parental-pay-2-2026.mjs";
 import { auNationalMinimumWage, caFederalMinimumWage, cnMinimumWage, esSmi, frSmic, twMinimumWage } from "./vendor/tools-tax/world-minimum-wage-2026.mjs";
 import { sgStampDuty, sgDueDates, sgTdsr } from "./vendor/tools-tax/sg-gap-pack-2026.mjs";
 import { krNpsEarlyDefer, twLaborPensionVoluntary, deRiester, deBasisrente, auSuper } from "./vendor/tools-tax/plan-gap-4-2026.mjs";
@@ -126,6 +132,10 @@ export function makeCountryTaxHandlers() {
   const gap = (page, body) => ({ ...(body ?? { error: "Check the inputs." }), page: `${T}${page}`, note: GAP_NOTE });
   const MW_NOTE = "General information only, from official minimum wage pages read on 23 Dec 2026. Unverified values are null and not computed. Not legal advice.";
   const mw = (page, body) => ({ ...body, page: `${T}${page}`, note: MW_NOTE });
+  const PP_NOTE = "General information only, from official parental pay pages read on 23 Dec 2026. Eligibility is not checked; unverified values are not computed.";
+  const pp = (page, body) => ({ ...body, page: `${T}${page}`, note: PP_NOTE });
+  const CT_NOTE = "General information only, from official corporate tax pages read on 23 Dec 2026. National tax only; not tax advice.";
+  const ct = (page, body) => ({ ...body, page: `${T}${page}`, note: CT_NOTE });
   const S = (v) => (v === undefined || v === null ? "" : String(v));
   const n = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null && v !== undefined ? Number(v) : d);
   const HOME_NOTE = "General information only: taxes on buying a home from official rates, not tax or legal advice; fees not included.";
@@ -257,6 +267,28 @@ export function makeCountryTaxHandlers() {
     "/v1/min-wage/cn": (i) => mw("/zh/china-minimum-wage-check/", cnMinimumWage({ fullTime: i?.fullTime !== false, localStandard: n(i?.localStandard), wage: n(i?.wage), overtimePay: n(i?.overtimePay), specialAllowances: n(i?.specialAllowances), welfare: n(i?.welfare), monthsOwed: n(i?.monthsOwed, 1) })),
     "/v1/min-wage/tw": (i) => mw("/zh/taiwan-minimum-wage-2027/", twMinimumWage({ date: S(i?.date) || undefined, monthly: n(i?.monthly) || undefined, hourly: n(i?.hourly) || undefined })),
     "/v1/min-wage/ca": (i) => mw("/en/canada-federal-minimum-wage-check/", caFederalMinimumWage({ date: S(i?.date) || undefined, hourly: n(i?.hourly) || undefined, provincialRate: n(i?.provincialRate) || undefined })),
+    "/v1/employer-cost/ca": (i) => ct("/en/canada-employer-payroll-cost-calculator/", caEmployerCost({ salary: n(i?.salary), year: String(i?.year) === "2026" ? 2026 : 2027 })),
+    "/v1/employer-cost/au": (i) => ct("/en/australia-employer-super-cost-calculator/", auEmployerCost({ salary: n(i?.salary), packageIncludesSuper: i?.packageIncludesSuper === true })),
+    "/v1/employer-cost/sg": (i) => ct("/en/singapore-employer-cpf-cost-calculator/", sgEmployerCost({ monthlyWage: n(i?.monthlyWage), age: n(i?.age), cpfMember: i?.cpfMember !== false })),
+    "/v1/cooling-off/kr": (i) => ct("/ko/cheongyak-cheolhoe-deadline-calculator/", krWithdrawal({ kind: ["online", "door", "installment"].includes(i?.kind) ? i.kind : "online", received: S(i?.received), notAsAdvertised: i?.notAsAdvertised === true, learned: S(i?.learned) || undefined, today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
+    "/v1/cooling-off/ca": (i) => ct("/en/ontario-contract-cooling-off-calculator/", caOntarioCoolingOff({ copyReceived: S(i?.copyReceived), today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
+    "/v1/cooling-off/au": (i) => ct("/en/australia-unsolicited-sale-cooling-off/", auUnsolicitedCoolingOff({ signed: S(i?.signed), brokeRules: ["hours", "supplied"].includes(i?.brokeRules) ? i.brokeRules : "none", today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
+    "/v1/cooling-off/sg": (i) => ct("/en/singapore-direct-sales-cooling-off/", sgCancellationPeriod({ entered: S(i?.entered), noticeGiven: S(i?.noticeGiven) || undefined, today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
+    "/v1/tax-calendar/ca": (i) => ct("/en/canada-tax-deadlines-2027/", caTaxCalendar2027({ selfEmployed: i?.selfEmployed === true, instalments: i?.instalments === true, gst: ["monthly", "quarterly", "annual"].includes(i?.gst) ? i.gst : "none", employer: i?.employer === true, corpYearEnd: S(i?.corpYearEnd) || undefined, ccpc3Months: i?.ccpc3Months === true, today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
+    "/v1/tax-calendar/au": (i) => ct("/en/australia-tax-due-dates-2026-27/", auTaxCalendar2026_27({ bas: ["quarterly", "monthly"].includes(i?.bas) ? i.bas : "none", ownReturn: i?.ownReturn !== false, today: S(i?.today) || new Date().toISOString().slice(0, 10) })),
+    "/v1/depreciation/ca": (i) => ct("/en/canada-cca-depreciation-calculator/", caCca({ cost: n(i?.cost), classId: S(i?.classId) || undefined, years: i?.years === undefined ? undefined : n(i.years) })),
+    "/v1/depreciation/au": (i) => ct("/en/australia-instant-asset-write-off-calculator/", auSmallBusinessDepreciation({ cost: n(i?.cost), turnover: n(i?.turnover), poolOpening: n(i?.poolOpening), years: i?.years === undefined ? undefined : n(i.years) })),
+    "/v1/depreciation/sg": (i) => ct("/en/singapore-capital-allowance-calculator/", sgCapitalAllowance({ cost: n(i?.cost), kind: ["computer", "lowValue", "other"].includes(i?.kind) ? i.kind : "other", lowValueClaimedThisYa: n(i?.lowValueClaimedThisYa) })),
+    "/v1/corporate-tax/ca": (i) => ct("/en/canada-corporate-tax-small-business-calculator/", caCorporateTax({ taxableIncome: n(i?.taxableIncome), ccpc: i?.ccpc !== false, activeBusinessIncome: i?.activeBusinessIncome === undefined ? undefined : n(i.activeBusinessIncome), businessLimit: i?.businessLimit === undefined ? undefined : n(i.businessLimit), taxableCapital: n(i?.taxableCapital), aaii: n(i?.aaii) })),
+    "/v1/corporate-tax/au": (i) => ct("/en/australia-company-tax-rate-calculator/", auCompanyTax({ taxableIncome: n(i?.taxableIncome), turnover: n(i?.turnover), passivePct: i?.passivePct === undefined ? undefined : n(i.passivePct) })),
+    "/v1/corporate-tax/sg": (i) => ct("/en/singapore-corporate-tax-ya2026-calculator/", sgCorporateTax({ chargeableIncome: n(i?.chargeableIncome), startUp: i?.startUp === true, localEmployee: i?.localEmployee === true })),
+    "/v1/corporate-tax/tw": (i) => ct("/zh/taiwan-profit-seeking-enterprise-income-tax/", twProfitSeekingTax({ taxableIncome: n(i?.taxableIncome) })),
+    "/v1/parental/fr": (i) => pp("/fr/conge-maternite-indemnites-2026/", frMaternity({ monthlyGross: n(i?.monthlyGross), situation: ["1", "3", "twins", "triplets"].includes(i?.situation) ? i.situation : "1" })),
+    "/v1/parental/es": (i) => pp("/es/permiso-nacimiento-20-semanas-calcular/", esBirthLeave({ monthlyBase: n(i?.monthlyBase), singleParent: i?.singleParent === true, birthDate: S(i?.birthDate) || undefined })),
+    "/v1/parental/tw": (i) => pp("/zh/taiwan-parental-leave-allowance-2026/", twParental({ insuredMonthly: n(i?.insuredMonthly), months: i?.months === undefined ? undefined : n(i.months), birth: i?.birth === true })),
+    "/v1/parental/ca": (i) => pp("/en/canada-ei-maternity-parental-calculator/", caEiParental({ weeklyEarnings: n(i?.weeklyEarnings), maternity: i?.maternity === true, plan: i?.plan === "extended" ? "extended" : "standard", parentalWeeks: i?.parentalWeeks === undefined ? undefined : n(i.parentalWeeks) })),
+    "/v1/parental/au": (i) => pp("/en/australia-parental-leave-pay-calculator/", auParentalLeavePay({ days: i?.days === undefined ? undefined : n(i.days), birthDate: S(i?.birthDate) || undefined })),
+    "/v1/parental/sg": (i) => pp("/en/singapore-maternity-leave-pay-calculator/", sgMaternity({ monthlyGross: n(i?.monthlyGross), childOrder: n(i?.childOrder, 1), selfEmployed: i?.selfEmployed === true })),
     "/v1/min-wage/au": (i) => mw("/en/australia-national-minimum-wage-check/", auNationalMinimumWage({ date: S(i?.date) || undefined, casual: i?.casual === true, hourly: n(i?.hourly) || undefined })),
     "/v1/gap/sg/stamp-duty": (i) => gap("/en/singapore-bsd-absd-stamp-duty-calculator/", sgStampDuty({ value: i?.value, residential: i?.residential !== false, buyer: ["sc", "spr", "foreigner", "entity"].includes(i?.buyer) ? i.buyer : "sc", propertyCount: i?.propertyCount })),
     "/v1/gap/sg/tax-calendar": (i) => gap("/en/singapore-tax-calendar-2026/", sgDueDates({ type: ["individual", "corporate", "gst", "employer", "international"].includes(i?.type) ? i.type : "all", today: i?.today ?? new Date().toISOString().slice(0, 10) })),

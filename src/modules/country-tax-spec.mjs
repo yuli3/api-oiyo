@@ -1245,6 +1245,28 @@ export const COUNTRY_TAX_ENDPOINTS = {
   check_tw_minimum_wage: { path: "/v1/min-wage/tw", method: "POST" },
   check_ca_minimum_wage: { path: "/v1/min-wage/ca", method: "POST" },
   check_au_minimum_wage: { path: "/v1/min-wage/au", method: "POST" },
+  calculate_fr_maternity_pay: { path: "/v1/parental/fr", method: "POST" },
+  calculate_es_birth_leave: { path: "/v1/parental/es", method: "POST" },
+  calculate_tw_parental_leave_allowance: { path: "/v1/parental/tw", method: "POST" },
+  calculate_ca_ei_parental: { path: "/v1/parental/ca", method: "POST" },
+  calculate_au_parental_leave_pay: { path: "/v1/parental/au", method: "POST" },
+  calculate_sg_maternity_leave_pay: { path: "/v1/parental/sg", method: "POST" },
+  calculate_ca_corporate_tax: { path: "/v1/corporate-tax/ca", method: "POST" },
+  calculate_au_company_tax: { path: "/v1/corporate-tax/au", method: "POST" },
+  calculate_sg_corporate_tax: { path: "/v1/corporate-tax/sg", method: "POST" },
+  calculate_tw_corporate_tax: { path: "/v1/corporate-tax/tw", method: "POST" },
+  calculate_ca_cca: { path: "/v1/depreciation/ca", method: "POST" },
+  calculate_au_small_business_depreciation: { path: "/v1/depreciation/au", method: "POST" },
+  calculate_sg_capital_allowance: { path: "/v1/depreciation/sg", method: "POST" },
+  get_ca_tax_calendar: { path: "/v1/tax-calendar/ca", method: "POST" },
+  get_au_tax_calendar: { path: "/v1/tax-calendar/au", method: "POST" },
+  check_kr_withdrawal_deadline: { path: "/v1/cooling-off/kr", method: "POST" },
+  calculate_ca_employer_cost: { path: "/v1/employer-cost/ca", method: "POST" },
+  calculate_au_employer_cost: { path: "/v1/employer-cost/au", method: "POST" },
+  calculate_sg_employer_cost: { path: "/v1/employer-cost/sg", method: "POST" },
+  check_ca_cooling_off: { path: "/v1/cooling-off/ca", method: "POST" },
+  check_au_cooling_off: { path: "/v1/cooling-off/au", method: "POST" },
+  check_sg_cooling_off: { path: "/v1/cooling-off/sg", method: "POST" },
   calculate_sg_stamp_duty: { path: "/v1/gap/sg/stamp-duty", method: "POST" },
   get_sg_tax_calendar: { path: "/v1/gap/sg/tax-calendar", method: "POST" },
   calculate_sg_tdsr: { path: "/v1/gap/sg/tdsr", method: "POST" },
@@ -1413,4 +1435,71 @@ export const MIN_WAGE_TOOLS = [
   fn("check_au_minimum_wage", `Australia National Minimum Wage check for award and agreement free adults: $26.44 an hour ($1,004.90 for 38 hours), casual $33.05 including the 25% loading, from the first full pay period on or after 1 July 2026. Award rates (+4.75%) and junior rates are not computed. ${MW}`,
     { date: date("Date to check (default today)"), casual: yes("Casual employee"), hourly: num("Hourly rate (AUD)") }),
 ];
-export const COUNTRY_TAX_TOOLS = [...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
+// 감가상각 3나라 (2026-12-23, 3묶음). tools-oiyo lib/world-depreciation-2-2026.ts.
+const DP2 = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026. Methods that were not read are not computed; general information, not tax advice.";
+export const DEPRECIATION_2_TOOLS = [
+  fn("calculate_ca_cca", `Canada capital cost allowance by class at CRA rates (class 1 4%, 8 20%, 10 30%, 10.1 30%, 12 100%, 50 55%, 54 30%; T4002 modified 2026-04-16), declining balance with the half-year rule in the first year. AIIP, zero-emission vehicle rules and immediate expensing are not computed. ${DP2}`,
+    { cost: num("Cost of the property (CAD)"), classId: pick(["1", "8", "10", "10.1", "12", "50", "54"], "CCA class"), years: int("Years to show", 1, 15) }, ["cost"]),
+  fn("calculate_au_small_business_depreciation", `Australia simpler depreciation for small business (aggregated turnover under $10 million): assets costing less than $20,000 written off at once (permanent from 1 July 2026); others go into the small business pool at 15% in the first year and 30% after, with a pool balance under $20,000 written off (ATO, 4 Sep 2026). ${DP2}`,
+    { cost: num("Cost of the asset (AUD)"), turnover: num("Aggregated annual turnover (AUD)"), poolOpening: num("Small business pool balance at the start (AUD)"), years: int("Years to show", 1, 15) }, ["cost", "turnover"]),
+  fn("calculate_sg_capital_allowance", `Singapore capital allowances (IRAS): 100% in 1 year for computers, prescribed automation equipment and low-value assets costing not more than $5,000 (total $30,000 per YA, s. 19A(2), 19A(10A)); otherwise 1/3 a year over 3 years (s. 19A(1)). The working-life method is not computed. ${DP2}`,
+    { cost: num("Cost (SGD)"), kind: pick(["computer", "lowValue", "other"], "Kind of asset"), lowValueClaimedThisYa: num("Low-value assets already claimed this YA (SGD)") }, ["cost"]),
+];
+// 세금 달력 2나라 (2026-12-23, 4묶음). tools-oiyo lib/world-tax-calendar-2-2026.ts.
+export const TAX_CALENDAR_2_TOOLS = [
+  fn("get_ca_tax_calendar", `Canada CRA dates for 2027 (2026 tax year): file and pay by April 30, 2027 (self-employed file by June 15, pay by April 30); instalments March 15, June 15, September 15, December 15; GST/HST one month after a monthly or quarterly period, annual filers pay April 30 and file June 15; T4 slips by the last day of February; T2 six months after year end, balance two or three months after (canada.ca, modified 2026-10-16). Weekends move to the next business day; CRA holidays are not stored. ${DP2}`,
+    { selfEmployed: yes("You or your spouse are self-employed"), instalments: yes("You pay instalments"), gst: pick(["none", "monthly", "quarterly", "annual"], "GST/HST filing frequency"), employer: yes("You issue T4 slips"), corpYearEnd: date("Corporation tax year end, if any"), ccpc3Months: yes("CCPC whose balance is due three months after year end"), today: date("Today YYYY-MM-DD (default: server date)") }),
+  fn("get_au_tax_calendar", `Australia ATO dates for the 2026-27 income year: quarterly BAS 28 October, 28 February, 28 April, 28 July; monthly BAS the 21st of the next month (ATO, 17 Sep 2026); lodging your own tax return by 31 October (ATO, 27 Apr 2026). Weekends move to the next business day; public holidays are not stored; agents may have later dates. ${DP2}`,
+    { bas: pick(["none", "quarterly", "monthly"], "BAS frequency"), ownReturn: yes("You lodge your own tax return (default true)"), today: date("Today YYYY-MM-DD (default: server date)") }),
+];
+// 고용주 인건비 3나라 (2026-12-23, 5묶음). tools-oiyo lib/world-employer-cost-2-2026.ts.
+const EC2 = "Same code as tools.oiyo.net, from official tables read in Dec 2026. General information, not payroll advice.";
+export const EMPLOYER_COST_2_TOOLS = [
+  fn("calculate_ca_employer_cost", `Canada employer cost of one employee for 2026 or 2027: salary plus the employer CPP and CPP2 match and 1.4 times the employee EI premium, at the CRA and ESDC yearly maximums. Provincial payroll or health taxes, workers' compensation and Quebec (QPP, QPIP) are not included. ${EC2}`,
+    { salary: num("Annual salary in CAD"), year: pick(["2026", "2027"], "Year (default 2027)") }, ["salary"]),
+  fn("calculate_au_employer_cost", `Australia employer cost for 2026-27: salary plus the 12% super guarantee on earnings up to the maximum contribution base of $270,830 a year (ATO; Payday Super from 1 July 2026). Can split a package that includes super. State payroll tax and workers' compensation are not included. ${EC2}`,
+    { salary: num("Annual salary, or package if packageIncludesSuper, in AUD"), packageIncludesSuper: yes("The amount includes super") }, ["salary"]),
+  fn("calculate_sg_employer_cost", `Singapore monthly employer cost: wage plus employer CPF by age band from 1 January 2026 (citizens and PRs, ordinary wage ceiling $8,000) and the Skills Development Levy of 0.25% of monthly wages, at least $2 and at most $11.25 (cpf.gov.sg). Wages of $750 or less, CPF rounding and the foreign worker levy are not computed. ${EC2}`,
+    { monthlyWage: num("Monthly wage in SGD"), age: int("Employee age"), cpfMember: yes("Singapore citizen or PR (default true)") }, ["monthlyWage", "age"]),
+];
+// 청약철회 4나라 (2026-12-23, 4묶음). tools-oiyo lib/world-cooling-off-2-2026.ts.
+const CO2 = "Same code as tools.oiyo.net, from official pages and statutes read on 23 Dec 2026. General information, not legal advice.";
+export const COOLING_OFF_2_TOOLS = [
+  fn("check_kr_withdrawal_deadline", `Korea 청약철회 last day: online and mail order 7 days (전자상거래법 제17조), 3 months from receipt or 30 days from learning if not as advertised (제17조 제3항), door-to-door and telemarketing 14 days (방문판매법 제8조), installment 7 days (할부거래법 제8조); first day excluded, a last day on a Korean public holiday moves to the next day; refund within 3 business days (제18조). ${CO2}`,
+    { kind: pick(["online", "door", "installment"], "How it was bought"), received: date("Day the contract or goods were received (the later one)"), notAsAdvertised: yes("Not as advertised or contracted"), learned: date("Day you learned it was not as advertised"), today: date("Today YYYY-MM-DD (default: server date)") }, ["received"]),
+  fn("check_ca_cooling_off", `Canada (Ontario only) cooling-off for contracts signed in your home: cancel within 10 days of receiving a written copy; most refunds within 15 days (ontario.ca). ${CO2}`,
+    { copyReceived: date("Day the written copy was received"), today: date("Today YYYY-MM-DD (default: server date)") }, ["copyReceived"]),
+  fn("check_au_cooling_off", `Australia unsolicited consumer agreements (door-to-door, telemarketing): 10 business days starting the first business day after signing or receiving the agreement; 3 months if contacted outside allowed hours, 6 months if supplied or paid during the period (ACCC, modified 2026-11-02). Public holidays are not skipped. ${CO2}`,
+    { signed: date("Day the agreement was signed or received"), brokeRules: pick(["none", "hours", "supplied"], "Seller broke the rules"), today: date("Today YYYY-MM-DD (default: server date)") }, ["signed"]),
+  fn("check_sg_cooling_off", `Singapore cancellation period for direct sales, time share and long-term holiday product contracts: 5 days excluding Saturdays, Sundays and public holidays after the contract day, or the later day the consumer information notice was given (CPFTA Cancellation of Contracts Regulations 2009, reg. 4(1)). Public holidays are not skipped. ${CO2}`,
+    { entered: date("Day the contract was entered into"), noticeGiven: date("Day the consumer information notice was given, if later"), today: date("Today YYYY-MM-DD (default: server date)") }, ["entered"]),
+];
+// 법인세 4나라 (2026-12-23, 나라 × 분야 채우기 3묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-corporate-tax-2-2026.ts.
+const CT2 = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026. National tax only; general information, not tax advice.";
+export const CORPORATE_TAX_2_TOOLS = [
+  fn("calculate_ca_corporate_tax", `Canada federal corporate income tax: 15% net general rate, 9% on income eligible for the small business deduction (canada.ca, modified 2026-10-21); CCPC business limit $500,000 reduced by the greater of A x 0.225% x (taxable capital - $10M) / $90,000 and A / $500,000 x 5 x (adjusted aggregate investment income - $50,000) (Income Tax Act s. 125(2), 125(5.1)). Provincial tax is not computed. ${CT2}`,
+    { taxableIncome: num("Taxable income (CAD)"), ccpc: yes("Canadian-controlled private corporation (default true)"), activeBusinessIncome: num("Active business income if lower than taxable income (CAD)"), businessLimit: num("Business limit if shared with associated corporations (default 500000)"), taxableCapital: num("Taxable capital employed in Canada (CAD)"), aaii: num("Adjusted aggregate investment income of the prior year (CAD)") }, ["taxableIncome"]),
+  fn("calculate_au_company_tax", `Australia company tax: 25% for base rate entities (aggregated turnover under $50 million and 80% or less base rate entity passive income), 30% otherwise (ATO 2025-26 rates, updated 24 Jun 2026; company tax rate changes, 4 Sep 2026). ${CT2}`,
+    { taxableIncome: num("Taxable income (AUD)"), turnover: num("Aggregated turnover (AUD)"), passivePct: num("Base rate entity passive income as % of assessable income", 0, 100) }, ["taxableIncome"]),
+  fn("calculate_sg_corporate_tax", `Singapore corporate income tax for YA 2026: 17% after partial tax exemption (75% of the first $10,000, 50% of the next $190,000) or the new start-up exemption (75% of the first $100,000, 50% of the next $100,000, first 3 YAs), less the enhanced YA 2026 CIT Rebate of 50% with a $2,000 cash grant for active companies with a local employee, capped at $40,000 (IRAS). ${CT2}`,
+    { chargeableIncome: num("Normal chargeable income (SGD)"), startUp: yes("Qualifies for the new start-up exemption"), localEmployee: yes("Employed at least one local employee in 2025") }, ["chargeableIncome"]),
+  fn("calculate_tw_corporate_tax", `Taiwan 營利事業所得稅 under 所得稅法第5條 (amended 2026-09-11): exempt at NT$120,000 or less; above that 20% of all taxable income but not more than half of the amount over NT$120,000. 未分配盈餘 surtax and AMT are not computed. ${CT2}`,
+    { taxableIncome: num("全年課稅所得額 (TWD)") }, ["taxableIncome"]),
+];
+// 출산·육아 급여 6나라 (2026-12-23, 나라 × 분야 채우기 2묶음, 세운 카드 「전부 승인 (원문 읽은 값만)」). tools-oiyo lib/world-parental-pay-2-2026.ts.
+const PP = "Same code as tools.oiyo.net, from official pages read on 23 Dec 2026; eligibility is not checked and unverified values are not computed. General information only.";
+export const PARENTAL_2_TOOLS = [
+  fn("calculate_fr_maternity_pay", `France congé maternité (salariée): duration 16 weeks (1st/2nd child, 6 before + 10 after), 26 (3rd child), 34 (twins), 46 (triplets); daily allowance = 3 last gross salaries, each capped at the PMSS 4,005 EUR, divided by 91.25, minus 21 %, between 11.12 and 104.02 EUR in 2026 (code.travail.gouv.fr, service-public F2265). Employer salary maintenance is not computed. ${PP}`,
+    { monthlyGross: num("Average monthly gross salary of the last 3 months (EUR)"), situation: pick(["1", "3", "twins", "triplets"], "1 = 1st or 2nd child, 3 = 3rd child or more, twins, triplets") }, ["monthlyGross"]),
+  fn("calculate_es_birth_leave", `Spain prestación por nacimiento y cuidado de menor: births from 26 Nov 2026 get 20 weeks per parent (17 in the first year + 3 until age 8), 34 for single-parent families (28 + 6); earlier births 19 (17 + 2) and 32 (28 + 4) (La Moncloa 25 Nov 2026). Paid at 100 % of the base reguladora, IRPF-exempt; amount approximated as monthly base / 30 x 7 per week. ${PP}`,
+    { monthlyBase: num("Contribution base of the month before the birth (EUR)"), singleParent: yes("Single-parent family"), birthDate: date("Date of birth (default: on or after 26 Nov 2026)") }, ["monthlyBase"]),
+  fn("calculate_tw_parental_leave_allowance", `Taiwan 育嬰留職停薪津貼: 60 % of the average monthly insured salary of the 6 months before plus a 20 % government top-up (80 %), up to 6 months per child per parent, part months pro rata from 2026; optional 勞保生育給付 (2 months) topped up to NT$100,000 per birth from 1 Jan 2026 (勞動部). ${PP}`,
+    { insuredMonthly: num("Average monthly insured salary (TWD)"), months: num("Months of leave (max 6)", 0, 6), birth: yes("Also compute the birth benefit") }, ["insuredMonthly"]),
+  fn("calculate_ca_ei_parental", `Canada EI maternity and parental benefits (canada.ca, modified 16 Dec 2026): maternity 55 % up to $729 a week for 15 weeks; standard parental 55 % up to $729 for up to 35 weeks (40 shared); extended 33 % up to $437 for up to 61 weeks (69 shared). Quebec (QPIP), eligibility and the family supplement are not computed. ${PP}`,
+    { weeklyEarnings: num("Average weekly insurable earnings (CAD)"), maternity: yes("Also claim maternity benefits"), plan: pick(["standard", "extended"], "Parental option"), parentalWeeks: num("Parental weeks taken", 0, 61) }, ["weeklyEarnings"]),
+  fn("calculate_au_parental_leave_pay", `Australia Parental Leave Pay for a child born or adopted from 1 July 2026: $200.94 a day ($1,004.70 a 5-day week), up to 130 days with 20 reserved for the partner; taxable (Services Australia). Earlier births return null. Work and income tests are not checked. ${PP}`,
+    { days: num("Days claimed (max 130)", 0, 130), birthDate: date("Date of birth or adoption (default: from 1 July 2026)") }),
+  fn("calculate_sg_maternity_leave_pay", `Singapore Government-Paid Maternity Leave: 16 weeks; 1st and 2nd child employer pays weeks 1-8 and the Government reimburses weeks 9-16, 3rd child onwards the Government reimburses all 16 weeks, capped at $10,000 per 4 weeks ($20,000 / $40,000 per child; $12,000 per 4 weeks from 1 Jan 2028). Shared Parental Leave is 10 weeks for SC children born from 1 Apr 2026 (MSF). ${PP}`,
+    { monthlyGross: num("Monthly gross pay (SGD)"), childOrder: int("Birth order of the child", 1, 20), selfEmployed: yes("Self-employed") }, ["monthlyGross"]),
+];
+export const COUNTRY_TAX_TOOLS = [...EMPLOYER_COST_2_TOOLS, ...COOLING_OFF_2_TOOLS, ...TAX_CALENDAR_2_TOOLS, ...DEPRECIATION_2_TOOLS, ...CORPORATE_TAX_2_TOOLS, ...PARENTAL_2_TOOLS, ...MIN_WAGE_TOOLS, ...PLANNING_TOOLS, ...GAP_TOOLS, ...JP_TAX_TOOLS, ...US_TAX_TOOLS, ...FR_TAX_TOOLS, ...ES_TAX_TOOLS, ...CN_TAX_TOOLS, ...UK_TAX_TOOLS, ...TW_TAX_TOOLS, ...LABOR_TOOLS, ...TENANCY_TOOLS, ...CONSUMER_TOOLS, ...INHERITANCE_TOOLS, ...LIMITATION_TOOLS, ...EMPLOYER_TOOLS, ...COMPANY_CALENDAR_TOOLS, ...EINVOICE_TOOLS, ...RESIDENCY_TOOLS, ...DE_SG_TOOLS, ...TAKE_HOME_TOOLS, ...WITHHOLDING_TOOLS, ...CORPORATE_TAX_TOOLS, ...HOME_PURCHASE_TOOLS, ...DE_LIFE_TOOLS, ...LATE_PAYMENT_TOOLS, ...PARENTAL_TOOLS, ...SMALL_VAT_TOOLS, ...LABOR_PRACTICE_TOOLS, ...COURT_FEE_TOOLS, ...FRESH_START_TOOLS, ...WORLD_INTAKE_TOOLS, ...OFFICE_TOOLS];
