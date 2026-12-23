@@ -17,6 +17,7 @@ import {
   parentalLeaveSchedule2026,
   employeeInsurance2026,
 } from "./kr-rates-2026.mjs";
+import { simplifiedWithholding } from "./vendor/tools-tax/kr-payroll-month-2026.mjs";
 
 const MIN_WAGE_2026 = KR_RATES_2026.minimumWage;
 
@@ -238,8 +239,8 @@ export function calculateOvertimePay({
 
 /**
  * Calculates South Korea 2026 Net Salary and 4 Major Insurances (실수령액 모의계산)
- * Insurance uses 2026 statutory rates; income tax is an annualized ESTIMATE (추정), not the
- * NTS 간이세액표 (2026-10-17: the old comment claimed the table but used an ad-hoc formula, audit A-2).
+ * Insurance uses 2026 statutory rates; income tax is the NTS 간이세액표 (소득세법 시행령 별표2,
+ * 2026-02-27 개정) at 100% with no child reduction (2026-12-23, same engine as tools.oiyo.net).
  * @param {Object} params
  * @param {number} [params.salary=3500000] - Salary in KRW
  * @param {boolean} [params.isAnnual=false] - Whether salary is annual or monthly
@@ -254,7 +255,9 @@ export function calculateNetSalary({
   dependents = 1,
   payMonth,
 }) {
-  const r = netSalary2026({ salary, isAnnual, nonTaxable, dependents, payMonth });
+  // 2026-12-23: 소득세는 국세청 근로소득 간이세액표(소득세법 시행령 별표2, 2026-02-27 개정) 100% 칸.
+  // tools.oiyo.net 월급 계산기·토스 미니앱과 같은 엔진이라 같은 입력이면 같은 답이 나온다.
+  const r = netSalary2026({ salary, isAnnual, nonTaxable, dependents, payMonth, withholding: simplifiedWithholding });
   const { insurances, taxes } = r;
 
   return {
@@ -277,8 +280,9 @@ export function calculateNetSalary({
       incomeTax: taxes.incomeTax,
       localTax: taxes.localTax,
       totalTax: taxes.totalTax,
-      isEstimate: true,
-      method: "annualized-estimate (not NTS simplified withholding table)",
+      isEstimate: false,
+      method: "nts-simplified-withholding-table (소득세법 시행령 별표2, 2026-02-27 개정, 100%, 8~20세 자녀 차감 없음)",
+      bracket: taxes.bracket,
     },
     totalDeductions: r.totalDeductions,
     netPayMonthly: r.netPayMonthly,

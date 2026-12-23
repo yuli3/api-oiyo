@@ -127,7 +127,7 @@ export const TOOLS_SPEC = {
       type: "function",
       function: {
         name: "calculate_net_salary",
-        description: "Calculates net monthly take-home salary after the 4 major social insurances (2026 statutory rates) and an ESTIMATED income tax (annualized estimate, not the NTS withholding table) in South Korea.",
+        description: "Calculates net monthly take-home salary after the 4 major social insurances (2026 statutory rates) and the income tax from the NTS simplified withholding table (Income Tax Act Enforcement Decree Annex 2, 2026-02-27 revision, 100%, no child reduction) in South Korea.",
         parameters: {
           type: "object",
           properties: {

@@ -251,7 +251,7 @@ This is a simplified model: the year boundary approximates February 4 and the mo
   - \`nonTaxable\` (number, non-taxable allowance in KRW, default 200,000)
   - \`dependents\` (integer, number of dependents, default 1)
   - \`payMonth\` (YYYY-MM, optional, default 2026-07; selects pension base bounds)
-- Rates: 2026 statutory (effective 2026-01-01). Income tax is an annualized estimate, not the NTS withholding table.
+- Rates: 2026 statutory (effective 2026-01-01). Income tax comes from the NTS simplified withholding table (Annex 2, 2026-02-27 revision, 100%, no child reduction).
 
 ### GET /v1/labor/kr/severance-pay
 - Query Parameters:
