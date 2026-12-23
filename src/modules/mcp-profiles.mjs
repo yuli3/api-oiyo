@@ -158,7 +158,7 @@ export const MCP_PROFILES = {
     serverName: `oiyo-${cc}`,
     paths: [`/mcp/${cc}`, `/mcp/${cc}/`],
     title,
-    instructions: `OIYO ${title}: ${cc.toUpperCase()} only. Ask for the facts a tool needs before calling it; each result names its official source and as-of date. General information, not professional advice.`,
+    instructions: `Open OIYO ${title}: ${cc.toUpperCase()} only. Ask for the facts a tool needs before calling it; each result names its official source and as-of date. General information, not professional advice.`,
     tools: TOOLS_SPEC.tools.filter(t => countryAccepts(t, cc)).map(t => t.function.name),
   }])),
   // 2026-12-23 (세운 「듀엣·뮤즈·제미나이·피클과 연동」): 휴대폰 AI 비서가 대화로 연결해 예약 실행하는 주소.

@@ -7,7 +7,7 @@ import { NTS_TOOL_DEFS, SEARCH_SCHEMA, GET_SCHEMA, NEW_SCHEMA, BIZ_SCHEMA } from
 import { checkBizNoFormat, formatBizNo, lookupBusinessStatus, BizStatusError, STATUS_API_DOC } from "./bizno.mjs";
 
 export const SERVER_NAME = "oiyo-nts";
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 export const INSTRUCTIONS = [
   "OIYO 국세청 MCP: 국세청 국세법령정보시스템(taxlaw.nts.go.kr)의 질의회신(예규)·판례·심판례·기본통칙·집행기준·서식·홈택스 상담사례를 찾고, 국세청 사업자등록 상태(휴·폐업, 과세유형)를 조회합니다.",
