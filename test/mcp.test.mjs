@@ -338,6 +338,24 @@ const fixtures = {
   calculate_sg_capital_allowance: { cost: 4000, kind: "lowValue" },
   get_ca_tax_calendar: { selfEmployed: true, instalments: true, gst: "quarterly", today: "2027-01-10" },
   get_au_tax_calendar: { bas: "quarterly", today: "2026-12-23" },
+  check_kr_withholding: { type: "interest", amount: 1000000 },
+  check_uk_withholding: { type: "rent", amount: 1000 },
+  check_cn_withholding: { type: "dividend", amount: 1000 },
+  check_sg_withholding: { type: "services", amount: 1000 },
+  check_ca_withholding: { type: "dividend", amount: 1000 },
+  check_au_withholding: { type: "royalty", amount: 1000 },
+  calculate_cn_inheritance_shares: { spouse: true, children: 2, parents: 1 },
+  calculate_sg_intestate_succession: { spouse: true, issueBranches: 2, parents: 2 },
+  get_ca_estate_return_deadlines: { death: "2026-03-10" },
+  check_au_inherited_house_cgt: { deathBefore1985: false, mainResidenceAtDeath: true, settleWithin2Years: true },
+  calculate_jp_garnishment: { net: 240000, period: "monthly" },
+  calculate_us_garnishment: { disposable: 1000, period: "weekly" },
+  check_uk_debt_relief_order: { debts: 20000, spareIncome: 50, assets: 1000 },
+  calculate_fr_garnishment: { monthlyNet: 2000 },
+  check_sg_debt_relief_options: { liabilities: 100000 },
+  check_ca_debt_relief_options: { debtsExcludingHomeMortgage: 200000 },
+  check_au_debt_relief_options: { unsecuredDebts: 50000, divisibleProperty: 0, afterTaxIncome: 60000 },
+  check_cn_private_loan_interest_cap: { principal: 100000, agreedRatePct: 24, lprPct: 3 },
   calculate_ca_employer_cost: { salary: 70000, year: "2027" },
   calculate_au_employer_cost: { salary: 80000 },
   calculate_sg_employer_cost: { monthlyWage: 5000, age: 30 },
@@ -495,9 +513,9 @@ test("every MCP tool links back to an OIYO page with pilot UTM tags", () => {
     assert.match(url.origin, /^https:\/\/(tools\.)?oiyo\.net$/);
     // 2026-11-21: 각국 현지판(*_jp_* 등)은 그 나라 언어 페이지로 보내요.
     assert.ok(/^\/(ko|ja|en|fr|es|zh|de)\//.test(url.pathname) && url.pathname.endsWith("/"));
-    // 2026-11-22: 비거주자 원천징수(*_withholding)는 6개국 공용 /en/ 페이지 하나로 보내요.
+    // 2026-11-22: 비거주자 원천징수(jp us fr es tw de)는 6개국 공용 /en/ 페이지 하나로 보내요. 2026-12-23 kr uk cn sg ca au는 나라별 쪽.
     // 2026-12-02: 일본 고도전문직 점수는 일본에 오려는 외국인이 쓰는 도구라 /en/ 페이지예요.
-    const shared = /^calculate_jp_hsp_points$|^calculate_jp_foreign_tax_credit$|_withholding$|_court_fee$|^calculate_jp_overtime_cap_check$|^calculate_de_kleinunternehmer_vat$|^calculate_jp_childcare_leave_benefit$|^calculate_jp_child_allowance$|^calculate_de_elterngeld$|_late_payment_b2b$|^calculate_(jp|uk|us|fr|es|de)_corporate_tax$/.test(name);
+    const shared = /^calculate_jp_hsp_points$|^calculate_jp_foreign_tax_credit$|^check_(jp|us|fr|es|tw|de)_withholding$|_court_fee$|^calculate_jp_overtime_cap_check$|^calculate_de_kleinunternehmer_vat$|^calculate_jp_childcare_leave_benefit$|^calculate_jp_child_allowance$|^calculate_de_elterngeld$|_late_payment_b2b$|^calculate_(jp|uk|us|fr|es|de)_corporate_tax$/.test(name);
     if (shared) assert.ok(url.pathname.startsWith("/en/"), name);
     if (!shared && /_(jp)_/.test(name)) assert.ok(url.pathname.startsWith("/ja/"), name);
     if (!shared && /_(us)_/.test(name)) assert.ok(url.pathname.startsWith("/en/"), name);
