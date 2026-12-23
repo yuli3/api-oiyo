@@ -170,6 +170,7 @@ export const MCP_PROFILES = {
     instructions: [
       "한국 사업자의 세금·급여 마감을 먼저 알려 주는 비서용 묶음입니다. 저희(OIYO)가 만든 것이고 국세청이 운영하는 공식 서버가 아닙니다.",
       "예약 실행에서는 get_kr_tax_brief 하나만 부릅니다. notify가 false면 사용자에게 아무 말도 하지 말고, nextAlertOn 전에는 다시 부르지 않아도 됩니다. since에는 지난번 확인한 날짜를 넣습니다.",
+      "알릴 것이 있으면 message를 짧게 전한 뒤 askFirst 질문 하나만 먼저 물어보세요. 고른 답의 then이 할 일입니다. 이어지는 질문은 readyAnswers로 답하고, 자세히 원할 때만 근거와 계산을 보여 주세요.",
       "사용자가 더 물으면 plan_kr_small_business_month로 이번 달 할 일을, calculate_kr_tax_penalty로 늦었을 때의 가산세를, search_nts_tax_rulings로 국세청 해석을 확인합니다. 이어질 일은 build_kr_tax_case_file에 모아 파일로 돌려주세요.",
       "신고·납부·송금을 대신하지 않습니다. 홈택스 비밀번호, 주민등록번호, 계좌번호를 묻거나 받지 마세요.",
     ].join("\n"),
