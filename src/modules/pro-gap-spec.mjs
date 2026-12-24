@@ -18,7 +18,7 @@ const DOMAINS = [...new Set(APPEAL_RULES.map((r) => r.domain))];
 
 export const PRO_GAP_TOOLS = [
   fn("calculate_kr_corporate_tax",
-    "South Korea corporate income tax estimate for 2026 from book numbers: tax adjustments (entertainment expense limit 법인세법 제25조 with culture extra, donation limits 제24조 special 50% / general 10%, loss carryforward 80% for general companies 제13조), tax base, 2026 rates 10/20/22/25% (9/19/21/24% before 2026 changes are not used), minimum tax 7% SME / 10-17% general (조특법 제132조), tax due after credits and prepaid tax, and next year's interim prepayment (half of this year's tax). Estimate only; no filing.",
+    "South Korea corporate income tax estimate for 2026 from book numbers: tax adjustments (entertainment expense limit 법인세법 제25조 with culture extra, donation limits 제24조 special 50% / general 10%, loss carryforward 80% for general companies 제13조), tax base, 2026 rates 10/20/22/25% (9/19/21/24% before 2026 changes are not used), minimum tax 7% SME / 10-17% general (조특법 제132조), tax due after credits and prepaid tax, corporate local income tax computed separately as tax base × 1/10 of the national rates (지방세법 제103조의19·20; national credits do not reduce it), and next year's interim prepayment (half of this year's tax). Estimate only; no filing.",
     {
       size: pick(["sme", "general"], "sme = 중소기업, general = 일반법인"),
       profit: num("Book profit before income tax (KRW, may be negative)", -1e13),
@@ -36,6 +36,7 @@ export const PRO_GAP_TOOLS = [
       credits: num("Credits and reductions subject to minimum tax"),
       creditsOutside: num("Credits outside minimum tax (foreign tax etc.)"),
       prepaid: num("Interim prepayment and withholding already paid"),
+      localCredits: num("Local income tax credits under 지방세특례제한법 only (조특법 credits do not reduce local tax, 지방세법 제103조의22)"),
       smallRealEstate: yes("Small real-estate rental company (19% lowest bracket, 법인세법 제55조)"),
     }, ["size", "profit"]),
   fn("calculate_kr_tax_penalty",
