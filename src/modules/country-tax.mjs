@@ -42,6 +42,7 @@ import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/s
 import { euParcel, auParcel, sgParcel } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
+import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
 import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
 import { auInheritedHouseCgt, caEstateDeadlines, cnInheritanceShares, sgIntestateSuccession } from "./vendor/tools-tax/world-inheritance-2-2026.mjs";
@@ -401,6 +402,20 @@ export function makeCountryTaxHandlers() {
         : c === "ca" ? onLandTransferTax({ price: n(i?.price), firstTimeBuyer: i?.firstTimeBuyer === true, singleFamily: i?.singleFamily !== false })
         : null;
       if (!body) return { error: "country must be us (home sale exclusion) or ca (Ontario land transfer tax)." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/claims": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const today = /^\d{4}-\d{2}-\d{2}$/.test(S(i?.today)) ? S(i.today) : new Date().toISOString().slice(0, 10);
+      const ev = S(i?.eventDate);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ev)) return { error: "eventDate (YYYY-MM-DD) is required." };
+      const d = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(S(x)) ? S(x) : undefined);
+      const PAGE = { sg: "/en/singapore-small-claims-tribunal-limit-deadline/", ca: "/en/ontario-small-claims-limitation-deadline/", au: "/en/nsw-debt-claim-time-limit-small-claims/" };
+      const body = c === "sg" ? sgSmallClaims({ amount: n(i?.amount), eventDate: ev, consent: i?.consent === true, type: i?.listedType === false ? "other" : "goods", today })
+        : c === "ca" ? onClaims({ amount: n(i?.amount), discovered: ev, actDate: d(i?.actDate), today })
+        : c === "au" ? nswDebtClaim({ amount: n(i?.amount), owedFrom: ev, lastPayment: d(i?.lastPayment), lastAcknowledged: d(i?.lastAcknowledged), today })
+        : null;
+      if (!body) return { error: "country must be sg, ca (Ontario) or au (NSW)." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/parental/au": (i) => pp("/en/australia-parental-leave-pay-calculator/", auParentalLeavePay({ days: i?.days === undefined ? undefined : n(i.days), birthDate: S(i?.birthDate) || undefined })),
