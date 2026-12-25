@@ -332,6 +332,7 @@ const fixtures = {
   calculate_ca_ei_parental: { weeklyEarnings: 1200, maternity: true, plan: "extended" },
   calculate_au_parental_leave_pay: { days: 100 },
   calculate_world_parcel_import_duty: { country: "de", value: 40, shipping: 5, lines: 2 },
+  calculate_kr_depreciation: { basis: "industry", ksic: "62", cost: 10000000 },
   calculate_world_child_benefit: { country: "ca", youngerChildren: 1, olderChildren: 1, income: 50000 },
   calculate_world_student_loan_repayment: { country: "us", income: 60000, dependents: 1 },
   calculate_world_medical_cost_cap: { country: "jp", band: "u", totalMedicalCost: 1000000 },
