@@ -44,6 +44,7 @@ import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFa
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
 import { jpHouterasu, frAideJuridictionnelle, ukCivilLegalAid, dePkhRate, usLscEligibility } from "./vendor/tools-tax/world-legal-aid-2026.mjs";
 import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
+import { deGewerbesteuer, twPracticeIncome, sgSelfEmployedMedisave, auSoleTrader } from "./vendor/tools-tax/world-self-employed-2026.mjs";
 import { deResidency, cnResidency, sgResidency } from "./vendor/tools-tax/world-tax-residency-2-2026.mjs";
 import { cnCompanyCalendar, twCompanyCalendar, sgCompanyCalendar, caCompanyCalendar, auCompanyCalendar } from "./vendor/tools-tax/world-company-calendar-2-2026.mjs";
 import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
@@ -437,6 +438,17 @@ export function makeCountryTaxHandlers() {
         : c === "au" ? auCompanyCalendar({ registered: d(i?.registered), reviewDate: d(i?.reviewDate), changedOn: d(i?.changedOn), today })
         : null;
       if (!body) return { error: "country must be cn, tw, sg, ca or au." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/self-employed/world": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { de: "/de/gewerbesteuer-rechner-einzelunternehmer-2026/", tw: "/zh/taiwan-professional-practice-income-expense-rate/", sg: "/en/singapore-self-employed-medisave-calculator-2026/", au: "/en/australia-sole-trader-tax-offset-calculator/" };
+      const body = c === "de" ? deGewerbesteuer({ profit: n(i?.profit), hebesatz: n(i?.hebesatz, 280), corporation: i?.corporation === true })
+        : c === "tw" ? twPracticeIncome({ profession: S(i?.profession) || "lawyer", receipts: n(i?.receipts) })
+        : c === "sg" ? sgSelfEmployedMedisave({ nti: n(i?.nti), age: n(i?.age, 30) })
+        : c === "au" ? auSoleTrader({ netBusinessIncome: n(i?.netBusinessIncome), otherTaxable: n(i?.otherTaxable), year: i?.year === "2025-26" ? "2025-26" : "2026-27", turnoverUnder5m: i?.turnoverUnder5m !== false })
+        : null;
+      if (!body) return { error: "country must be de, tw, sg or au." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/tax-residency/world": (i) => {
