@@ -19,6 +19,7 @@ import {
   wageGuarantee, workChildCredit, ordinaryWage, fixedOvertimeCheck, longTermCareCopay,
   dismissalNoticePay, shutdownAllowance, reducedHoursPay, probationMinWage, leavePromotionSchedule, voluntaryQuitCheck, directPaymentCheck, youthRentSupport, housingLoanBest, specialSupplyCheck,
 } from "./vendor/tools-tax/kr-welfare-2026.mjs";
+import { rentCreditActualWage } from "./vendor/tools-tax/kr-rent-credit-actual-2026.mjs";
 import { HOME_TAX_AS_OF, comprehensiveRealEstateTax, rentalIncomeTax } from "./vendor/tools-tax/kr-home-tax-2026.mjs";
 import { HOUSEHOLD_TAX_AS_OF, dependentsTax, majorShareholderTax, familyLoanGift, freeUseGift, lowPriceSale, commercialRentCheck, smeYouthReduction, yellowUmbrella, vatTypeCompare, businessCarExpense, overseasCompare, officetelHouseCount, ticketPresaleTax, inheritedValuation, filingDeadlines } from "./vendor/tools-tax/kr-household-tax-2026.mjs";
 import { AFTER_DEATH_AS_OF, afterDeathTimeline } from "./vendor/tools-tax/after-death-timeline-2026.mjs";
@@ -412,7 +413,11 @@ function injury(i) {
     "industrial-accident-leave-pay-calculator");
 }
 function rent(i) {
-  return welfare(monthlyRentCredit(i), "credit = min(rent paid, 10M) × 17% (salary ≤ 55M / comprehensive ≤ 45M) or 15% (≤ 80M / 70M), capped by tax before credit; local income tax falls by 10% of the credit.",
+  const r = monthlyRentCredit(i);
+  // WHY 2026-12-25: without taxBeforeCredit the formula amount overstated low earners' benefit (18M salary: 1.12M vs about 86k really saved).
+  const est = i.incomeType === "wage" && i.taxBeforeCredit === undefined && r.rate > 0 ? rentCreditActualWage(i.income, i.monthlyRent, i.months) : null;
+  const result = est ? { ...r, actualSaving: { total: est.actual, taxBefore: est.taxBefore, limitedByTax: est.actual < r.total, assumption: "single wage earner, only social insurance deductions; pass taxBeforeCredit for your own figure" } } : r;
+  return welfare(result, "credit = min(rent paid, 10M) × 17% (salary ≤ 55M / comprehensive ≤ 45M) or 15% (≤ 80M / 70M), capped by tax before credit; local income tax falls by 10% of the credit. actualSaving (wage, no taxBeforeCredit) = year-end tax without rent (standard credit 130k) − with rent.",
     ["조세특례제한법 제95조의2", "시행령 제95조"],
     ["Homeless head of household (or member when the head does not claim) on December 31; home ≤ 85㎡ or standard price ≤ 400M KRW; registered at the address", "Submit the lease and transfer records in year-end settlement; otherwise in May filing or a refund claim within 5 years"],
     "monthly-rent-tax-credit-calculator");
