@@ -337,6 +337,8 @@ const fixtures = {
   calculate_world_medical_cost_cap: { country: "jp", band: "u", totalMedicalCost: 1000000 },
   calculate_world_mortgage_rules: { country: "tw", price: 15000000, age: 35, income: 1200000 },
   calculate_world_home_purchase_or_sale_tax: { country: "ca", price: 800000, firstTimeBuyer: true },
+  check_us_termination_layoff_deadlines: { state: "CA", end: "2026-12-31", fired: true, employees: 300, layoffAtSite: 60 },
+  check_world_limitation_small_claims: { country: "ca", amount: 12000, eventDate: "2026-03-10", today: "2026-12-25" },
   calculate_sg_maternity_leave_pay: { monthlyGross: 6000, childOrder: 3 },
   calculate_ca_corporate_tax: { taxableIncome: 600000, taxableCapital: 15000000, aaii: 60000 },
   calculate_au_company_tax: { taxableIncome: 200000, turnover: 2000000 },

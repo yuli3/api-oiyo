@@ -39,9 +39,10 @@ import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForei
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
 import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-tax/world-employer-cost-2-2026.mjs";
 import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
-import { euParcel, auParcel, sgParcel } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
+import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
+import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
 import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
 import { auInheritedHouseCgt, caEstateDeadlines, cnInheritanceShares, sgIntestateSuccession } from "./vendor/tools-tax/world-inheritance-2-2026.mjs";
@@ -336,15 +337,16 @@ export function makeCountryTaxHandlers() {
     "/v1/life/world/parcel-import": (i) => {
       const c = S(i?.country).toLowerCase();
       const v = n(i?.value);
-      const PAGE = { jp: "/ja/japan-import-10000-yen-duty-free/", uk: "/en/uk-parcel-import-vat-duty-135/", ca: "/en/canada-mail-import-20-exemption/", de: "/de/zoll-pakete-150-euro-rechner/", fr: "/fr/droits-de-douane-colis-150-euros/", es: "/es/aduana-paquetes-150-euros-calculo/", au: "/en/australia-overseas-purchase-gst-1000/", sg: "/en/singapore-low-value-goods-gst-400/" };
+      const PAGE = { jp: "/ja/japan-import-10000-yen-duty-free/", uk: "/en/uk-parcel-import-vat-duty-135/", ca: "/en/canada-mail-import-20-exemption/", de: "/de/zoll-pakete-150-euro-rechner/", fr: "/fr/droits-de-douane-colis-150-euros/", es: "/es/aduana-paquetes-150-euros-calculo/", au: "/en/australia-overseas-purchase-gst-1000/", sg: "/en/singapore-low-value-goods-gst-400/", cn: "/zh/china-cross-border-ecommerce-import-tax/" };
       const body = c === "jp" ? jpSmallParcel({ taxableValue: v, alcoholOrTobacco: i?.liquorOrTobacco === true })
         : c === "uk" ? ukSmallParcel({ value: v, gift: i?.gift === true, excise: i?.excise === true })
         : c === "ca" ? caMailParcel({ value: v })
         : c === "de" || c === "fr" || c === "es" ? euParcel({ country: c, value: v, shipping: n(i?.shipping), lines: i?.lines === undefined ? 1 : Math.max(1, Math.round(n(i.lines, 1))), date: S(i?.date) || undefined })
         : c === "au" ? auParcel({ value: v, sellerRegistered: i?.sellerRegistered !== false })
         : c === "sg" ? sgParcel({ value: v, cif: i?.cif === undefined ? undefined : n(i.cif), sellerRegistered: i?.sellerRegistered !== false, airOrPost: i?.bySea !== true, liquorOrTobacco: i?.liquorOrTobacco === true })
+        : c === "cn" ? cnCrossBorder({ value: v, boughtThisYear: n(i?.boughtThisYear), vatRate: i?.vatRate === undefined ? undefined : n(i.vatRate), consumptionRate: n(i?.consumptionRate), singleItem: i?.singleItem !== false })
         : null;
-      if (!body) return { error: "country must be one of jp, uk, ca, de, fr, es, au, sg. US is not covered while its rules are changing." };
+      if (!body) return { error: "country must be one of jp, uk, ca, de, fr, es, au, sg, cn. US is not covered while its rules are changing." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/child-benefit": (i) => {
@@ -401,6 +403,20 @@ export function makeCountryTaxHandlers() {
         : c === "ca" ? onLandTransferTax({ price: n(i?.price), firstTimeBuyer: i?.firstTimeBuyer === true, singleFamily: i?.singleFamily !== false })
         : null;
       if (!body) return { error: "country must be us (home sale exclusion) or ca (Ontario land transfer tax)." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/claims": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const today = /^\d{4}-\d{2}-\d{2}$/.test(S(i?.today)) ? S(i.today) : new Date().toISOString().slice(0, 10);
+      const ev = S(i?.eventDate);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ev)) return { error: "eventDate (YYYY-MM-DD) is required." };
+      const d = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(S(x)) ? S(x) : undefined);
+      const PAGE = { sg: "/en/singapore-small-claims-tribunal-limit-deadline/", ca: "/en/ontario-small-claims-limitation-deadline/", au: "/en/nsw-debt-claim-time-limit-small-claims/" };
+      const body = c === "sg" ? sgSmallClaims({ amount: n(i?.amount), eventDate: ev, consent: i?.consent === true, type: i?.listedType === false ? "other" : "goods", today })
+        : c === "ca" ? onClaims({ amount: n(i?.amount), discovered: ev, actDate: d(i?.actDate), today })
+        : c === "au" ? nswDebtClaim({ amount: n(i?.amount), owedFrom: ev, lastPayment: d(i?.lastPayment), lastAcknowledged: d(i?.lastAcknowledged), today })
+        : null;
+      if (!body) return { error: "country must be sg, ca (Ontario) or au (NSW)." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/parental/au": (i) => pp("/en/australia-parental-leave-pay-calculator/", auParentalLeavePay({ days: i?.days === undefined ? undefined : n(i.days), birthDate: S(i?.birthDate) || undefined })),
@@ -491,6 +507,7 @@ export function makeCountryTaxHandlers() {
     "/v1/labor/jp": (i) => lab(JA, "japan-dismissal-unemployment-checker", jpLaborExit(i)),
     "/v1/labor/uk": (i) => lab(EN, "uk-redundancy-notice-tribunal-calculator", ukLaborExit(i)),
     "/v1/labor/us": (i) => lab(EN, "us-wage-layoff-deadline-checker", usLaborExit(i)),
+    "/v1/labor/us/job-end": (i) => lab(EN, "us-wage-layoff-deadline-checker", usLaborExit(i)),
     "/v1/labor/fr": (i) => lab(FRP, "indemnite-licenciement-delais-prudhommes", frLaborExit(i)),
     "/v1/labor/es": (i) => lab(ESP, "indemnizacion-despido-paro-plazos", esLaborExit(i)),
     "/v1/labor/cn": (i) => lab(ZHP, "china-severance-compensation-calculator", cnLaborExit(i)),
