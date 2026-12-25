@@ -336,6 +336,8 @@ export const SOURCE_PAGES = Object.freeze({
   calculate_ca_ei_parental: "https://tools.oiyo.net/en/canada-ei-maternity-parental-calculator/",
   calculate_world_parcel_import_duty: "https://tools.oiyo.net/de/zoll-pakete-150-euro-rechner/",
   calculate_world_child_benefit: "https://tools.oiyo.net/en/us-child-tax-credit-calculator-2026/",
+  calculate_world_student_loan_repayment: "https://tools.oiyo.net/en/us-student-loan-rap-calculator-2026/",
+  calculate_world_medical_cost_cap: "https://tools.oiyo.net/ja/kogaku-ryoyohi-keisan-2026-08/",
   calculate_au_parental_leave_pay: "https://tools.oiyo.net/en/australia-parental-leave-pay-calculator/",
   calculate_sg_maternity_leave_pay: "https://tools.oiyo.net/en/singapore-maternity-leave-pay-calculator/",
   calculate_ca_corporate_tax: "https://tools.oiyo.net/en/canada-corporate-tax-small-business-calculator/",

@@ -41,6 +41,7 @@ import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-t
 import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
 import { euParcel, auParcel, sgParcel } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
+import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
 import { auInheritedHouseCgt, caEstateDeadlines, cnInheritanceShares, sgIntestateSuccession } from "./vendor/tools-tax/world-inheritance-2-2026.mjs";
 import { auDebtRelief, caDebtRelief, cnLoanInterestCap, frGarnishment, jpGarnishment, sgDebtRelief, ukDebtReliefOrder, usGarnishment } from "./vendor/tools-tax/world-debt-relief-2-2026.mjs";
@@ -356,6 +357,26 @@ export function makeCountryTaxHandlers() {
         : c === "fr" ? frAllocationsFamiliales({ children: kids, resources: inc })
         : null;
       if (!body) return { error: "country must be one of us, de, ca, au, fr." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/student-loan": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { us: "/en/us-student-loan-rap-calculator-2026/", jp: "/ja/jasso-shotoku-rendo-henkan-keisan/", de: "/de/bafoeg-rueckzahlung-rechner/" };
+      const body = c === "us" ? usRapPayment({ agi: n(i?.income), dependents: n(i?.dependents) })
+        : c === "jp" ? jpJassoIncomeLinked({ taxableIncome: n(i?.income), children: n(i?.dependents) })
+        : c === "de" ? deBafoegRepayment({ loanPart: n(i?.loanPart), endYear: i?.endYear === undefined ? undefined : n(i.endYear) })
+        : null;
+      if (!body) return { error: "country must be one of us, jp, de. UK and AU: use calculate_uk_student_loan_repayment or calculate_au_help_repayment." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/medical-cap": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { us: "/en/us-aca-out-of-pocket-maximum-2026-2027/", jp: "/ja/kogaku-ryoyohi-keisan-2026-08/", de: "/de/zuzahlung-belastungsgrenze-rechner-2026/" };
+      const body = c === "us" ? usAcaOutOfPocket({ year: Number(i?.year) === 2027 ? 2027 : 2026, family: i?.family === true, expectedCostShare: n(i?.costShare) })
+        : c === "jp" ? jpKogakuLimit({ band: ["a", "i", "u", "e", "o"].includes(i?.band) ? i.band : "u", totalMedicalCost: n(i?.totalMedicalCost), manyTimes: i?.manyTimes === true })
+        : c === "de" ? deBelastungsgrenze({ grossIncome: n(i?.grossIncome), allowances: n(i?.allowances), chronic: i?.chronic === true, paidSoFar: n(i?.paidSoFar) })
+        : null;
+      if (!body) return { error: "country must be one of us, jp, de." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/parental/au": (i) => pp("/en/australia-parental-leave-pay-calculator/", auParentalLeavePay({ days: i?.days === undefined ? undefined : n(i.days), birthDate: S(i?.birthDate) || undefined })),
