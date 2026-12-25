@@ -181,7 +181,7 @@ export const MCP_PROFILES = {
   // 도구함에서 쓰인다. 계산은 같은 TOOLS_SPEC 그대로이고 설명 앞에 서비스명만 붙인다.
   kakao: {
     serverName: "oiyo-kakao",
-    paths: ["/mcp/kakao", "/mcp/kakao/"],
+    paths: ["/mcp/kakao", "/mcp/kakao/", "/mcp/kr20", "/mcp/kr20/"], // kr20: PlayMCP가 주소에 kakao를 싫어할 때 쓰는 같은 묶음
     descriptionPrefix: "[오이요 생활·세금 계산기] ",
     instructions: "오이요 생활·세금 계산기: 한국 월급·퇴직·실업급여·연말정산·집 세금을 계산합니다. 계산에 필요한 사실을 먼저 묻고, 결과의 기준일과 근거를 함께 알려 주세요. 일반 정보이며 세무·노무 자문이 아닙니다.",
     tools: [
