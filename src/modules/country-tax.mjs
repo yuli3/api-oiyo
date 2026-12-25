@@ -44,6 +44,7 @@ import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFa
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
 import { jpHouterasu, frAideJuridictionnelle, ukCivilLegalAid, dePkhRate, usLscEligibility } from "./vendor/tools-tax/world-legal-aid-2026.mjs";
 import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
+import { deResidency, cnResidency, sgResidency } from "./vendor/tools-tax/world-tax-residency-2-2026.mjs";
 import { cnCompanyCalendar, twCompanyCalendar, sgCompanyCalendar, caCompanyCalendar, auCompanyCalendar } from "./vendor/tools-tax/world-company-calendar-2-2026.mjs";
 import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
@@ -436,6 +437,17 @@ export function makeCountryTaxHandlers() {
         : c === "au" ? auCompanyCalendar({ registered: d(i?.registered), reviewDate: d(i?.reviewDate), changedOn: d(i?.changedOn), today })
         : null;
       if (!body) return { error: "country must be cn, tw, sg, ca or au." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/tax-residency/world": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { de: "/de/unbeschraenkte-steuerpflicht-wohnsitz-6-monate/", cn: "/zh/china-tax-resident-183-days-check/", sg: "/en/singapore-tax-residency-183-days-check/" };
+      const role = ["employee", "director", "entertainer", "professional"].includes(i?.role) ? i.role : "employee";
+      const body = c === "de" ? deResidency({ wohnsitz: i?.wohnsitz === true ? true : i?.wohnsitz === false ? false : undefined, stayMonths: n(i?.stayMonths), privateStayOnly: i?.privateStayOnly === true })
+        : c === "cn" ? cnResidency({ domicile: i?.domicile === true, days: n(i?.days) })
+        : c === "sg" ? sgResidency({ days: n(i?.days), threeConsecutiveYears: i?.threeConsecutiveYears === true, twoYearContinuous183: i?.twoYearContinuous183 === true, role })
+        : null;
+      if (!body) return { error: "country must be de, cn or sg." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/claims": (i) => {
