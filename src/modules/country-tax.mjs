@@ -41,7 +41,7 @@ import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-t
 import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
 import { auMedicareSafetyNet, ukPrescriptionCost } from "./vendor/tools-tax/world-medical-2-2026.mjs";
 import { frFranchises, esCopagoFarmaceutico } from "./vendor/tools-tax/world-medical-3-2026.mjs";
-import { ukEnergyPriceCap } from "./vendor/tools-tax/world-energy-2026.mjs";
+import { ukEnergyPriceCap, ontarioRpp } from "./vendor/tools-tax/world-energy-2026.mjs";
 import { ukVaccinationSchedule, auVaccinationSchedule, sgVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
 import { ukVehicleTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
 import { ukChildMaintenance } from "./vendor/tools-tax/world-child-support-2026.mjs";
@@ -426,7 +426,14 @@ export function makeCountryTaxHandlers() {
     },
     "/v1/life/world/energy-bill": (i) => {
       const c = S(i?.country).toLowerCase();
-      if (c !== "uk") return { error: "country must be uk." };
+      if (c === "ca") {
+        if (!(n(i?.monthlyKwh) > 0)) return { error: "monthlyKwh is required for ca (Ontario)." };
+        const opt = (k) => (i?.[k] === undefined || i?.[k] === null || i?.[k] === "" ? undefined : n(i[k]));
+        const body = ontarioRpp({ monthlyKwh: n(i?.monthlyKwh), season: i?.season === "summer" ? "summer" : "winter", smallBusiness: i?.smallBusiness === true, touOffPct: opt("touOffPct"), touMidPct: opt("touMidPct"), uloOvernightPct: opt("uloOvernightPct"), uloWeekendPct: opt("uloWeekendPct"), uloOnPct: opt("uloOnPct") });
+        return { country: c, region: "Ontario", ...body, page: `${T}/en/ontario-electricity-price-plan-calculator/`, note: LIFE_NOTE };
+      }
+      if (c !== "uk") return { error: "country must be uk or ca." };
+      if (!(n(i?.elecKwh) >= 0) || i?.elecKwh === undefined) return { error: "elecKwh is required for uk." };
       const body = ukEnergyPriceCap({ elecKwh: n(i?.elecKwh), gasKwh: n(i?.gasKwh), hasGas: i?.hasGas !== false, period: i?.period === "2026q4" ? "2026q4" : "2027q1" });
       return { country: c, ...body, page: `${T}/en/uk-energy-price-cap-bill-calculator/`, note: LIFE_NOTE };
     },
