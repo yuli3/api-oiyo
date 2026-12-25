@@ -506,6 +506,7 @@ export function makeCountryTaxHandlers() {
     "/v1/labor/jp": (i) => lab(JA, "japan-dismissal-unemployment-checker", jpLaborExit(i)),
     "/v1/labor/uk": (i) => lab(EN, "uk-redundancy-notice-tribunal-calculator", ukLaborExit(i)),
     "/v1/labor/us": (i) => lab(EN, "us-wage-layoff-deadline-checker", usLaborExit(i)),
+    "/v1/labor/us/job-end": (i) => lab(EN, "us-wage-layoff-deadline-checker", usLaborExit(i)),
     "/v1/labor/fr": (i) => lab(FRP, "indemnite-licenciement-delais-prudhommes", frLaborExit(i)),
     "/v1/labor/es": (i) => lab(ESP, "indemnizacion-despido-paro-plazos", esLaborExit(i)),
     "/v1/labor/cn": (i) => lab(ZHP, "china-severance-compensation-calculator", cnLaborExit(i)),

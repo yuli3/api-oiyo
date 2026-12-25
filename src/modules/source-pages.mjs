@@ -186,6 +186,7 @@ export const SOURCE_PAGES = Object.freeze({
   calculate_jp_labor_exit: "https://tools.oiyo.net/ja/japan-dismissal-unemployment-checker/",
   calculate_uk_labor_exit: "https://tools.oiyo.net/en/uk-redundancy-notice-tribunal-calculator/",
   check_us_labor_rights: "https://tools.oiyo.net/en/us-wage-layoff-deadline-checker/",
+  check_us_termination_layoff_deadlines: "https://tools.oiyo.net/en/us-wage-layoff-deadline-checker/",
   calculate_fr_labor_exit: "https://tools.oiyo.net/fr/indemnite-licenciement-delais-prudhommes/",
   calculate_es_labor_exit: "https://tools.oiyo.net/es/indemnizacion-despido-paro-plazos/",
   calculate_cn_labor_exit: "https://tools.oiyo.net/zh/china-severance-compensation-calculator/",
