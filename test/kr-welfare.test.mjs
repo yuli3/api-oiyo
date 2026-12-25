@@ -188,3 +188,16 @@ test("청약 특별공급", async () => {
   assert.equal(s.body.result.results.find((o) => o.type === "newlywed").tier, "lottery");
   assert.equal((await call("/v1/benefits/kr/special-supply", { sector: "x" })).status, 400);
 });
+
+test("월세 세액공제: 산출세액을 안 주면 실제 덜 내는 세금도 줘요 (2026-12-25)", async () => {
+  const low = await call("/v1/tax/kr/monthly-rent-credit", { income: 18000000, incomeType: "wage", monthlyRent: 500000, months: 12 });
+  assert.equal(low.body.result.total, 1122000);
+  assert.equal(low.body.result.actualSaving.total, 85541);
+  assert.equal(low.body.result.actualSaving.limitedByTax, true);
+  const high = await call("/v1/tax/kr/monthly-rent-credit", { income: 45000000, incomeType: "wage", monthlyRent: 500000, months: 12 });
+  assert.equal(high.body.result.actualSaving.total, 1122000);
+  const own = await call("/v1/tax/kr/monthly-rent-credit", { income: 18000000, incomeType: "wage", monthlyRent: 500000, months: 12, taxBeforeCredit: 50000 });
+  assert.equal(own.body.result.actualSaving, undefined);
+  const comp = await call("/v1/tax/kr/monthly-rent-credit", { income: 18000000, incomeType: "comprehensive", monthlyRent: 500000, months: 12 });
+  assert.equal(comp.body.result.actualSaving, undefined);
+});
