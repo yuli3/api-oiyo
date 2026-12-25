@@ -44,6 +44,7 @@ import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFa
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
 import { jpHouterasu, frAideJuridictionnelle, ukCivilLegalAid, dePkhRate, usLscEligibility } from "./vendor/tools-tax/world-legal-aid-2026.mjs";
 import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
+import { cnCompanyCalendar, twCompanyCalendar, sgCompanyCalendar, caCompanyCalendar, auCompanyCalendar } from "./vendor/tools-tax/world-company-calendar-2-2026.mjs";
 import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
 import { auInheritedHouseCgt, caEstateDeadlines, cnInheritanceShares, sgIntestateSuccession } from "./vendor/tools-tax/world-inheritance-2-2026.mjs";
@@ -421,6 +422,20 @@ export function makeCountryTaxHandlers() {
         : c === "us" ? usLscEligibility({ householdSize: ppl, annualIncome: inc, region: ["alaska", "hawaii"].includes(i?.region) ? i.region : "lower48" })
         : null;
       if (!body) return { error: "country must be one of jp, fr, uk, de, us." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/company-calendar/world": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const d = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(S(x)) ? S(x) : undefined);
+      const today = d(i?.today) ?? new Date().toISOString().slice(0, 10);
+      const PAGE = { cn: "/zh/china-annual-report-cit-deadline-calendar/", tw: "/zh/taiwan-company-act-22-1-filing-deadline/", sg: "/en/singapore-acra-annual-return-deadline/", ca: "/en/canada-corporation-t2-annual-return-deadlines/", au: "/en/australia-asic-annual-review-deadlines/" };
+      const body = c === "cn" ? cnCompanyCalendar({ yearEnd: d(i?.yearEnd), registered: d(i?.registered), closedOn: d(i?.closedOn), today })
+        : c === "tw" ? twCompanyCalendar({ changedOn: d(i?.changedOn), today })
+        : c === "sg" ? sgCompanyCalendar({ yearEnd: d(i?.yearEnd), listed: i?.listed === true, overseasBranchRegister: i?.overseasBranchRegister === true, today })
+        : c === "ca" ? caCompanyCalendar({ yearEnd: d(i?.yearEnd), incorporated: d(i?.registered), ccpcSmallBusiness: i?.ccpcSmallBusiness === true, today })
+        : c === "au" ? auCompanyCalendar({ registered: d(i?.registered), reviewDate: d(i?.reviewDate), changedOn: d(i?.changedOn), today })
+        : null;
+      if (!body) return { error: "country must be cn, tw, sg, ca or au." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/claims": (i) => {
