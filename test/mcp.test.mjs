@@ -200,6 +200,7 @@ const fixtures = {
   visit_practice_office: { country: "KR", room: "plan", lang: "ko" },
   find_kr_life_desk: { question: "다음 달에 퇴사해요" },
   prepare_kr_expert_visit: { question: "종합소득세 신고를 맡겨야 할까요" },
+  draft_kr_property_contract: { kind: "sale", propertyType: "apartment", contractDate: "2027-01-04", property: { address: "서울", buildingArea: 84.97 }, money: { total: 800000000, down: 80000000, balanceDate: "2027-03-31" }, seller: { name: "김매도", address: "서울" }, buyer: { name: "이매수", address: "경기" }, clauses: ["s-mortgage"], listClauses: true },
   draft_kr_demand_letter: { type: "loan", sender: "홍길동", receiver: "김철수", amount: 3000000, since: "2026-03-02", dueDate: "2026-12-15" },
   draft_kr_consult_memo: { situation: "퇴사했는데 월급을 못 받았어요", events: [{ date: "2026-10-31", what: "퇴사" }], questions: ["진정은 어디에"] },
   check_kr_household_finance: { monthlyNet: 3000000, monthlySpend: 1800000, monthlySaving: 400000, monthlyDebtPay: 500000, monthlyInsurance: 200000, emergencyFund: 3000000 },
