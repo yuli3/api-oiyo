@@ -44,7 +44,7 @@ import { frFranchises, esCopagoFarmaceutico } from "./vendor/tools-tax/world-med
 import { ukEnergyPriceCap, ontarioRpp, sgElectricityTariff, auDefaultMarketOffer } from "./vendor/tools-tax/world-energy-2026.mjs";
 import { ukVaccinationSchedule, auVaccinationSchedule, sgVaccinationSchedule, frVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
 import { ukVehicleTax, deKfzSteuer, jpAutomobileTax, sgRoadTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
-import { ukChildMaintenance } from "./vendor/tools-tax/world-child-support-2026.mjs";
+import { ukChildMaintenance, auChildSupport } from "./vendor/tools-tax/world-child-support-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -434,7 +434,15 @@ export function makeCountryTaxHandlers() {
     },
     "/v1/life/world/child-support": (i) => {
       const c = S(i?.country).toLowerCase();
-      if (c !== "uk") return { error: "country must be uk." };
+      if (c === "au") {
+        if (i?.incomeA === undefined || i?.incomeB === undefined) return { error: "incomeA and incomeB are required for au." };
+        if (i?.nightsA === undefined) return { error: "nightsA (nights a year with parent A) is required for au." };
+        const ages = ["young", "teen", "mixed"].includes(S(i?.ages)) ? S(i.ages) : "young";
+        const body = auChildSupport({ incomeA: n(i?.incomeA), incomeB: n(i?.incomeB), nightsA: n(i?.nightsA), children: n(i?.children) || 1, ages });
+        return { country: c, ...body, page: `${T}/en/australia-child-support-calculator/`, note: LIFE_NOTE };
+      }
+      if (c !== "uk") return { error: "country must be uk or au." };
+      if (i?.grossWeekly === undefined) return { error: "grossWeekly is required for uk." };
       const body = ukChildMaintenance({ grossWeekly: n(i?.grossWeekly), children: n(i?.children) || 1, otherChildren: n(i?.otherChildren), nightsPerYear: n(i?.nightsPerYear), onBenefits: i?.onBenefits === true });
       return { country: c, ...body, page: `${T}/en/uk-child-maintenance-calculator/`, note: LIFE_NOTE };
     },
