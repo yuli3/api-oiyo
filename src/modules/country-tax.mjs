@@ -42,6 +42,7 @@ import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/s
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales, esCapi, cnChildcareSubsidy, twChildAllowance, sgChildSupport } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
+import { jpHouterasu, frAideJuridictionnelle, ukCivilLegalAid, dePkhRate, usLscEligibility } from "./vendor/tools-tax/world-legal-aid-2026.mjs";
 import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
 import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
@@ -407,6 +408,19 @@ export function makeCountryTaxHandlers() {
         : c === "ca" ? onLandTransferTax({ price: n(i?.price), firstTimeBuyer: i?.firstTimeBuyer === true, singleFamily: i?.singleFamily !== false })
         : null;
       if (!body) return { error: "country must be us (home sale exclusion) or ca (Ontario land transfer tax)." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/legal-aid": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { jp: "/ja/houterasu-eligibility-check/", fr: "/fr/aide-juridictionnelle-plafonds-2026/", uk: "/en/uk-civil-legal-aid-means-test-calculator/", de: "/de/prozesskostenhilfe-rechner-raten-2026/", us: "/en/us-legal-aid-income-eligibility-2026/" };
+      const inc = n(i?.income), ppl = Math.max(1, Math.round(n(i?.people, 1)));
+      const body = c === "jp" ? jpHouterasu({ people: ppl, bigCity: i?.bigCity === true, tokyo23: i?.tokyo23 === true, monthlyTakeHome: inc, rentOrLoan: n(i?.housing), cashSavings: n(i?.savings) })
+        : c === "fr" ? frAideJuridictionnelle({ people: ppl, rfr: inc, movable: n(i?.savings), property: n(i?.property) })
+        : c === "uk" ? ukCivilLegalAid({ grossMonthly: inc, disposableMonthly: n(i?.disposableIncome), capital: n(i?.savings), children: n(i?.children), passported: i?.passported === true, immigration: i?.immigration === true })
+        : c === "de" ? dePkhRate({ netIncome: inc, employed: i?.employed === true, spouse: i?.spouse === true, under7: n(i?.children), housing: n(i?.housing) })
+        : c === "us" ? usLscEligibility({ householdSize: ppl, annualIncome: inc, region: ["alaska", "hawaii"].includes(i?.region) ? i.region : "lower48" })
+        : null;
+      if (!body) return { error: "country must be one of jp, fr, uk, de, us." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/claims": (i) => {
