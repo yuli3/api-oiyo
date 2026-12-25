@@ -55,6 +55,7 @@ import { mcpPeek, recordUsage } from "./modules/usage.mjs";
 import { checkRateLimit, rateLimitedResponse } from "./modules/rate-limit.mjs";
 import { mcpMedium } from "./modules/source-pages.mjs";
 import { PRIVACY_HTML, TERMS_HTML, SUPPORT_HTML } from "./modules/legal-pages.mjs";
+import { OPENAI_APPS_CHALLENGE } from "./modules/openai-challenge.mjs";
 import {
   DOCS_HTML,
   ROBOTS_TXT,
@@ -137,6 +138,12 @@ async function route(request, env) {
     // Everything else there redirects to the canonical api.oiyo.net (no duplicate docs/robots/sitemap).
     if (path === "/.well-known/glama.json" && (method === "GET" || method === "HEAD")) {
       return new Response(method === "HEAD" ? null : GLAMA_JSON, { status: 200, headers: { ...commonHeaders, ...MACHINE_FILE_ROBOTS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    }
+
+    // ChatGPT 플러그인 디렉터리 도메인 확인: MCP 호스트에서 값을 글자 그대로(JSON 아님) 돌려준다.
+    if (path === "/.well-known/openai-apps-challenge" && (method === "GET" || method === "HEAD")) {
+      if (!OPENAI_APPS_CHALLENGE) return new Response("Not found", { status: 404, headers: { ...commonHeaders, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      return new Response(method === "HEAD" ? null : OPENAI_APPS_CHALLENGE, { status: 200, headers: { ...commonHeaders, ...MACHINE_FILE_ROBOTS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
     }
 
     if (url.hostname === MCP_WORKERS_DEV_HOST && !MCP_PATHS.has(path)) {
