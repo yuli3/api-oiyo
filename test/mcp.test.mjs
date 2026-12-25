@@ -335,6 +335,8 @@ const fixtures = {
   calculate_kr_depreciation: { basis: "industry", ksic: "62", cost: 10000000 },
   calculate_world_energy_bill: { country: "uk", elecKwh: 3000, gasKwh: 12000 },
   get_world_vaccination_schedule: { country: "uk", birthDate: "2026-01-31", today: "2026-12-25" },
+  calculate_world_vehicle_tax: { country: "uk", co2: 120, fuel: "petrol", listPrice: 45000, registered: "2026-05-01" },
+  calculate_world_child_support: { country: "uk", grossWeekly: 600, children: 2, nightsPerYear: 104 },
   calculate_world_child_benefit: { country: "ca", youngerChildren: 1, olderChildren: 1, income: 50000 },
   calculate_world_student_loan_repayment: { country: "us", income: 60000, dependents: 1 },
   calculate_world_medical_cost_cap: { country: "jp", band: "u", totalMedicalCost: 1000000 },
