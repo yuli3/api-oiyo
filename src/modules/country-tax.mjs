@@ -42,6 +42,7 @@ import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/s
 import { auMedicareSafetyNet, ukPrescriptionCost } from "./vendor/tools-tax/world-medical-2-2026.mjs";
 import { frFranchises, esCopagoFarmaceutico } from "./vendor/tools-tax/world-medical-3-2026.mjs";
 import { ukEnergyPriceCap } from "./vendor/tools-tax/world-energy-2026.mjs";
+import { ukVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -398,6 +399,13 @@ export function makeCountryTaxHandlers() {
         : null;
       if (!body) return { error: "country must be one of us, jp, de, cn, tw, ca, fr, sg. UK and AU: use calculate_uk_student_loan_repayment or calculate_au_help_repayment." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/vaccination-schedule": (i) => {
+      const c = S(i?.country).toLowerCase();
+      if (c !== "uk") return { error: "country must be uk." };
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(S(i?.birthDate))) return { error: "birthDate must be YYYY-MM-DD." };
+      const body = ukVaccinationSchedule({ birthDate: S(i?.birthDate), today: S(i?.today) || undefined });
+      return { country: c, ...body, page: `${T}/en/uk-baby-vaccination-schedule-dates/`, note: LIFE_NOTE };
     },
     "/v1/life/world/energy-bill": (i) => {
       const c = S(i?.country).toLowerCase();
