@@ -176,6 +176,23 @@ export const MCP_PROFILES = {
     ].join("\n"),
     tools: ["get_kr_tax_brief", "plan_kr_small_business_month", "calculate_kr_tax_penalty", "start_kr_law_intake", "build_kr_tax_case_file"],
   },
+  // 2026-12-25 (세운 「카카오 서비스 등 다른 앱들의 미니앱도 도전」): 카카오 PlayMCP 심사 반려(12-25 확인) 사유 두 가지에
+  // 맞춘 주소. ① 서버 하나에 도구 20개까지 ② 도구 설명마다 서비스명 포함. 통과하면 카카오톡 카나나·ChatGPT for Kakao
+  // 도구함에서 쓰인다. 계산은 같은 TOOLS_SPEC 그대로이고 설명 앞에 서비스명만 붙인다.
+  kakao: {
+    serverName: "oiyo-kakao",
+    paths: ["/mcp/kakao", "/mcp/kakao/"],
+    descriptionPrefix: "[오이요 생활·세금 계산기] ",
+    instructions: "오이요 생활·세금 계산기: 한국 월급·퇴직·실업급여·연말정산·집 세금을 계산합니다. 계산에 필요한 사실을 먼저 묻고, 결과의 기준일과 근거를 함께 알려 주세요. 일반 정보이며 세무·노무 자문이 아닙니다.",
+    tools: [
+      "calculate_net_salary", "calculate_severance_pay", "calculate_unemployment_benefits", "calculate_weekly_allowance",
+      "calculate_annual_leave", "calculate_overtime_pay", "get_kr_minimum_wage", "calculate_kr_maternity_leave_pay",
+      "calculate_kr_year_end_settlement", "calculate_card_tax_deduction", "calculate_kr_monthly_rent_credit",
+      "calculate_kr_work_child_incentive", "calculate_kr_freelancer_income_tax", "calculate_health_insurance",
+      "estimate_kr_national_pension", "calculate_capital_gains_tax", "calculate_kr_acquisition_tax",
+      "calculate_inheritance_gift_tax", "get_kr_holidays", "check_kr_business_day",
+    ],
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],

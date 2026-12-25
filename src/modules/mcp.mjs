@@ -157,7 +157,7 @@ export function createCalculationServer(dispatch, medium = "unknown", profileNam
     if (allowed && !allowed.has(tool.name)) continue;
     if (!TOOL_ENDPOINTS[tool.name]) throw new Error("Tool endpoint missing");
     server.registerTool(tool.name, {
-      title: toolTitle(tool.name), description: tool.description,
+      title: toolTitle(tool.name), description: (profile?.descriptionPrefix ?? "") + tool.description,
       inputSchema: inputSchema(tool.parameters),
       annotations: { title: toolTitle(tool.name), readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     }, (args) => runTool(tool, args));
