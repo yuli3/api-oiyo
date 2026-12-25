@@ -330,6 +330,8 @@ const fixtures = {
   calculate_tw_parental_leave_allowance: { insuredMonthly: 45800, months: 6, birth: true },
   calculate_ca_ei_parental: { weeklyEarnings: 1200, maternity: true, plan: "extended" },
   calculate_au_parental_leave_pay: { days: 100 },
+  calculate_world_parcel_import_duty: { country: "de", value: 40, shipping: 5, lines: 2 },
+  calculate_world_child_benefit: { country: "ca", youngerChildren: 1, olderChildren: 1, income: 50000 },
   calculate_sg_maternity_leave_pay: { monthlyGross: 6000, childOrder: 3 },
   calculate_ca_corporate_tax: { taxableIncome: 600000, taxableCapital: 15000000, aaii: 60000 },
   calculate_au_company_tax: { taxableIncome: 200000, turnover: 2000000 },
