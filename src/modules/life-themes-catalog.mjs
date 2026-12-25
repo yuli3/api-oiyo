@@ -41,6 +41,7 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["청년", "지원금", "혜택", "청년월세", "청년도약계좌", "중소기업 감면", "근로장려금", "디딤돌", "버팀목"],
     page: `${TOOLS_ORIGIN}/ko/#theme-youth-benefits`,
     webTools: [
+      `${TOOLS_ORIGIN}/ko/youth-benefits-flow/`,
       `${TOOLS_ORIGIN}/ko/benefit-finder/`,
       `${TOOLS_ORIGIN}/ko/sme-youth-income-tax-reduction-calculator/`,
       `${TOOLS_ORIGIN}/ko/youth-monthly-rent-support-checker/`,

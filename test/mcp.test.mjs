@@ -207,6 +207,7 @@ const fixtures = {
   estimate_kr_national_pension: { startYear: 2010, endYear: 2040, monthlyIncome: 3000000 },
   plan_kr_quit: { monthlyWage: 3000000, years: 5, insuredYears: 5, involuntary: true },
   plan_kr_quit_calendar: { start: "2023-01-01", last: "2026-12-31", monthlyWage: 3500000, involuntary: true },
+  plan_kr_youth_benefits: { age: 27, salary: 30000000, smeYouth: true, monthlyRent: 500000, rentEligible: true, livesApart: true, savingsMonthly: 500000 },
   calculate_jp_furusato_limit: { residentIncomeLevy: 200000, incomeTaxRatePct: 10 },
   check_uk_marriage_allowance: { lowerIncome: 9000, higherIncome: 32000, married: true },
   calculate_us_california_income_tax: { taxableIncome: 90000, filing: "single" },
