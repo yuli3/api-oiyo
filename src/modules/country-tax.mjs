@@ -42,7 +42,7 @@ import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/s
 import { auMedicareSafetyNet, ukPrescriptionCost } from "./vendor/tools-tax/world-medical-2-2026.mjs";
 import { frFranchises, esCopagoFarmaceutico } from "./vendor/tools-tax/world-medical-3-2026.mjs";
 import { ukEnergyPriceCap } from "./vendor/tools-tax/world-energy-2026.mjs";
-import { ukVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
+import { ukVaccinationSchedule, auVaccinationSchedule, sgVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
 import { ukVehicleTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
 import { ukChildMaintenance } from "./vendor/tools-tax/world-child-support-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
@@ -418,10 +418,11 @@ export function makeCountryTaxHandlers() {
     },
     "/v1/life/world/vaccination-schedule": (i) => {
       const c = S(i?.country).toLowerCase();
-      if (c !== "uk") return { error: "country must be uk." };
+      const V = { uk: [ukVaccinationSchedule, "/en/uk-baby-vaccination-schedule-dates/"], au: [auVaccinationSchedule, "/en/australia-baby-vaccination-schedule-dates/"], sg: [sgVaccinationSchedule, "/en/singapore-baby-vaccination-schedule-dates/"] };
+      if (!V[c]) return { error: "country must be uk, au or sg." };
       if (!/^\d{4}-\d{2}-\d{2}$/.test(S(i?.birthDate))) return { error: "birthDate must be YYYY-MM-DD." };
-      const body = ukVaccinationSchedule({ birthDate: S(i?.birthDate), today: S(i?.today) || undefined });
-      return { country: c, ...body, page: `${T}/en/uk-baby-vaccination-schedule-dates/`, note: LIFE_NOTE };
+      const body = V[c][0]({ birthDate: S(i?.birthDate), today: S(i?.today) || undefined });
+      return { country: c, ...body, page: `${T}${V[c][1]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/energy-bill": (i) => {
       const c = S(i?.country).toLowerCase();
