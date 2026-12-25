@@ -42,7 +42,7 @@ import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/s
 import { twParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales, esCapi, cnChildcareSubsidy, twChildAllowance, sgChildSupport } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
-import { cnStudentAidLoan, twStudentLoan, caStudentLoan, frStudentLoan } from "./vendor/tools-tax/world-student-loan-2-2026.mjs";
+import { cnStudentAidLoan, twStudentLoan, caStudentLoan, frStudentLoan, sgTuitionFeeLoan } from "./vendor/tools-tax/world-student-loan-2-2026.mjs";
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
 import { jpHouterasu, frAideJuridictionnelle, ukCivilLegalAid, dePkhRate, usLscEligibility } from "./vendor/tools-tax/world-legal-aid-2026.mjs";
 import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
@@ -377,16 +377,17 @@ export function makeCountryTaxHandlers() {
     },
     "/v1/life/world/student-loan": (i) => {
       const c = S(i?.country).toLowerCase();
-      const PAGE = { us: "/en/us-student-loan-rap-calculator-2026/", jp: "/ja/jasso-shotoku-rendo-henkan-keisan/", de: "/de/bafoeg-rueckzahlung-rechner/", cn: "/zh/china-national-student-loan-repayment-calculator/", tw: "/zh/taiwan-student-loan-repayment-calculator/", ca: "/en/canada-student-loan-repayment-calculator/", fr: "/fr/pret-etudiant-garanti-etat-calcul/" };
+      const PAGE = { us: "/en/us-student-loan-rap-calculator-2026/", jp: "/ja/jasso-shotoku-rendo-henkan-keisan/", de: "/de/bafoeg-rueckzahlung-rechner/", cn: "/zh/china-national-student-loan-repayment-calculator/", tw: "/zh/taiwan-student-loan-repayment-calculator/", ca: "/en/canada-student-loan-repayment-calculator/", fr: "/fr/pret-etudiant-garanti-etat-calcul/", sg: "/en/singapore-moe-tuition-fee-loan-calculator/" };
       const body = c === "us" ? usRapPayment({ agi: n(i?.income), dependents: n(i?.dependents) })
         : c === "jp" ? jpJassoIncomeLinked({ taxableIncome: n(i?.income), children: n(i?.dependents) })
         : c === "de" ? deBafoegRepayment({ loanPart: n(i?.loanPart), endYear: i?.endYear === undefined ? undefined : n(i.endYear) })
         : c === "cn" ? cnStudentAidLoan({ perYear: n(i?.perYear), studyYears: n(i?.studyYears, 4), lpr5y: n(i?.lpr5y), graduate: i?.graduate === true })
         : c === "tw" ? twStudentLoan({ total: n(i?.total), semesters: n(i?.semesters, 8), monthlyIncome: i?.income === undefined ? undefined : n(i.income), children: n(i?.dependents) })
+        : c === "sg" ? sgTuitionFeeLoan({ yearlySubsidisedFee: n(i?.yearlySubsidisedFee), studyYears: n(i?.studyYears, 4), sora3mPct: n(i?.sora3mPct), years: n(i?.years, 10) })
         : c === "fr" ? frStudentLoan({ amount: n(i?.amount), ratePct: n(i?.ratePct), years: n(i?.years, 5), deferral: ["none", "interest", "total"].includes(i?.deferral) ? i.deferral : "none", deferralMonths: n(i?.deferralMonths), age: i?.age === undefined ? undefined : n(i.age) })
         : c === "ca" ? caStudentLoan({ federalBalance: n(i?.balance), householdIncome: n(i?.income), repaymentYears: n(i?.repaymentYears, 10) })
         : null;
-      if (!body) return { error: "country must be one of us, jp, de, cn, tw, ca, fr. UK and AU: use calculate_uk_student_loan_repayment or calculate_au_help_repayment." };
+      if (!body) return { error: "country must be one of us, jp, de, cn, tw, ca, fr, sg. UK and AU: use calculate_uk_student_loan_repayment or calculate_au_help_repayment." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/medical-cap": (i) => {
