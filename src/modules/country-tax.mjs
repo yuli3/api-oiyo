@@ -43,6 +43,8 @@ import { auMedicareSafetyNet, ukPrescriptionCost } from "./vendor/tools-tax/worl
 import { frFranchises, esCopagoFarmaceutico } from "./vendor/tools-tax/world-medical-3-2026.mjs";
 import { ukEnergyPriceCap } from "./vendor/tools-tax/world-energy-2026.mjs";
 import { ukVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
+import { ukVehicleTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
+import { ukChildMaintenance } from "./vendor/tools-tax/world-child-support-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -399,6 +401,20 @@ export function makeCountryTaxHandlers() {
         : null;
       if (!body) return { error: "country must be one of us, jp, de, cn, tw, ca, fr, sg. UK and AU: use calculate_uk_student_loan_repayment or calculate_au_help_repayment." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/vehicle-tax": (i) => {
+      const c = S(i?.country).toLowerCase();
+      if (c !== "uk") return { error: "country must be uk." };
+      const fuel = S(i?.fuel) || "petrol";
+      if (!["petrol", "dieselRde2", "dieselOther", "alternative", "electric"].includes(fuel)) return { error: "fuel must be petrol, dieselRde2, dieselOther, alternative or electric." };
+      const body = ukVehicleTax({ co2: n(i?.co2), fuel, listPrice: n(i?.listPrice), registered: S(i?.registered) || "2026-04-01" });
+      return { country: c, ...body, page: `${T}/en/uk-car-tax-calculator-2026/`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/child-support": (i) => {
+      const c = S(i?.country).toLowerCase();
+      if (c !== "uk") return { error: "country must be uk." };
+      const body = ukChildMaintenance({ grossWeekly: n(i?.grossWeekly), children: n(i?.children) || 1, otherChildren: n(i?.otherChildren), nightsPerYear: n(i?.nightsPerYear), onBenefits: i?.onBenefits === true });
+      return { country: c, ...body, page: `${T}/en/uk-child-maintenance-calculator/`, note: LIFE_NOTE };
     },
     "/v1/life/world/vaccination-schedule": (i) => {
       const c = S(i?.country).toLowerCase();
