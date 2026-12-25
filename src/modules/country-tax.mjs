@@ -39,7 +39,7 @@ import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForei
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
 import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-tax/world-employer-cost-2-2026.mjs";
 import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
-import { euParcel, auParcel, sgParcel } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
+import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
 import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
 import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
@@ -337,15 +337,16 @@ export function makeCountryTaxHandlers() {
     "/v1/life/world/parcel-import": (i) => {
       const c = S(i?.country).toLowerCase();
       const v = n(i?.value);
-      const PAGE = { jp: "/ja/japan-import-10000-yen-duty-free/", uk: "/en/uk-parcel-import-vat-duty-135/", ca: "/en/canada-mail-import-20-exemption/", de: "/de/zoll-pakete-150-euro-rechner/", fr: "/fr/droits-de-douane-colis-150-euros/", es: "/es/aduana-paquetes-150-euros-calculo/", au: "/en/australia-overseas-purchase-gst-1000/", sg: "/en/singapore-low-value-goods-gst-400/" };
+      const PAGE = { jp: "/ja/japan-import-10000-yen-duty-free/", uk: "/en/uk-parcel-import-vat-duty-135/", ca: "/en/canada-mail-import-20-exemption/", de: "/de/zoll-pakete-150-euro-rechner/", fr: "/fr/droits-de-douane-colis-150-euros/", es: "/es/aduana-paquetes-150-euros-calculo/", au: "/en/australia-overseas-purchase-gst-1000/", sg: "/en/singapore-low-value-goods-gst-400/", cn: "/zh/china-cross-border-ecommerce-import-tax/" };
       const body = c === "jp" ? jpSmallParcel({ taxableValue: v, alcoholOrTobacco: i?.liquorOrTobacco === true })
         : c === "uk" ? ukSmallParcel({ value: v, gift: i?.gift === true, excise: i?.excise === true })
         : c === "ca" ? caMailParcel({ value: v })
         : c === "de" || c === "fr" || c === "es" ? euParcel({ country: c, value: v, shipping: n(i?.shipping), lines: i?.lines === undefined ? 1 : Math.max(1, Math.round(n(i.lines, 1))), date: S(i?.date) || undefined })
         : c === "au" ? auParcel({ value: v, sellerRegistered: i?.sellerRegistered !== false })
         : c === "sg" ? sgParcel({ value: v, cif: i?.cif === undefined ? undefined : n(i.cif), sellerRegistered: i?.sellerRegistered !== false, airOrPost: i?.bySea !== true, liquorOrTobacco: i?.liquorOrTobacco === true })
+        : c === "cn" ? cnCrossBorder({ value: v, boughtThisYear: n(i?.boughtThisYear), vatRate: i?.vatRate === undefined ? undefined : n(i.vatRate), consumptionRate: n(i?.consumptionRate), singleItem: i?.singleItem !== false })
         : null;
-      if (!body) return { error: "country must be one of jp, uk, ca, de, fr, es, au, sg. US is not covered while its rules are changing." };
+      if (!body) return { error: "country must be one of jp, uk, ca, de, fr, es, au, sg, cn. US is not covered while its rules are changing." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/child-benefit": (i) => {
