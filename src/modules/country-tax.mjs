@@ -46,6 +46,7 @@ import { ukEnergyPriceCap, ontarioRpp, sgElectricityTariff, auDefaultMarketOffer
 import { ukVaccinationSchedule, auVaccinationSchedule, sgVaccinationSchedule, frVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
 import { ukVehicleTax, deKfzSteuer, jpAutomobileTax, sgRoadTax, twVehicleLicenseTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
 import { ukChildMaintenance, auChildSupport } from "./vendor/tools-tax/world-child-support-2026.mjs";
+import { onChildSupport } from "./vendor/tools-tax/world-child-support-ca-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -449,7 +450,12 @@ export function makeCountryTaxHandlers() {
         const body = auChildSupport({ incomeA: n(i?.incomeA), incomeB: n(i?.incomeB), nightsA: n(i?.nightsA), children: n(i?.children) || 1, ages });
         return { country: c, ...body, page: `${T}/en/australia-child-support-calculator/`, note: LIFE_NOTE };
       }
-      if (c !== "uk") return { error: "country must be uk or au." };
+      if (c === "ca") {
+        if (i?.income === undefined) return { error: "income (paying parent's yearly income) is required for ca." };
+        const body = onChildSupport({ income: n(i?.income), children: n(i?.children) || 1 });
+        return { country: c, region: "Ontario", ...body, page: `${T}/en/ontario-child-support-calculator/`, note: LIFE_NOTE };
+      }
+      if (c !== "uk") return { error: "country must be uk, au or ca." };
       if (i?.grossWeekly === undefined) return { error: "grossWeekly is required for uk." };
       const body = ukChildMaintenance({ grossWeekly: n(i?.grossWeekly), children: n(i?.children) || 1, otherChildren: n(i?.otherChildren), nightsPerYear: n(i?.nightsPerYear), onBenefits: i?.onBenefits === true });
       return { country: c, ...body, page: `${T}/en/uk-child-maintenance-calculator/`, note: LIFE_NOTE };
