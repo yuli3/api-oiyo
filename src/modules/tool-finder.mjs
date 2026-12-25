@@ -36,6 +36,7 @@ const SYNONYMS = [
   [/법인세/, ["corporate", "tax"]],
   [/원천징수/, ["withholding"]],
   [/사주|팔자|오행/, ["saju"]],
+  [/운세|띠별|신년운세|오늘의 ?운/, ["zodiac", "fortune"]],
   [/공휴일|휴일|빨간날/, ["holidays"]],
   [/영업일|평일|근무일/, ["business", "day"]],
   [/군대|전역|입대|복무/, ["military", "service"]],

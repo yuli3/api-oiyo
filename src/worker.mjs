@@ -1,5 +1,6 @@
 import { getHolidays, isBusinessDay, calculateDday, calculateWorkdays } from "./modules/calendar.mjs";
 import { calculateSaju, calculateElementsBalance } from "./modules/saju.mjs";
+import { zodiacDailyFortune } from "./modules/zodiac-fortune.mjs";
 import {
   calculateUnemploymentBenefits,
   calculateWeeklyAllowance,
@@ -346,6 +347,7 @@ async function route(request, env) {
           "GET /v1/kr/calendar/dday?baseDate=2026-03-01&targetDate=2026-10-17",
           "GET /v1/kr/calendar/workdays?startDate=2026-03-01&endDate=2026-03-31",
           "POST /v1/astrology/saju/calculate",
+          "GET /v1/astrology/zodiac/today?birthDate=1990-05-12",
           "GET /v1/labor/kr/unemployment-benefits?wage=3000000&age=under&period=p3&hours=8",
           "GET /v1/labor/kr/weekly-allowance?hourlyWage=10320&hours=20&tax=none",
           "GET /v1/labor/kr/overtime-pay?hourlyWage=10320&overtimeHours=10&nightHours=5",
@@ -521,6 +523,27 @@ async function route(request, env) {
 
         const calculated = calculateSaju(payload);
         return new Response(JSON.stringify(calculated), {
+          status: 200,
+          headers: { ...commonHeaders, "Cache-Control": "no-store" },
+        });
+      } catch (err) {
+        return Response.json({ error: err.message }, { status: 400, headers: commonHeaders });
+      }
+    }
+
+    // 5-0. Zodiac daily fortune (띠별 오늘의 운세, oiyo.net 운세 엔진과 같은 값)
+    if (path === "/v1/astrology/zodiac/today") {
+      if (method !== "GET" && method !== "HEAD") {
+        return Response.json({ error: "method_not_allowed" }, { status: 405, headers: commonHeaders });
+      }
+      try {
+        const res = zodiacDailyFortune({
+          birthDate: url.searchParams.get("birthDate"),
+          date: url.searchParams.get("date") || undefined,
+          locale: url.searchParams.get("locale") || undefined,
+        });
+        // The answer changes at Korean midnight, so shared caches must not hold it.
+        return new Response(method === "HEAD" ? null : JSON.stringify(res), {
           status: 200,
           headers: { ...commonHeaders, "Cache-Control": "no-store" },
         });

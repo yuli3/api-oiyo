@@ -66,6 +66,7 @@ gemini extensions install https://github.com/yuli3/api-oiyo
 | `get_kr_holidays` | Get official South Korea public holidays, substitute holidays, and solar terms for a given year. |
 | `check_kr_business_day` | Determines if a given date is a South Korea working business day or a public holiday/weekend. |
 | `calculate_saju_astrology` | Computes traditional Korean Sexagenary Cycle (60 Gapja) Four Pillars and Five Elements (오행) balance from birth datetime and solar/lunar calendar. |
+| `get_zodiac_daily_fortune` | Today's Korean zodiac (띠) fortune from a birth date: five scores, a short reading, lucky items, the 12-animal ranking and a 2027 note. Same engine as oiyo.net; for fun, not a prediction. |
 | `calculate_unemployment_benefits` | Simulates statutory South Korean unemployment benefits (실업급여) duration, daily benefit rate, and total expected payout. |
 | `calculate_weekly_allowance` | Calculates statutory South Korean weekly holiday allowance (주휴수당) for part-time and hourly workers. |
 | `calculate_overtime_pay` | Calculates statutory overtime, night, and holiday allowances under Korean Labor Standards Act. |

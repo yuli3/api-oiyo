@@ -7,7 +7,7 @@ import { FINDER_ENDPOINTS, FINDER_TOOLS } from "./tool-finder-spec.mjs";
 
 export const TOOLS_SPEC = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  version: "1.102.1",
+  version: "1.103.0",
   service: "api.oiyo.net",
   description: "Deterministic B2A tool specifications for LLM agent function calling (OpenAI / Claude / Gemini / AutoGen compatible)",
   baseUrl: "https://api.oiyo.net",
@@ -47,6 +47,22 @@ export const TOOLS_SPEC = {
             date: { type: "string", description: "Date in YYYY-MM-DD format" },
           },
           required: ["date"],
+        },
+      },
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_zodiac_daily_fortune",
+        description: "Today's fortune for a person's Korean zodiac animal (띠별 오늘의 운세): five scores 5-99 (overall, love, money, work, health), a short reading (opening, focus, advice, caution, keyword), lucky color/number/direction/time/item, today's ranking of the 12 animals, and a 2027 (정미년) note for that animal. Same engine as oiyo.net, so the same birth date and day always give the same answer; it changes at midnight. Entertainment based on traditional symbolism, not a prediction: say so when you relay it. Births on Jan 1 - Feb 3 use the previous year's animal (입춘).",
+        parameters: {
+          type: "object",
+          properties: {
+            birthDate: { type: "string", description: "Solar birth date, YYYY-MM-DD (1900-2100)" },
+            date: { type: "string", description: "Day to read, YYYY-MM-DD. Defaults to today in Korea." },
+            locale: { type: "string", enum: ["ko", "en", "ja", "zh", "fr", "es"], description: "Language of the reading. Default ko. The 2027 note is Korean only." },
+          },
+          required: ["birthDate"],
         },
       },
     },
@@ -611,6 +627,7 @@ export const TOOL_ENDPOINTS = Object.freeze({
   get_kr_holidays: { path: "/v1/kr/calendar/holidays" },
   check_kr_business_day: { path: "/v1/kr/calendar/is-business-day" },
   calculate_saju_astrology: { path: "/v1/astrology/saju/calculate", method: "POST" },
+  get_zodiac_daily_fortune: { path: "/v1/astrology/zodiac/today" },
   calculate_unemployment_benefits: { path: "/v1/labor/kr/unemployment-benefits" },
   calculate_weekly_allowance: { path: "/v1/labor/kr/weekly-allowance" },
   calculate_overtime_pay: { path: "/v1/labor/kr/overtime-pay" },
