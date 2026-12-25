@@ -38,6 +38,9 @@ import { caCrsScore, auSkilledPoints, jpHspPoints, ukSkilledWorkerSalary } from 
 import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForeignTaxCredit, ukStatePensionAbroad, caOasAbroad, leavingCountryChecklist } from "./vendor/tools-tax/world-abroad-money-2026.mjs";
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
 import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-tax/world-employer-cost-2-2026.mjs";
+import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
+import { euParcel, auParcel, sgParcel } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
+import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
 import { auInheritedHouseCgt, caEstateDeadlines, cnInheritanceShares, sgIntestateSuccession } from "./vendor/tools-tax/world-inheritance-2-2026.mjs";
 import { auDebtRelief, caDebtRelief, cnLoanInterestCap, frGarnishment, jpGarnishment, sgDebtRelief, ukDebtReliefOrder, usGarnishment } from "./vendor/tools-tax/world-debt-relief-2-2026.mjs";
@@ -140,6 +143,7 @@ export function makeCountryTaxHandlers() {
   const pp = (page, body) => ({ ...body, page: `${T}${page}`, note: PP_NOTE });
   const CT_NOTE = "General information only, from official corporate tax pages read on 23 Dec 2026. National tax only; not tax advice.";
   const ct = (page, body) => ({ ...body, page: `${T}${page}`, note: CT_NOTE });
+  const LIFE_NOTE = "General information only, from official pages read on 25 Dec 2026 (JP, UK, CA parcels: 23 Nov 2026). Eligibility is not checked; unverified values are not computed. Not tax or customs advice.";
   const S = (v) => (v === undefined || v === null ? "" : String(v));
   const n = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null && v !== undefined ? Number(v) : d);
   const HOME_NOTE = "General information only: taxes on buying a home from official rates, not tax or legal advice; fees not included.";
@@ -326,6 +330,34 @@ export function makeCountryTaxHandlers() {
     "/v1/parental/es": (i) => pp("/es/permiso-nacimiento-20-semanas-calcular/", esBirthLeave({ monthlyBase: n(i?.monthlyBase), singleParent: i?.singleParent === true, birthDate: S(i?.birthDate) || undefined })),
     "/v1/parental/tw": (i) => pp("/zh/taiwan-parental-leave-allowance-2026/", twParental({ insuredMonthly: n(i?.insuredMonthly), months: i?.months === undefined ? undefined : n(i.months), birth: i?.birth === true })),
     "/v1/parental/ca": (i) => pp("/en/canada-ei-maternity-parental-calculator/", caEiParental({ weeklyEarnings: n(i?.weeklyEarnings), maternity: i?.maternity === true, plan: i?.plan === "extended" ? "extended" : "standard", parentalWeeks: i?.parentalWeeks === undefined ? undefined : n(i.parentalWeeks) })),
+    // 해외직구 관세·아동수당 (2026-12-25). Same libs as the tools.oiyo.net pages.
+    "/v1/life/world/parcel-import": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const v = n(i?.value);
+      const PAGE = { jp: "/ja/japan-import-10000-yen-duty-free/", uk: "/en/uk-parcel-import-vat-duty-135/", ca: "/en/canada-mail-import-20-exemption/", de: "/de/zoll-pakete-150-euro-rechner/", fr: "/fr/droits-de-douane-colis-150-euros/", es: "/es/aduana-paquetes-150-euros-calculo/", au: "/en/australia-overseas-purchase-gst-1000/", sg: "/en/singapore-low-value-goods-gst-400/" };
+      const body = c === "jp" ? jpSmallParcel({ taxableValue: v, alcoholOrTobacco: i?.liquorOrTobacco === true })
+        : c === "uk" ? ukSmallParcel({ value: v, gift: i?.gift === true, excise: i?.excise === true })
+        : c === "ca" ? caMailParcel({ value: v })
+        : c === "de" || c === "fr" || c === "es" ? euParcel({ country: c, value: v, shipping: n(i?.shipping), lines: i?.lines === undefined ? 1 : Math.max(1, Math.round(n(i.lines, 1))), date: S(i?.date) || undefined })
+        : c === "au" ? auParcel({ value: v, sellerRegistered: i?.sellerRegistered !== false })
+        : c === "sg" ? sgParcel({ value: v, cif: i?.cif === undefined ? undefined : n(i.cif), sellerRegistered: i?.sellerRegistered !== false, airOrPost: i?.bySea !== true, liquorOrTobacco: i?.liquorOrTobacco === true })
+        : null;
+      if (!body) return { error: "country must be one of jp, uk, ca, de, fr, es, au, sg. US is not covered while its rules are changing." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/child-benefit": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { us: "/en/us-child-tax-credit-calculator-2026/", de: "/de/kindergeld-rechner-2026/", ca: "/en/canada-child-benefit-calculator-2026-27/", au: "/en/australia-family-tax-benefit-a-calculator-2026-27/", fr: "/fr/allocations-familiales-calcul-2026/" };
+      const kids = n(i?.children), young = n(i?.youngerChildren), old = n(i?.olderChildren), inc = n(i?.income);
+      const body = c === "us" ? usChildTaxCredit({ children: kids, otherDependents: n(i?.otherDependents), magi: inc, earnedIncome: i?.earnedIncome === undefined ? inc : n(i.earnedIncome), joint: i?.joint === true, taxBeforeCredits: i?.taxBeforeCredits === undefined ? undefined : n(i.taxBeforeCredits) })
+        : c === "de" ? deKindergeld({ children: kids })
+        : c === "ca" ? caChildBenefit({ under6: young, age6to17: old, afni: inc })
+        : c === "au" ? auFtbA({ under13: young, age13to19: old, familyIncome: inc })
+        : c === "fr" ? frAllocationsFamiliales({ children: kids, resources: inc })
+        : null;
+      if (!body) return { error: "country must be one of us, de, ca, au, fr." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
     "/v1/parental/au": (i) => pp("/en/australia-parental-leave-pay-calculator/", auParentalLeavePay({ days: i?.days === undefined ? undefined : n(i.days), birthDate: S(i?.birthDate) || undefined })),
     "/v1/parental/sg": (i) => pp("/en/singapore-maternity-leave-pay-calculator/", sgMaternity({ monthlyGross: n(i?.monthlyGross), childOrder: n(i?.childOrder, 1), selfEmployed: i?.selfEmployed === true })),
     "/v1/min-wage/au": (i) => mw("/en/australia-national-minimum-wage-check/", auNationalMinimumWage({ date: S(i?.date) || undefined, casual: i?.casual === true, hourly: n(i?.hourly) || undefined })),
