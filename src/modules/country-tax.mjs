@@ -4,6 +4,7 @@ import { krPensionEstimate, krQuitPlan, jpFurusatoLimit, ukMarriageAllowance, ca
 import { KR_DESKS, KR_DESKS_AS_OF, deskById, findDesks } from "./vendor/tools-tax/kr-desks-2026.mjs";
 import { EXPERTS, EXPERT_VISIT_AS_OF, expertById, findExpertNeeds } from "./vendor/tools-tax/expert-visit-2026.mjs";
 import { LETTER_TYPES, buildDemandLetter } from "./vendor/tools-tax/demand-letter-2026.mjs";
+import { buildPropertyContract, clausesFor } from "./vendor/tools-tax/property-contract-2026.mjs";
 import { householdCheckup } from "./vendor/tools-tax/household-checkup-2026.mjs";
 import { buildConsultMemo } from "./vendor/tools-tax/consult-memo-2026.mjs";
 import { JP_TAX_AS_OF, JP_TAX_NOTE, jpAppealDeadlines, jpBlueReturn, jpConsumptionTax, jpDepreciation, jpPenalty, jpTaxCalendar } from "./vendor/tools-tax/jp-tax-pack-2026.mjs";
@@ -673,6 +674,16 @@ export function makeCountryTaxHandlers() {
       if (i?.id) { const e = expertById(String(i.id)); return e ? { asOf: EXPERT_VISIT_AS_OF, expert: full(e), page } : { error: "unknown id" }; }
       if (i?.question) return { asOf: EXPERT_VISIT_AS_OF, matches: findExpertNeeds(String(i.question)).map((h) => { const e = expertById(h.expert); return { expert: h.expert, name: e?.name, need: { ...h.need, tools: h.need.tools.map(link) }, bring: e?.bring, free: e?.free, lawyerWhen: e?.lawyerWhen }; }), page };
       return { asOf: EXPERT_VISIT_AS_OF, experts: EXPERTS.map((e) => ({ id: e.id, name: e.name, scope: e.scope })), page };
+    },
+    "/v1/kr/property-contract": (i) => {
+      if (!["sale", "house-lease", "shop-lease"].includes(i?.kind)) return { error: "kind must be sale, house-lease or shop-lease." };
+      const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+      const party = (v) => { const p = obj(v); return { name: S(p.name), address: S(p.address), phone: S(p.phone) }; }; // 주민등록번호는 받지 않아요.
+      const strs = (v, max) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, max) : []);
+      const values = Object.fromEntries(Object.entries(obj(i?.clauseValues)).filter(([k, v]) => typeof v === "string" || typeof v === "number").slice(0, 60).map(([k, v]) => [k, String(v)]));
+      const r = buildPropertyContract({ kind: i.kind, propertyType: i?.propertyType, leaseMode: i?.leaseMode, contractDate: i?.contractDate, property: obj(i?.property), money: obj(i?.money), sale: obj(i?.sale), lease: obj(i?.lease), seller: party(i?.seller), buyer: party(i?.buyer), broker: i?.broker ? obj(i.broker) : undefined, clauses: strs(i?.clauses, 30), clauseValues: values, customClauses: strs(i?.customClauses, 20) });
+      const { sections, ...rest } = r;
+      return { ...rest, ...(i?.listClauses ? { clauseList: clausesFor(i.kind, i?.propertyType).map((c) => ({ id: c.id, title: c.title, why: c.why, recommended: !!c.recommended, needsAgreement: !!c.needsAgreement, blanks: (c.vars ?? []).map((v) => `${c.id}.${v.key}`) })) } : {}), page: `${T}/ko/property-contract-writer/` };
     },
     "/v1/kr/demand-letter": (i) => {
       if (!LETTER_TYPES.some((t) => t.id === i?.type)) return { error: "type must be one of " + LETTER_TYPES.map((t) => t.id).join(", ") };

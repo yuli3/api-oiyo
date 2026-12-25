@@ -93,6 +93,7 @@ export const LIFE_THEMES = Object.freeze([
       `${TOOLS_ORIGIN}/ko/dsr-calculator/`,
       `${TOOLS_ORIGIN}/ko/first-home-tax-calculator/`,
       `${TOOLS_ORIGIN}/ko/brokerage-calculator/`,
+      `${TOOLS_ORIGIN}/ko/property-contract-writer/`,
       `${TOOLS_ORIGIN}/ko/temporary-two-house-tax-calculator/`,
       `${TOOLS_ORIGIN}/ko/comprehensive-real-estate-tax-calculator/`,
     ],
