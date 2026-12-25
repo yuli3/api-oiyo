@@ -339,6 +339,8 @@ const fixtures = {
   calculate_world_home_purchase_or_sale_tax: { country: "ca", price: 800000, firstTimeBuyer: true },
   calculate_world_self_employed_tax: { country: "de", profit: 60000, hebesatz: 400 },
   check_world_tax_residency: { country: "de", wohnsitz: false, stayMonths: 7 },
+  calculate_sg_overtime_leave_pay: { mode: "overtime", kind: "nonworkman", basic: 2600, hours: 2 },
+  check_ca_rent_deposit_increase: { monthlyRent: 2000, deposit: 2000, year: 2027 },
   check_world_company_calendar: { country: "ca", yearEnd: "2026-12-31", registered: "2020-03-15", today: "2027-01-05" },
   check_us_termination_layoff_deadlines: { state: "CA", end: "2026-12-31", fired: true, employees: 300, layoffAtSite: 60 },
   check_world_legal_aid_eligibility: { country: "de", income: 2200, employed: true, housing: 700 },

@@ -46,6 +46,8 @@ import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket,
 import { jpHouterasu, frAideJuridictionnelle, ukCivilLegalAid, dePkhRate, usLscEligibility } from "./vendor/tools-tax/world-legal-aid-2026.mjs";
 import { sgSmallClaims, onClaims, nswDebtClaim } from "./vendor/tools-tax/world-claims-2026.mjs";
 import { deGewerbesteuer, twPracticeIncome, sgSelfEmployedMedisave, auSoleTrader } from "./vendor/tools-tax/world-self-employed-2026.mjs";
+import { sgAnnualLeave, onRentRules } from "./vendor/tools-tax/world-work-tenancy-2026.mjs";
+import { calculateSingaporeOvertime, calculateSingaporeRestDay } from "./vendor/tools-tax/singapore-work-pay.mjs";
 import { deResidency, cnResidency, sgResidency } from "./vendor/tools-tax/world-tax-residency-2-2026.mjs";
 import { cnCompanyCalendar, twCompanyCalendar, sgCompanyCalendar, caCompanyCalendar, auCompanyCalendar } from "./vendor/tools-tax/world-company-calendar-2-2026.mjs";
 import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
@@ -454,6 +456,18 @@ export function makeCountryTaxHandlers() {
         : null;
       if (!body) return { error: "country must be de, tw, sg or au." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/labor/sg/overtime-leave": (i) => {
+      const mode = S(i?.mode);
+      const kind = i?.kind === "workman" ? "workman" : "nonworkman";
+      if (mode === "leave") return { mode, ...sgAnnualLeave({ monthsOfService: n(i?.monthsOfService), monthsInThisYear: i?.monthsInThisYear === undefined ? undefined : n(i.monthsInThisYear) }), page: `${T}/en/singapore-annual-leave-entitlement-calculator/`, note: LIFE_NOTE };
+      if (mode === "overtime") return { mode, ...calculateSingaporeOvertime({ basic: n(i?.basic), kind, hours: n(i?.hours), scopeConfirmed: true }), page: `${T}/en/singapore-overtime-calculator/`, note: LIFE_NOTE };
+      if (mode === "restDay") return { mode, ...calculateSingaporeRestDay({ basic: n(i?.basic), kind, scopeConfirmed: true, daysPerWeek: n(i?.daysPerWeek, 5.5), normalHours: n(i?.normalHours, 8), hours: n(i?.hours), request: i?.request === "employee" ? "employee" : "employer", otherMonthlyOT: n(i?.otherMonthlyOT) }), page: `${T}/en/singapore-rest-day-pay-calculator/`, note: LIFE_NOTE };
+      return { error: "mode must be overtime, restDay or leave." };
+    },
+    "/v1/tenancy/ca/ontario-rent": (i) => {
+      if (!(n(i?.monthlyRent) > 0)) return { error: "monthlyRent is required." };
+      return { ...onRentRules({ monthlyRent: n(i.monthlyRent), deposit: i?.deposit === undefined ? undefined : n(i.deposit), year: i?.year === undefined ? undefined : n(i.year), firstOccupiedAfter2018: i?.firstOccupiedAfter2018 === true }), page: `${T}/en/ontario-rent-deposit-interest-increase-calculator/`, note: LIFE_NOTE };
     },
     "/v1/tax-residency/world": (i) => {
       const c = S(i?.country).toLowerCase();
