@@ -96,7 +96,7 @@ export const TOOLS_SPEC = {
           properties: {
             wage: { type: "number", description: "Pre-tax average monthly wage before dismissal in KRW" },
             age: { type: "string", enum: ["under", "over"], description: "Whether age is under 50 ('under') or 50 and older / disabled ('over')" },
-            period: { type: "string", enum: ["p1", "p3", "p5", "p10", "p10plus"], description: "Employment insurance contribution period bracket" },
+            period: { type: "string", enum: ["p1", "p2", "p3", "p4", "p5"], description: "Insured period band: p1 = under 1 year, p2 = 1 to under 3 years, p3 = 3 to under 5 years, p4 = 5 to under 10 years, p5 = 10 years or more" },
             hours: { type: "number", description: "Daily contractual working hours (default 8)" },
           },
           required: ["wage", "age", "period"],

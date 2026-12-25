@@ -175,3 +175,17 @@ test("calculateParentalLeave pays in full with no deferred share (2025 reform, a
   const lowWage = calculateParentalLeave({ monthlyWage: 600000, leaveMonths: 1 });
   assert.equal(lowWage.totalBenefit, 700000); // 하한 70만
 });
+
+test("unemployment benefits: every insured-period band maps to the 별표1 days, old aliases keep their meaning, unknown codes are refused", async () => {
+  const { calculateUnemploymentBenefits } = await import("../src/modules/labor.mjs");
+  const days = (ageGroup, periodCode) => calculateUnemploymentBenefits({ monthlyWage: 3500000, ageGroup, periodCode }).scheduledDays;
+  assert.deepEqual(["p1", "p2", "p3", "p4", "p5"].map((p) => days("under", p)), [120, 150, 180, 210, 240]);
+  assert.deepEqual(["p1", "p2", "p3", "p4", "p5"].map((p) => days("over", p)), [120, 180, 210, 240, 270]);
+  assert.equal(days("under", "p10"), 210);
+  assert.equal(days("under", "p10plus"), 240);
+  assert.throws(() => days("under", "p7"), /period must be/);
+  assert.throws(() => days("senior", "p3"), /age must be/);
+  const { TOOLS_SPEC } = await import("../src/modules/tools-spec.mjs");
+  const spec = TOOLS_SPEC.tools.find((t) => t.function.name === "calculate_unemployment_benefits").function.parameters.properties.period;
+  assert.deepEqual(spec.enum, ["p1", "p2", "p3", "p4", "p5"]);
+});

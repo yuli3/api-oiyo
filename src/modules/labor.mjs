@@ -36,18 +36,29 @@ function requireAmount(name, value, minimum = 0, maximum = Number.MAX_SAFE_INTEG
  * @param {'p1'|'p2'|'p3'|'p4'|'p5'} [params.periodCode='p3'] - Insurance tenure code
  * @param {number} [params.hoursPerDay=8] - Daily working hours (1~8)
  */
+const UNEMPLOYMENT_PERIOD_LABELS = { p1: "under 1 year", p2: "1 to under 3 years", p3: "3 to under 5 years", p4: "5 to under 10 years", p5: "10 years or more" };
+const UNEMPLOYMENT_PERIOD_ALIASES = { p10: "p4", p10plus: "p5" };
+
 export function calculateUnemploymentBenefits({
   monthlyWage = 3000000,
   ageGroup = "under",
   periodCode = "p3",
   hoursPerDay = 8,
 }) {
+  // 2026-12-25: MCP 도구 설명이 한동안 p10·p10plus를 알렸다(표에 없는 값이라 조용히 180일이 나왔다).
+  // 그 이름으로 저장해 둔 클라이언트를 위해 뜻대로 받아 주고, 표에 없는 값은 추정하지 않고 거부한다.
+  const period = UNEMPLOYMENT_PERIOD_ALIASES[periodCode] ?? periodCode;
+  if (!Object.hasOwn(UNEMPLOYMENT_PERIOD_LABELS, period)) {
+    throw new Error("period must be one of p1 (under 1 year), p2 (1 to under 3), p3 (3 to under 5), p4 (5 to under 10), p5 (10 years or more)");
+  }
+  if (ageGroup !== "under" && ageGroup !== "over") throw new Error("age must be 'under' (under 50) or 'over' (50 or older, or disabled)");
   const daily = unemploymentDailyBenefit2026({ monthlyWage, hoursPerDay });
-  const days = unemploymentDays2026(ageGroup, periodCode);
+  const days = unemploymentDays2026(ageGroup, period);
 
   return {
     year: 2026,
     ratesEffectiveFrom: RATES_EFFECTIVE_FROM,
+    insuredPeriod: { code: period, label: UNEMPLOYMENT_PERIOD_LABELS[period] },
     statutoryMinimumWage: MIN_WAGE_2026,
     dailyBenefit: daily.dailyBenefit,
     limitType: daily.limitType,

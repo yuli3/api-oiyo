@@ -159,6 +159,7 @@
 
 ## AI 앱 디렉터리 준비 (2026-11-25, 싱크탱크 RT-02)
 - `/privacy`·`/terms`·`/support`(`src/modules/legal-pages.mjs`)는 Claude 커넥터 디렉터리·ChatGPT 앱 제출에 필요한 공개 페이지다. 계측(`usage.mjs`)·속도 제한·observability를 바꾸면 개인정보 문구도 같이 고친다(`test/legal-pages.test.mjs`가 IP 미기록을 확인). sitemap은 계속 /docs만 둔다.
+- 2026-12-25 `chatgpt-plugin/oiyo-korea-calculators/`는 ChatGPT 플러그인 디렉터리(platform.openai.com/plugins, 2026-07 앱 디렉터리를 대체) 제출 꾸러미다: `plugin.json`·`mcp.json`(`/mcp/korea`, 인증 없음)·시작 스킬·로고. `node scripts/build-chatgpt-plugin.mjs`가 검사하고 `python3`로 zip을 만든다. 심사 자료(테스트 5+3, 시작 문장)는 `chatgpt-plugin/REVIEW.md`. 도메인 확인값은 `src/modules/openai-challenge.mjs`에 넣으면 `/.well-known/openai-apps-challenge`가 돌려준다. 본인 인증·업로드·서약은 세운.
 - `gemini-extension.json`은 Gemini CLI 확장 매니페스트(`?ref=gemini`). 도구는 원격으로 바로 반영되니 `version`은 매니페스트를 바꿀 때만 올린다. 갤러리 노출에는 저장소 토픽 `gemini-cli-extension`이 필요하다.
 
 ## 사주 계산 (2026-12-10)

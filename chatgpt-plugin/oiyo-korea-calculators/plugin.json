@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oiyo-korea-calculators",
+  "version": "1.0.0",
+  "description": "South Korea pay, tax, and benefit calculators: take-home pay, severance, unemployment benefits, year-end tax settlement, home taxes, and public holidays. Dated rates with official sources.",
+  "author": { "name": "OIYO", "email": "support@oiyo.net", "url": "https://tools.oiyo.net" },
+  "homepage": "https://tools.oiyo.net",
+  "repository": "https://github.com/yuli3/api-oiyo",
+  "license": "MIT",
+  "keywords": ["korea", "salary", "tax", "severance", "unemployment-benefit", "year-end-settlement", "calculator"],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "interface": {
+        "displayName": "OIYO Korea Calculators",
+        "shortDescription": "Korean take-home pay, severance, unemployment benefit, and tax calculators.",
+        "longDescription": "Calculate South Korea take-home pay, severance pay, unemployment benefits, weekly holiday allowance, annual leave, overtime, year-end tax settlement, card and rent deductions, health insurance, national pension, capital gains, acquisition, inheritance and gift tax, plus public holidays and business days. Every answer carries the rate year and the legal basis. No account or sign-in. General information, not tax or legal advice.",
+        "developerName": "OIYO",
+        "category": "Finance",
+        "capabilities": ["Read"],
+        "websiteURL": "https://tools.oiyo.net",
+        "supportURL": "https://api.oiyo.net/support",
+        "privacyPolicyURL": "https://api.oiyo.net/privacy",
+        "termsOfServiceURL": "https://api.oiyo.net/terms",
+        "defaultPrompt": [
+          "What is my take-home pay in Korea on a 48,000,000 KRW annual salary?",
+          "How much severance pay after 4 years at 3,500,000 KRW a month in Korea?",
+          "Estimate my Korean unemployment benefit after 3 years insured at 3,500,000 KRW a month."
+        ],
+        "brandColor": "#17675F",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

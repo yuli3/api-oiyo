@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "oiyo-korea": {
+      "type": "streamable-http",
+      "url": "https://api-oiyo.861106.workers.dev/mcp/korea",
+      "extensions": { "com.openai": { "auth": { "type": "none" } } }
+    }
+  }
+}
