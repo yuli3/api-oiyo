@@ -44,8 +44,8 @@ import { auMedicareSafetyNet, ukPrescriptionCost } from "./vendor/tools-tax/worl
 import { frFranchises, esCopagoFarmaceutico } from "./vendor/tools-tax/world-medical-3-2026.mjs";
 import { ukEnergyPriceCap, ontarioRpp, sgElectricityTariff, auDefaultMarketOffer } from "./vendor/tools-tax/world-energy-2026.mjs";
 import { ukVaccinationSchedule, auVaccinationSchedule, sgVaccinationSchedule, frVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
-import { ukVehicleTax, deKfzSteuer, jpAutomobileTax, sgRoadTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
-import { ukChildMaintenance } from "./vendor/tools-tax/world-child-support-2026.mjs";
+import { ukVehicleTax, deKfzSteuer, jpAutomobileTax, sgRoadTax, twVehicleLicenseTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
+import { ukChildMaintenance, auChildSupport } from "./vendor/tools-tax/world-child-support-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -427,7 +427,14 @@ export function makeCountryTaxHandlers() {
         const body = sgRoadTax({ fuel: f, engineCc: n(i?.ccm), powerKw: n(i?.powerKw), ageYears: n(i?.ageYears) });
         return { country: c, ...body, page: `${T}/en/singapore-road-tax-calculator/`, note: LIFE_NOTE };
       }
-      if (c !== "uk") return { error: "country must be uk, de, jp or sg." };
+      if (c === "tw") {
+        const f = S(i?.fuel) || "petrol";
+        const electric = f === "electric";
+        if (!electric && !(n(i?.ccm) > 0)) return { error: "ccm is required for tw (non-electric cars)." };
+        const body = twVehicleLicenseTax({ fuel: electric ? "electric" : "gasoline", cc: n(i?.ccm), year: n(i?.fiscalYear, 2027) });
+        return { country: c, ...body, page: `${T}/zh/taiwan-vehicle-license-tax-calculator/`, note: LIFE_NOTE };
+      }
+      if (c !== "uk") return { error: "country must be uk, de, jp, sg or tw." };
       const fuel = S(i?.fuel) || "petrol";
       if (!["petrol", "dieselRde2", "dieselOther", "alternative", "electric"].includes(fuel)) return { error: "fuel must be petrol, dieselRde2, dieselOther, alternative or electric." };
       const body = ukVehicleTax({ co2: n(i?.co2), fuel, listPrice: n(i?.listPrice), registered: S(i?.registered) || "2026-04-01" });
@@ -435,7 +442,15 @@ export function makeCountryTaxHandlers() {
     },
     "/v1/life/world/child-support": (i) => {
       const c = S(i?.country).toLowerCase();
-      if (c !== "uk") return { error: "country must be uk." };
+      if (c === "au") {
+        if (i?.incomeA === undefined || i?.incomeB === undefined) return { error: "incomeA and incomeB are required for au." };
+        if (i?.nightsA === undefined) return { error: "nightsA (nights a year with parent A) is required for au." };
+        const ages = ["young", "teen", "mixed"].includes(S(i?.ages)) ? S(i.ages) : "young";
+        const body = auChildSupport({ incomeA: n(i?.incomeA), incomeB: n(i?.incomeB), nightsA: n(i?.nightsA), children: n(i?.children) || 1, ages });
+        return { country: c, ...body, page: `${T}/en/australia-child-support-calculator/`, note: LIFE_NOTE };
+      }
+      if (c !== "uk") return { error: "country must be uk or au." };
+      if (i?.grossWeekly === undefined) return { error: "grossWeekly is required for uk." };
       const body = ukChildMaintenance({ grossWeekly: n(i?.grossWeekly), children: n(i?.children) || 1, otherChildren: n(i?.otherChildren), nightsPerYear: n(i?.nightsPerYear), onBenefits: i?.onBenefits === true });
       return { country: c, ...body, page: `${T}/en/uk-child-maintenance-calculator/`, note: LIFE_NOTE };
     },
