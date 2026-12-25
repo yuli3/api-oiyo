@@ -41,6 +41,8 @@ import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-t
 import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
 import { euParcel, auParcel, sgParcel } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
+import { usRapPayment, jpJassoIncomeLinked, deBafoegRepayment, usAcaOutOfPocket, jpKogakuLimit, deBelastungsgrenze } from "./vendor/tools-tax/world-loans-medical-2026.mjs";
+import { ukMortgage, deMortgage, frMortgage, esMortgage, twYouthLoan, auMortgage, usHomeSaleExclusion, onLandTransferTax } from "./vendor/tools-tax/world-home-2026.mjs";
 import { withholding2 } from "./vendor/tools-tax/world-withholding-2-2026.mjs";
 import { auInheritedHouseCgt, caEstateDeadlines, cnInheritanceShares, sgIntestateSuccession } from "./vendor/tools-tax/world-inheritance-2-2026.mjs";
 import { auDebtRelief, caDebtRelief, cnLoanInterestCap, frGarnishment, jpGarnishment, sgDebtRelief, ukDebtReliefOrder, usGarnishment } from "./vendor/tools-tax/world-debt-relief-2-2026.mjs";
@@ -356,6 +358,49 @@ export function makeCountryTaxHandlers() {
         : c === "fr" ? frAllocationsFamiliales({ children: kids, resources: inc })
         : null;
       if (!body) return { error: "country must be one of us, de, ca, au, fr." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/student-loan": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { us: "/en/us-student-loan-rap-calculator-2026/", jp: "/ja/jasso-shotoku-rendo-henkan-keisan/", de: "/de/bafoeg-rueckzahlung-rechner/" };
+      const body = c === "us" ? usRapPayment({ agi: n(i?.income), dependents: n(i?.dependents) })
+        : c === "jp" ? jpJassoIncomeLinked({ taxableIncome: n(i?.income), children: n(i?.dependents) })
+        : c === "de" ? deBafoegRepayment({ loanPart: n(i?.loanPart), endYear: i?.endYear === undefined ? undefined : n(i.endYear) })
+        : null;
+      if (!body) return { error: "country must be one of us, jp, de. UK and AU: use calculate_uk_student_loan_repayment or calculate_au_help_repayment." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/medical-cap": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { us: "/en/us-aca-out-of-pocket-maximum-2026-2027/", jp: "/ja/kogaku-ryoyohi-keisan-2026-08/", de: "/de/zuzahlung-belastungsgrenze-rechner-2026/" };
+      const body = c === "us" ? usAcaOutOfPocket({ year: Number(i?.year) === 2027 ? 2027 : 2026, family: i?.family === true, expectedCostShare: n(i?.costShare) })
+        : c === "jp" ? jpKogakuLimit({ band: ["a", "i", "u", "e", "o"].includes(i?.band) ? i.band : "u", totalMedicalCost: n(i?.totalMedicalCost), manyTimes: i?.manyTimes === true })
+        : c === "de" ? deBelastungsgrenze({ grossIncome: n(i?.grossIncome), allowances: n(i?.allowances), chronic: i?.chronic === true, paidSoFar: n(i?.paidSoFar) })
+        : null;
+      if (!body) return { error: "country must be one of us, jp, de." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/mortgage": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { uk: "/en/uk-mortgage-loan-to-income-calculator/", de: "/de/baufinanzierung-rechner-kuendigung-489-bgb/", fr: "/fr/simulateur-pret-immobilier-taux-endettement-35/", es: "/es/hipoteca-cuota-comision-amortizacion-anticipada/", tw: "/zh/taiwan-youth-home-loan-calculator/", au: "/en/australia-mortgage-serviceability-buffer-calculator/" };
+      const loan = n(i?.loan), rate = n(i?.ratePct), years = n(i?.years, 25), inc = n(i?.income);
+      const body = c === "uk" ? ukMortgage({ loan, income: inc, ratePct: rate, years })
+        : c === "de" ? deMortgage({ loan, ratePct: rate, years, fixedYears: n(i?.fixedYears, 10) })
+        : c === "fr" ? frMortgage({ loan, ratePct: rate, years, netIncome: inc, otherLoans: n(i?.otherDebt) })
+        : c === "es" ? esMortgage({ loan, ratePct: rate, years, fixed: i?.fixed === true, repayYear: n(i?.repayYear, 1), repayAmount: n(i?.repayAmount) })
+        : c === "tw" ? twYouthLoan({ price: n(i?.price), household: ["general", "newlywed", "minorChild"].includes(i?.household) ? i.household : "general", age: n(i?.age, 30), years: i?.years === undefined ? 40 : years, graceYears: n(i?.graceYears), income: inc })
+        : c === "au" ? auMortgage({ loan, ratePct: rate, years, income: inc, otherDebt: n(i?.otherDebt) })
+        : null;
+      if (!body) return { error: "country must be one of uk, de, fr, es, tw, au." };
+      return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
+    },
+    "/v1/life/world/home-tax": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const PAGE = { us: "/en/us-home-sale-capital-gains-exclusion/", ca: "/en/ontario-land-transfer-tax-calculator/" };
+      const body = c === "us" ? usHomeSaleExclusion({ price: n(i?.price), basis: n(i?.basis), sellingCosts: n(i?.sellingCosts), joint: i?.joint === true, owned2of5: i?.owned2of5 === true, used2of5: i?.used2of5 === true, excludedInLast2Years: i?.excludedInLast2Years === true })
+        : c === "ca" ? onLandTransferTax({ price: n(i?.price), firstTimeBuyer: i?.firstTimeBuyer === true, singleFamily: i?.singleFamily !== false })
+        : null;
+      if (!body) return { error: "country must be us (home sale exclusion) or ca (Ontario land transfer tax)." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/parental/au": (i) => pp("/en/australia-parental-leave-pay-calculator/", auParentalLeavePay({ days: i?.days === undefined ? undefined : n(i.days), birthDate: S(i?.birthDate) || undefined })),

@@ -23,7 +23,7 @@ MCP 연결 화면이 보여 주는 값을 `src/modules/openai-challenge.mjs`의 
 - Countries: all (the tools are about South Korea; answers work in any language).
 - Release notes: First release. 39 read-only calculators for South Korea pay, labor rights, personal tax, benefits and public holidays.
 
-## Positive test cases (run 2026-12-25 against 1.103.1)
+## Positive test cases (run 2026-12-25 against 1.105.1)
 
 | # | Scenario | User prompt | Expected tool | Expected result |
 |---|---|---|---|---|

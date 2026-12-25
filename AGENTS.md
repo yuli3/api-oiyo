@@ -62,7 +62,7 @@
 - 2026-12-23 `/mcp/assistant`(`oiyo-assistant`): 예약 실행하는 휴대폰 AI 비서용. `get_kr_tax_brief`(알릴 날만 notify, `nextAlertOn`) + 이어 묻기 도구 4개 + 국세청 4개. 도구를 늘리지 않는다(앱이 목록을 통째로 읽음).
 - 2026-12-23 `/mcp/tax`(`io.github.yuli3/oiyo-tax`, `registry/oiyo-tax/server.json`): 세무 묶음. 한국 세무 도구 39개(1.90.0에 사건 파일 `build_kr_tax_case_file` 추가, 서버 저장 없음) + 국세청 도구 4개(nts Worker로 전달). 이 프로필만 결과 끝에 `receipt`(근거 영수증: 입력값·값 기준일·조문·문서번호·해석 변경 여부, `src/modules/receipt.mjs`)를 붙인다. REST와 다른 프로필의 응답은 그대로다. `nts/src/tool-defs.mjs`를 고치면 맥에서 nts를 다시 배포해야 두 곳의 입력 규칙이 맞는다.
 - 2026-12-25 `/mcp/kakao`(`oiyo-kakao`): 카카오 PlayMCP 심사용. 반려 사유(서버당 도구 20개까지, 도구 설명마다 서비스명 포함)에 맞춰 한국 생활 계산 20개만 두고 설명 앞에 `descriptionPrefix`로 「오이요 생활·세금 계산기」를 붙인다. 도구를 바꿀 때 20개를 넘기지 않는다(테스트가 막음).
-- 2026-12-25 `get_zodiac_daily_fortune`·`GET /v1/astrology/zodiac/today`(1.103.1)와 `/mcp/fortune`(`oiyo-fortune`, 도구 2개): 띠별 오늘의 운세. 엔진은 oiyo-astro `src/lib/fortune`을 `scripts/sync-fortune.mjs`로 `src/modules/vendor/fortune/`에 복사한 것이라 손으로 고치지 않는다. oiyo.net·토스 「오늘의 띠 운세」(tools-oiyo `apps/toss-fortune`)와 같은 값(`test/zodiac-fortune.test.mjs` 골든). 재미용이라는 문구를 응답 `notes`에 둔다.
+- 2026-12-25 `get_zodiac_daily_fortune`·`GET /v1/astrology/zodiac/today`(1.103.0)와 `/mcp/fortune`(`oiyo-fortune`, 도구 2개): 띠별 오늘의 운세. 엔진은 oiyo-astro `src/lib/fortune`을 `scripts/sync-fortune.mjs`로 `src/modules/vendor/fortune/`에 복사한 것이라 손으로 고치지 않는다. oiyo.net·토스 「오늘의 띠 운세」(tools-oiyo `apps/toss-fortune`)와 같은 값(`test/zodiac-fortune.test.mjs` 골든). 재미용이라는 문구를 응답 `notes`에 둔다.
 - main에서 server.json이 바뀌면 `.github/workflows/publish-mcp-registry.yml`이 GitHub OIDC로 게시한다. 수동 실행도 가능.
 
 ## 도구 찾기 (2026-11-24)
