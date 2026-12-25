@@ -46,7 +46,7 @@ export const WELFARE_TOOLS = [
       days: { type: "integer", minimum: 0, maximum: 3650, description: "Days unable to work" },
     }, ["days"]),
   fn("calculate_kr_monthly_rent_credit",
-    "Korean monthly rent tax credit (월세 세액공제, 조세특례제한법 제95조의2): 17% when total salary ≤ 55M KRW (comprehensive income ≤ 45M), 15% up to 80M (70M), rent up to 10M KRW a year, plus the 10% local income tax reduction. Optional tax before credit caps the credit.",
+    "Korean monthly rent tax credit (월세 세액공제, 조세특례제한법 제95조의2): 17% when total salary ≤ 55M KRW (comprehensive income ≤ 45M), 15% up to 80M (70M), rent up to 10M KRW a year, plus the 10% local income tax reduction. Optional tax before credit caps the credit; without it a wage earner also gets actualSaving, the tax actually saved by a single wage earner with only social insurance (capped by tax paid, net of the lost 130k standard credit) — use it, not total, when telling a low earner what they get back.",
     {
       income: won("Total salary (wage earners) or comprehensive income amount"),
       incomeType: { type: "string", enum: ["wage", "comprehensive"], description: "wage = total salary, comprehensive = 종합소득금액" },
