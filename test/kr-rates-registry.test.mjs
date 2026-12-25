@@ -12,7 +12,7 @@ test("verified minimum-wage vectors and unknown insurance remain separate", () =
   assert.equal(next.examples.month209Hours - current.examples.month209Hours, 79420);
   assert.equal(next.payrollSupported, false);
   assert.deepEqual(next.insurance, { value: null, absenceState: "not_collected", legalStatus: "unverified" });
-  assert.equal(KR_RATES_2027.freelancerProposal.legalStatus, "proposal");
+  assert.equal(KR_RATES_2027.freelancerWithholding.legalStatus, "enacted");
 });
 
 test("KST year rollover never invents a supported year", () => {
@@ -54,6 +54,6 @@ test("partial official insurance evidence cannot enable 2027 payroll or enact a 
   assert.equal(next.insurance.value, null);
   assert.equal(next.insurance.value, null);
   assert.equal(next.payrollSupported, false);
-  assert.equal(KR_RATES_2027.freelancerProposal.legalStatus, "proposal");
+  assert.equal(KR_RATES_2027.freelancerWithholding.legalStatus, "enacted");
   assert.equal(Object.hasOwn(minimumWageForYear(2026), "insuranceEvidence"), false);
 });

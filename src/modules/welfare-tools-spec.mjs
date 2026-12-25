@@ -10,13 +10,14 @@ const fn = (name, description, properties, required = []) => ({ type: "function"
 
 export const WELFARE_TOOLS = [
   fn("calculate_kr_work_child_incentive",
-    "Korean earned income tax credit (근로장려금) and child tax credit (자녀장려금) estimate for the 2026 application (2025 income): household type, combined total income, household assets (debts not deducted) and children under 18. Applies phase-in / maximum / phase-out bands, 50% cut at assets ≥ 170M KRW, nothing at ≥ 240M KRW, 95% for late filing. Returns both amounts, the band and how to apply.",
+    "Korean earned income tax credit (근로장려금) and child tax credit (자녀장려금) estimate: incomeYear 2026 (default, 2026 income applied for in May 2027, old table) or 2027 (2027 income: maxima 1.8M / 3.1M / 3.6M KRW and income caps 26M / 37M / 52M KRW, 조세특례제한법 제100조의5 as amended by Act 22152, promulgated 2026-12-22); household type, combined total income, household assets (debts not deducted) and children under 18. Applies phase-in / maximum / phase-out bands, 50% cut at assets ≥ 170M KRW, nothing at ≥ 240M KRW, 95% for late filing. Returns both amounts, the band and how to apply.",
     {
       household: { type: "string", enum: ["single", "oneEarner", "twoEarner"], description: "single = no spouse or dependants; oneEarner = spouse earns under 3M KRW or supports a child/parent; twoEarner = spouse earns 3M KRW or more" },
       income: won("Combined household total income for the year (wages gross, business revenue × industry ratio)"),
       assets: won("Total assets of all household members on June 1 (housing, deposits incl. jeonse, savings, cars; debts not deducted)"),
       children: { type: "integer", minimum: 0, maximum: 20, description: "Dependent children under 18" },
       late: bool("Filed after May (June-November): paid at 95%"),
+      incomeYear: { type: "integer", minimum: 2026, maximum: 2027, description: "Year the income was earned: 2026 (default; applied for in May 2027) or 2027 (new EITC table, applied for September 2027 half-year or May 2028)" },
     }, ["household", "income", "assets", "children"]),
   fn("calculate_kr_maternity_leave_pay",
     "Korean maternity leave pay (출산전후휴가 급여) and spouse childbirth leave (배우자 출산휴가 20일) for 2026: monthly ordinary wage, priority-support (SME) employer or not, single / multiple / premature birth. Splits employer and employment-insurance shares with the 2026 caps (2.2M KRW per 30 days; 20-day spouse cap 1,684,210 KRW) and the minimum-wage floor.",
@@ -46,13 +47,15 @@ export const WELFARE_TOOLS = [
       days: { type: "integer", minimum: 0, maximum: 3650, description: "Days unable to work" },
     }, ["days"]),
   fn("calculate_kr_monthly_rent_credit",
-    "Korean monthly rent tax credit (월세 세액공제, 조세특례제한법 제95조의2): 17% when total salary ≤ 55M KRW (comprehensive income ≤ 45M), 15% up to 80M (70M), rent up to 10M KRW a year, plus the 10% local income tax reduction. Optional tax before credit caps the credit; without it a wage earner also gets actualSaving, the tax actually saved by a single wage earner with only social insurance (capped by tax paid, net of the lost 130k standard credit) — use it, not total, when telling a low earner what they get back.",
+    "Korean monthly rent tax credit (월세 세액공제, 조세특례제한법 제95조의2): 17% when total salary ≤ 55M KRW (comprehensive income ≤ 45M), 15% up to 80M (70M), rent up to 10M KRW a year for rent paid through 2026 (2026 year-end settlement) and 14M KRW for rent paid from 2027-01-01 (year 2027; Act 22152, promulgated 2026-12-22), with youth wage earners getting 17% up to 80M salary for rent paid 2027-2029 (youth: true; the age test is set by decree), plus the 10% local income tax reduction. Optional tax before credit caps the credit; without it a wage earner also gets actualSaving, the tax actually saved by a single wage earner with only social insurance (capped by tax paid, net of the lost 130k standard credit) — use it, not total, when telling a low earner what they get back.",
     {
       income: won("Total salary (wage earners) or comprehensive income amount"),
       incomeType: { type: "string", enum: ["wage", "comprehensive"], description: "wage = total salary, comprehensive = 종합소득금액" },
       monthlyRent: won("Monthly rent excluding maintenance fees"),
       months: { type: "integer", minimum: 0, maximum: 12, description: "Months of rent paid this year" },
       taxBeforeCredit: won("Income tax left before this credit (optional cap)"),
+      year: { type: "integer", minimum: 2024, maximum: 2030, description: "Year the rent was paid (default 2026: limit 10M; 2027 or later: limit 14M)" },
+      youth: bool("Youth wage earner (decree definition) paying rent in 2027-2029: 17% up to 80M salary"),
     }, ["income", "incomeType", "monthlyRent", "months"]),
   fn("compare_kr_retirement_pension",
     "Korean retirement pension DB vs DC comparison (퇴직연금 DB형 vs DC형): DB = final monthly wage × total years; DC = past DB accrual moved now plus one month's wage each year compounded at the return. Returns both amounts, the gap, year-by-year series and the break-even return.",
