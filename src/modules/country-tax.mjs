@@ -43,7 +43,7 @@ import { auMedicareSafetyNet, ukPrescriptionCost } from "./vendor/tools-tax/worl
 import { frFranchises, esCopagoFarmaceutico } from "./vendor/tools-tax/world-medical-3-2026.mjs";
 import { ukEnergyPriceCap, ontarioRpp } from "./vendor/tools-tax/world-energy-2026.mjs";
 import { ukVaccinationSchedule, auVaccinationSchedule, sgVaccinationSchedule } from "./vendor/tools-tax/world-vaccines-2026.mjs";
-import { ukVehicleTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
+import { ukVehicleTax, deKfzSteuer } from "./vendor/tools-tax/world-car-tax-2026.mjs";
 import { ukChildMaintenance } from "./vendor/tools-tax/world-child-support-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
@@ -404,7 +404,14 @@ export function makeCountryTaxHandlers() {
     },
     "/v1/life/world/vehicle-tax": (i) => {
       const c = S(i?.country).toLowerCase();
-      if (c !== "uk") return { error: "country must be uk." };
+      if (c === "de") {
+        const f = S(i?.fuel) || "petrol";
+        if (!["petrol", "diesel", "electric"].includes(f)) return { error: "fuel must be petrol, diesel or electric for de." };
+        if (f !== "electric" && !(n(i?.ccm) > 0)) return { error: "ccm is required for de petrol or diesel cars." };
+        const body = deKfzSteuer({ ccm: n(i?.ccm), co2: n(i?.co2), fuel: f, registered: S(i?.registered) || "2026-01-01" });
+        return { country: c, ...body, page: `${T}/de/kfz-steuer-rechner-2026/`, note: LIFE_NOTE };
+      }
+      if (c !== "uk") return { error: "country must be uk or de." };
       const fuel = S(i?.fuel) || "petrol";
       if (!["petrol", "dieselRde2", "dieselOther", "alternative", "electric"].includes(fuel)) return { error: "fuel must be petrol, dieselRde2, dieselOther, alternative or electric." };
       const body = ukVehicleTax({ co2: n(i?.co2), fuel, listPrice: n(i?.listPrice), registered: S(i?.registered) || "2026-04-01" });
