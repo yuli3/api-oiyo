@@ -2,6 +2,8 @@
 // 인생 고민을 AI 비서(Claude·ChatGPT·Gemini)에 던졌을 때, tools.oiyo.net의 7대 인생 테마
 // (/data/ai-themes.json)와 공공 일자리 17개 지역 JSON 피드(/data/public-jobs/*.json)를
 // 즉시 탐색·추천하고 계산기 MCP 도구로 이어 줄 수 있도록 결정적 카탈로그를 제공해요.
+// webTools는 tools-oiyo src/data/life-themes.ts(정본)의 tools[].href 순서 그대로예요. 2026-12-25 11개가 없는 쪽(404)을
+// 가리키던 것을 바로잡았고, test/life-themes-catalog.test.mjs가 로컬 tools 체크아웃과 다르면 실패해요.
 
 const TOOLS_ORIGIN = "https://tools.oiyo.net";
 
@@ -14,15 +16,18 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["노후", "노후대비", "은퇴", "국민연금", "연금", "퇴직연금", "IRP", "연금저축", "건강보험", "피부양자"],
     page: `${TOOLS_ORIGIN}/ko/#theme-retirement`,
     webTools: [
-      `${TOOLS_ORIGIN}/ko/national-pension-calculator/`,
-      `${TOOLS_ORIGIN}/ko/retirement-fund-calculator/`,
-      `${TOOLS_ORIGIN}/ko/pension-irp-calculator/`,
-      `${TOOLS_ORIGIN}/ko/severance-calculator/`,
-      `${TOOLS_ORIGIN}/ko/health-insurance-calculator/`,
+      `${TOOLS_ORIGIN}/ko/national-pension-estimate-calculator/`,
+      `${TOOLS_ORIGIN}/ko/national-pension-early-deferred-calculator/`,
+      `${TOOLS_ORIGIN}/ko/basic-pension-calculator/`,
+      `${TOOLS_ORIGIN}/ko/retirement-pension-db-dc-calculator/`,
+      `${TOOLS_ORIGIN}/ko/retirement-tax-calculator/`,
+      `${TOOLS_ORIGIN}/ko/private-pension-separate-tax-calculator/`,
+      `${TOOLS_ORIGIN}/ko/isa-vs-pension-calculator/`,
+      `${TOOLS_ORIGIN}/ko/health-insurance-dependent-checker/`,
     ],
     mcpTools: [
       "estimate_kr_national_pension",
-      "calculate_kr_national_pension_timing",
+      "compare_kr_national_pension_early_deferred",
       "compare_kr_retirement_pension",
       "calculate_severance_pay",
       "calculate_health_insurance",
@@ -36,10 +41,13 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["청년", "지원금", "혜택", "청년월세", "청년도약계좌", "중소기업 감면", "근로장려금", "디딤돌", "버팀목"],
     page: `${TOOLS_ORIGIN}/ko/#theme-youth-benefits`,
     webTools: [
-      `${TOOLS_ORIGIN}/ko/youth-rent-subsidy-calculator/`,
-      `${TOOLS_ORIGIN}/ko/youth-sme-tax-calculator/`,
-      `${TOOLS_ORIGIN}/ko/work-incentive-eitc-calculator/`,
-      `${TOOLS_ORIGIN}/ko/housing-loan-calculator/`,
+      `${TOOLS_ORIGIN}/ko/benefit-finder/`,
+      `${TOOLS_ORIGIN}/ko/sme-youth-income-tax-reduction-calculator/`,
+      `${TOOLS_ORIGIN}/ko/youth-monthly-rent-support-checker/`,
+      `${TOOLS_ORIGIN}/ko/youth-future-savings-calculator/`,
+      `${TOOLS_ORIGIN}/ko/policy-housing-loan-eligibility-checker/`,
+      `${TOOLS_ORIGIN}/ko/subscription-points-calculator/`,
+      `${TOOLS_ORIGIN}/ko/isa-calculator/`,
     ],
     mcpTools: [
       "check_kr_youth_rent_support",
@@ -56,10 +64,13 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["연말정산", "환급", "세액공제", "소득공제", "카드공제", "월세공제", "부양가족", "의료비", "교육비", "절세"],
     page: `${TOOLS_ORIGIN}/ko/#theme-year-end-tax`,
     webTools: [
-      `${TOOLS_ORIGIN}/ko/year-end-tax-calculator/`,
-      `${TOOLS_ORIGIN}/ko/card-deduction-calculator/`,
+      `${TOOLS_ORIGIN}/ko/year-end-settlement-preview-2026/`,
+      `${TOOLS_ORIGIN}/ko/card-income-deduction-calculator/`,
       `${TOOLS_ORIGIN}/ko/monthly-rent-tax-credit-calculator/`,
-      `${TOOLS_ORIGIN}/ko/parent-dependent-deduction-calculator/`,
+      `${TOOLS_ORIGIN}/ko/medical-expense-tax-credit-calculator/`,
+      `${TOOLS_ORIGIN}/ko/dependent-deduction-checker/`,
+      `${TOOLS_ORIGIN}/ko/midyear-leaver-year-end-settlement/`,
+      `${TOOLS_ORIGIN}/ko/year-end-settlement-consult-prep/`,
     ],
     mcpTools: [
       "calculate_kr_year_end_settlement",
@@ -77,9 +88,13 @@ export const LIFE_THEMES = Object.freeze([
     page: `${TOOLS_ORIGIN}/ko/#theme-housing-moving`,
     webTools: [
       `${TOOLS_ORIGIN}/ko/jeonse-guarantee-calculator/`,
-      `${TOOLS_ORIGIN}/ko/acquisition-tax-calculator/`,
-      `${TOOLS_ORIGIN}/ko/capital-gains-tax-calculator/`,
-      `${TOOLS_ORIGIN}/ko/housing-loan-calculator/`,
+      `${TOOLS_ORIGIN}/ko/jeonse-monthly-converter/`,
+      `${TOOLS_ORIGIN}/ko/jeonse-vs-buy-calculator/`,
+      `${TOOLS_ORIGIN}/ko/dsr-calculator/`,
+      `${TOOLS_ORIGIN}/ko/first-home-tax-calculator/`,
+      `${TOOLS_ORIGIN}/ko/brokerage-calculator/`,
+      `${TOOLS_ORIGIN}/ko/temporary-two-house-tax-calculator/`,
+      `${TOOLS_ORIGIN}/ko/comprehensive-real-estate-tax-calculator/`,
     ],
     mcpTools: [
       "diagnose_hug_guarantee",
@@ -97,10 +112,14 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["퇴사", "이직", "실업급여", "구직급여", "퇴직금", "연차수당", "실수령액", "해고", "체불", "연봉협상"],
     page: `${TOOLS_ORIGIN}/ko/#theme-career-exit`,
     webTools: [
-      `${TOOLS_ORIGIN}/ko/salary-calculator/`,
-      `${TOOLS_ORIGIN}/ko/severance-calculator/`,
+      `${TOOLS_ORIGIN}/ko/quit-one-stop-calculator/`,
       `${TOOLS_ORIGIN}/ko/unemployment-benefits-calculator/`,
-      `${TOOLS_ORIGIN}/ko/annual-leave-calculator/`,
+      `${TOOLS_ORIGIN}/ko/voluntary-quit-unemployment-checker/`,
+      `${TOOLS_ORIGIN}/ko/retirement-tax-calculator/`,
+      `${TOOLS_ORIGIN}/ko/ordinary-wage-calculator/`,
+      `${TOOLS_ORIGIN}/ko/overtime-pay-calculator/`,
+      `${TOOLS_ORIGIN}/ko/weekly-holiday-pay-calculator/`,
+      `${TOOLS_ORIGIN}/ko/health-insurance-leaver-settlement/`,
     ],
     mcpTools: [
       "calculate_net_salary",
@@ -118,9 +137,13 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["결혼", "혼인", "출산", "육아", "육아휴직", "단축근무", "신생아", "증여", "자녀", "장기요양"],
     page: `${TOOLS_ORIGIN}/ko/#theme-family-parenting`,
     webTools: [
+      `${TOOLS_ORIGIN}/ko/maternity-leave-pay-calculator/`,
       `${TOOLS_ORIGIN}/ko/parental-leave-calculator/`,
-      `${TOOLS_ORIGIN}/ko/reduced-working-hours-parenting-calculator/`,
-      `${TOOLS_ORIGIN}/ko/inheritance-tax-calculator/`,
+      `${TOOLS_ORIGIN}/ko/reduced-hours-childcare-pay-calculator/`,
+      `${TOOLS_ORIGIN}/ko/childcare-service-fee-calculator/`,
+      `${TOOLS_ORIGIN}/ko/work-child-incentive-calculator/`,
+      `${TOOLS_ORIGIN}/ko/gift-limit-checker/`,
+      `${TOOLS_ORIGIN}/ko/policy-housing-loan-eligibility-checker/`,
     ],
     mcpTools: [
       "calculate_kr_reduced_hours_childcare_pay",
@@ -138,8 +161,12 @@ export const LIFE_THEMES = Object.freeze([
     page: `${TOOLS_ORIGIN}/ko/public-jobs/`,
     webTools: [
       `${TOOLS_ORIGIN}/ko/public-jobs/`,
-      `${TOOLS_ORIGIN}/ko/salary-calculator/`,
+      `${TOOLS_ORIGIN}/ko/job-desk/`,
       `${TOOLS_ORIGIN}/ko/unemployment-benefits-calculator/`,
+      `${TOOLS_ORIGIN}/ko/sme-youth-income-tax-reduction-calculator/`,
+      `${TOOLS_ORIGIN}/ko/benefit-finder/`,
+      `${TOOLS_ORIGIN}/ko/job-exit-consult-prep/`,
+      `${TOOLS_ORIGIN}/ko/midyear-leaver-year-end-settlement/`,
     ],
     mcpTools: [
       "get_kr_public_jobs_guide",

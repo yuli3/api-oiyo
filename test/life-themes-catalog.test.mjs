@@ -1,4 +1,7 @@
 import test from "node:test";
+import nodeModule from "node:module";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import worker from "../src/worker.mjs";
 import { LIFE_THEMES, PUBLIC_JOB_REGIONS, getPublicJobsGuide, listLifeThemes } from "../src/modules/life-themes-catalog.mjs";
@@ -57,5 +60,25 @@ test("every theme declares at least one web tool and MCP tool", () => {
   for (const theme of LIFE_THEMES) {
     assert.ok(theme.webTools.length >= 1, theme.id);
     assert.ok(theme.mcpTools.length >= 1, theme.id);
+  }
+});
+
+// 2026-12-25: 카탈로그가 없는 계산기 쪽(404)과 없는 MCP 도구 이름을 AI 비서에게 알려 주던 것을 막아요.
+test("every theme MCP tool name is a real registered tool", async () => {
+  const { TOOLS_SPEC } = await import("../src/modules/tools-spec.mjs");
+  const { LIFE_THEMES_TOOL_NAME, PUBLIC_JOBS_TOOL_NAME } = await import("../src/modules/tool-finder-spec.mjs");
+  const names = new Set([...TOOLS_SPEC.tools.map((t) => t.function.name), LIFE_THEMES_TOOL_NAME, PUBLIC_JOBS_TOOL_NAME]);
+  for (const theme of LIFE_THEMES) for (const name of theme.mcpTools) assert.ok(names.has(name), `${theme.id}: ${name}`);
+});
+
+const toolsDir = process.env.OIYO_TOOLS_DIR ?? resolve(import.meta.dirname ?? ".", "../../tools-oiyo");
+const toolsThemes = resolve(toolsDir, "src/data/life-themes.ts");
+test("webTools follow tools-oiyo life-themes.ts hrefs (local checkout only)", { skip: !nodeModule.stripTypeScriptTypes || !existsSync(toolsThemes) }, async () => {
+  const src = nodeModule.stripTypeScriptTypes(readFileSync(toolsThemes, "utf8"));
+  const { LIFE_THEMES: TOOLS_THEMES } = await import(`data:text/javascript;base64,${Buffer.from(src).toString("base64")}`);
+  for (const theme of LIFE_THEMES) {
+    const ssot = TOOLS_THEMES.find((t) => t.id === theme.id);
+    assert.ok(ssot, theme.id);
+    assert.deepEqual(theme.webTools, ssot.tools.map((t) => `https://tools.oiyo.net${t.href}`), theme.id);
   }
 });
