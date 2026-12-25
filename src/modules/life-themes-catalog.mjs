@@ -113,6 +113,7 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["퇴사", "이직", "실업급여", "구직급여", "퇴직금", "연차수당", "실수령액", "해고", "체불", "연봉협상"],
     page: `${TOOLS_ORIGIN}/ko/#theme-career-exit`,
     webTools: [
+      `${TOOLS_ORIGIN}/ko/quit-date-calendar/`,
       `${TOOLS_ORIGIN}/ko/quit-one-stop-calculator/`,
       `${TOOLS_ORIGIN}/ko/unemployment-benefits-calculator/`,
       `${TOOLS_ORIGIN}/ko/voluntary-quit-unemployment-checker/`,
