@@ -189,6 +189,8 @@ export const SOURCE_PAGES = Object.freeze({
   check_world_company_calendar: "https://tools.oiyo.net/en/singapore-acra-annual-return-deadline/",
   calculate_world_self_employed_tax: "https://tools.oiyo.net/en/australia-sole-trader-tax-offset-calculator/",
   check_world_tax_residency: "https://tools.oiyo.net/en/singapore-tax-residency-183-days-check/",
+  calculate_sg_overtime_leave_pay: "https://tools.oiyo.net/en/singapore-annual-leave-entitlement-calculator/",
+  check_ca_rent_deposit_increase: "https://tools.oiyo.net/en/ontario-rent-deposit-interest-increase-calculator/",
   check_us_termination_layoff_deadlines: "https://tools.oiyo.net/en/us-wage-layoff-deadline-checker/",
   calculate_fr_labor_exit: "https://tools.oiyo.net/fr/indemnite-licenciement-delais-prudhommes/",
   calculate_es_labor_exit: "https://tools.oiyo.net/es/indemnizacion-despido-paro-plazos/",
