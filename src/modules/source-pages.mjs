@@ -13,6 +13,7 @@ export const SOURCE_PAGES = Object.freeze({
   get_kr_holidays: `${TOOLS}business-day-checker/`,
   check_kr_business_day: `${TOOLS}business-day-checker/`,
   calculate_saju_astrology: "https://oiyo.net/ko/saju/calculator/",
+  get_zodiac_daily_fortune: "https://oiyo.net/ko/fortune/today/",
   calculate_unemployment_benefits: `${TOOLS}unemployment-benefits-calculator/`,
   calculate_weekly_allowance: `${TOOLS}weekly-holiday-pay-calculator/`,
   calculate_overtime_pay: `${TOOLS}overtime-pay-calculator/`,

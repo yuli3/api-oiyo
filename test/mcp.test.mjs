@@ -13,6 +13,7 @@ const fixtures = {
   get_kr_holidays: { year: 2026 },
   check_kr_business_day: { date: "2026-10-16" },
   calculate_saju_astrology: { year: 1990, month: 5, day: 15, hour: 14 },
+  get_zodiac_daily_fortune: { birthDate: "1990-05-12", date: "2026-12-25" },
   calculate_unemployment_benefits: { wage: 3000000, age: "under", period: "p3" },
   calculate_weekly_allowance: { hourlyWage: 10320, hours: 20, tax: "none", employedWholeWeek: true, completedScheduledDays: true },
   calculate_overtime_pay: { hourlyWage: 10320, overtimeHours: 2 },

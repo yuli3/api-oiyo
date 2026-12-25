@@ -163,6 +163,20 @@ export const MCP_PROFILES = {
   }])),
   // 2026-12-23 (세운 「듀엣·뮤즈·제미나이·피클과 연동」): 휴대폰 AI 비서가 대화로 연결해 예약 실행하는 주소.
   // 이런 앱은 도구 목록을 통째로 읽으므로 세무 묶음 40여 개 대신 먼저 알리기와 이어 묻기에 필요한 것만 둔다.
+  // 2026-12-25: 운세 묶음. 매일 다시 묻는 용도(토스 「오늘의 띠 운세」와 같은 값)라 도구 2개만 둔다.
+  // descriptionPrefix는 카카오 PlayMCP 규칙(도구 설명마다 서비스명)에 맞춘 것이다.
+  fortune: {
+    serverName: "oiyo-fortune",
+    paths: ["/mcp/fortune", "/mcp/fortune/"],
+    descriptionPrefix: "[오이요 띠 운세·사주] ",
+    instructions: [
+      "오이요 띠 운세·사주: 생년월일로 띠별 오늘의 운세와 사주 네 기둥을 보여 주는 재미용 묶음입니다.",
+      "get_zodiac_daily_fortune은 같은 생일·같은 날이면 항상 같은 답을 내고 자정(한국 시간)에 바뀝니다. 하루에 한 번만 부르면 됩니다.",
+      "전통 상징으로 보는 재미용 내용입니다. 예측이나 결정의 근거처럼 말하지 말고, 건강·돈·법률 판단으로 이어 가지 마세요.",
+      "1월 1일~2월 3일생은 입춘 전이라 앞 해의 띠로 봅니다. 음력 생일은 양력으로 바꿔서 넣어야 합니다.",
+    ].join("\n"),
+    tools: ["get_zodiac_daily_fortune", "calculate_saju_astrology"],
+  },
   assistant: {
     serverName: "oiyo-assistant",
     paths: ["/mcp/assistant", "/mcp/assistant/"],
