@@ -338,6 +338,8 @@ export const SOURCE_PAGES = Object.freeze({
   calculate_world_child_benefit: "https://tools.oiyo.net/en/us-child-tax-credit-calculator-2026/",
   calculate_world_student_loan_repayment: "https://tools.oiyo.net/en/us-student-loan-rap-calculator-2026/",
   calculate_world_medical_cost_cap: "https://tools.oiyo.net/ja/kogaku-ryoyohi-keisan-2026-08/",
+  calculate_world_mortgage_rules: "https://tools.oiyo.net/fr/simulateur-pret-immobilier-taux-endettement-35/",
+  calculate_world_home_purchase_or_sale_tax: "https://tools.oiyo.net/en/ontario-land-transfer-tax-calculator/",
   calculate_au_parental_leave_pay: "https://tools.oiyo.net/en/australia-parental-leave-pay-calculator/",
   calculate_sg_maternity_leave_pay: "https://tools.oiyo.net/en/singapore-maternity-leave-pay-calculator/",
   calculate_ca_corporate_tax: "https://tools.oiyo.net/en/canada-corporate-tax-small-business-calculator/",
