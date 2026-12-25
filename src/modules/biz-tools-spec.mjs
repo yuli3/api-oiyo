@@ -165,7 +165,7 @@ export const BIZ_TOOLS = [
       safetyStock: num("Stock to keep at all times, default 0", 0),
     }, ["demand", "openingStock", "capacityPerWeek", "leadTimeWeeks"]),
   fn("evaluate_influencer_deal",
-    "Influencer (creator) contract check: expected clicks, orders, revenue, ROAS, contribution after gross margin and fees, CPM, CPA, break-even orders and conversion, plus South Korea withholding on the payment (3.3% business income, 8.8% other income) or 10% VAT for a business payee, and the disclosure/contract checklist with statutes. Same engine as tools.oiyo.net.",
+    "Influencer (creator) contract check: expected clicks, orders, revenue, ROAS, contribution after gross margin and fees, CPM, CPA, break-even orders and conversion, plus South Korea withholding on the payment (3.3% business income, 2.2% for payments from 2027-01-01; 8.8% other income) or 10% VAT for a business payee, and the disclosure/contract checklist with statutes. Same engine as tools.oiyo.net.",
     {
       fee: num("Fixed fee before tax", 0),
       views: num("Expected views", 0),
@@ -174,7 +174,8 @@ export const BIZ_TOOLS = [
       aov: num("Average order value", 0),
       grossMargin: num("Gross margin, 0..1", 0, 1),
       performanceRate: num("Revenue-linked performance fee, 0..1", 0, 1),
-      payee: { type: "string", enum: ["freelancer", "oneOff", "business"], description: "freelancer (사업소득 3.3%), oneOff (기타소득 8.8%), business (tax invoice + VAT)" },
+      payee: { type: "string", enum: ["freelancer", "oneOff", "business"], description: "freelancer (사업소득 3.3%, 2.2% from 2027-01-01 payments), oneOff (기타소득 8.8%), business (tax invoice + VAT)" },
+      payDate: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Payment date YYYY-MM-DD (default today in Korea); decides 3.3% vs 2.2% business-income withholding" },
     }, ["fee", "views", "clickRate", "conversionRate", "aov", "grossMargin", "payee"]),
   fn("plan_quality_recovery",
     "Quality incident recovery: defects and units in market per lot, cost of three recall scopes (defects only, all shipped units of the lots, whole lots including warehouse), and how to allocate the remaining good stock among customers (priority first, highest penalty first, pro rata) with the shortfall penalty of each rule. Same engine as tools.oiyo.net.",

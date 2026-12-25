@@ -334,7 +334,7 @@ function campaign(i) {
   return ops(campaignSupply(i), "Weekly balance: stock + capacity − demand. Extra production x per week from week lead+1 is the smallest x with cumulative supply ≥ cumulative demand + safety stock in every week.");
 }
 function influencer(i) {
-  return ops(influencerDeal(i), "orders = views × clickRate × conversionRate; contribution = revenue × grossMargin − fee − performance fee. Withholding: 사업소득 3% + local 10% (소득세법 제129조), 기타소득 20% after 60% expenses + local (8.8%).", { checklist: INFLUENCER_CHECKS });
+  return ops(influencerDeal(i), "orders = views × clickRate × conversionRate; contribution = revenue × grossMargin − fee − performance fee. Withholding: 사업소득 3% + local 10% (소득세법 제129조; 2% + local for payments from 2027-01-01, payDate default today), 기타소득 20% after 60% expenses + local (8.8%).", { checklist: INFLUENCER_CHECKS });
 }
 function quality(i) {
   const problems = unique(i.customers.map((c) => c.name), "customers");
@@ -384,8 +384,8 @@ const TOOLS_KO = "https://tools.oiyo.net/ko/";
 const welfare = (result, method, basis, apply, page) => ({ asOf: WELFARE_AS_OF, result, method, basis, apply, page: `${TOOLS_KO}${page}/`, disclaimer: WELFARE_DISCLAIMER });
 
 function workChild(i) {
-  return welfare(workChildCredit(i), "EITC: phase-in to the household maximum, flat, then linear phase-out to the income cap. CTC per child: 1M KRW to the flat end (21M single earner / 25M dual), then down to 500K just below 70M. Assets ≥ 170M → 50%, ≥ 240M → 0; late filing 95%. A household with children under 18 counts as oneEarner, not single.",
-    ["조세특례제한법 제100조의3·제100조의5(근로장려금)", "제100조의28·제100조의29(자녀장려금)"],
+  return welfare(workChildCredit(i), "EITC: phase-in to the household maximum, flat, then linear phase-out to the income cap (incomeYear 2027 uses the amended table: max 1.8M / 3.1M / 3.6M, caps 26M / 37M / 52M). CTC per child: 1M KRW to the flat end (21M single earner / 25M dual), then down to 500K just below 70M. Assets ≥ 170M → 50%, ≥ 240M → 0; late filing 95%. A household with children under 18 counts as oneEarner, not single.",
+    ["조세특례제한법 제100조의3·제100조의5(근로장려금, 2027년 소득부터 법률 제22152호)", "제100조의28·제100조의29(자녀장려금)"],
     ["Regular application May 1-31 (홈택스, 손택스, ARS 1544-9944); wage-only earners may apply half-yearly in March and September", "Late application to November 30 at 95%", "Usually paid late August"],
     "work-child-incentive-calculator");
 }
@@ -415,10 +415,10 @@ function injury(i) {
 function rent(i) {
   const r = monthlyRentCredit(i);
   // WHY 2026-12-25: without taxBeforeCredit the formula amount overstated low earners' benefit (18M salary: 1.12M vs about 86k really saved).
-  const est = i.incomeType === "wage" && i.taxBeforeCredit === undefined && r.rate > 0 ? rentCreditActualWage(i.income, i.monthlyRent, i.months) : null;
+  const est = i.incomeType === "wage" && i.taxBeforeCredit === undefined && r.rate > 0 ? rentCreditActualWage(i.income, i.monthlyRent, i.months, i.year, i.youth === true) : null;
   const result = est ? { ...r, actualSaving: { total: est.actual, taxBefore: est.taxBefore, limitedByTax: est.actual < r.total, assumption: "single wage earner, only social insurance deductions; pass taxBeforeCredit for your own figure" } } : r;
-  return welfare(result, "credit = min(rent paid, 10M) × 17% (salary ≤ 55M / comprehensive ≤ 45M) or 15% (≤ 80M / 70M), capped by tax before credit; local income tax falls by 10% of the credit. actualSaving (wage, no taxBeforeCredit) = year-end tax without rent (standard credit 130k) − with rent.",
-    ["조세특례제한법 제95조의2", "시행령 제95조"],
+  return welfare(result, "credit = min(rent paid, 10M; 14M for rent paid from 2027) × 17% (salary ≤ 55M / comprehensive ≤ 45M; youth wage earners 2027-2029 ≤ 80M) or 15% (≤ 80M / 70M), capped by tax before credit; local income tax falls by 10% of the credit. actualSaving (wage, no taxBeforeCredit) = year-end tax without rent (standard credit 130k) − with rent.",
+    ["조세특례제한법 제95조의2(2027-01-01 이후 지급분 법률 제22152호)", "시행령 제95조"],
     ["Homeless head of household (or member when the head does not claim) on December 31; home ≤ 85㎡ or standard price ≤ 400M KRW; registered at the address", "Submit the lease and transfer records in year-end settlement; otherwise in May filing or a refund claim within 5 years"],
     "monthly-rent-tax-credit-calculator");
 }
