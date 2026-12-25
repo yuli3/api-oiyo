@@ -39,6 +39,7 @@ import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForei
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
 import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-tax/world-employer-cost-2-2026.mjs";
 import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
+import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
 import { usChildTaxCredit, deKindergeld, caChildBenefit, auFtbA, frAllocationsFamiliales, esCapi, cnChildcareSubsidy, twChildAllowance, sgChildSupport } from "./vendor/tools-tax/world-child-benefit-2026.mjs";
@@ -342,6 +343,10 @@ export function makeCountryTaxHandlers() {
     "/v1/parental/tw": (i) => pp("/zh/taiwan-parental-leave-allowance-2026/", twParental({ insuredMonthly: n(i?.insuredMonthly), months: i?.months === undefined ? undefined : n(i.months), birth: i?.birth === true })),
     "/v1/parental/ca": (i) => pp("/en/canada-ei-maternity-parental-calculator/", caEiParental({ weeklyEarnings: n(i?.weeklyEarnings), maternity: i?.maternity === true, plan: i?.plan === "extended" ? "extended" : "standard", parentalWeeks: i?.parentalWeeks === undefined ? undefined : n(i.parentalWeeks) })),
     // 해외직구 관세·아동수당 (2026-12-25). Same libs as the tools.oiyo.net pages.
+    "/v1/tax/kr/depreciation": (i) => {
+      const body = krDepreciation({ basis: S(i?.basis) === "industry" ? "industry" : "building", row: n(i?.row, 1), special: i?.special === true, ksic: S(i?.ksic), reportedYears: i?.reportedYears === undefined ? undefined : n(i.reportedYears), cost: n(i?.cost), method: S(i?.method) === "declining" ? "declining" : "straight" });
+      return { ...body, page: `${T}/ko/kr-tax-depreciation-useful-life-calculator/`, note: "General information from 법인세법 시행규칙 별표 4·5·6 and 시행령 제28조 (law.go.kr, in force 1 Jul 2026, read 25 Dec 2026). Not tax advice." };
+    },
     "/v1/life/world/parcel-import": (i) => {
       const c = S(i?.country).toLowerCase();
       const v = n(i?.value);
