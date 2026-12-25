@@ -216,6 +216,7 @@ export const SOURCE_PAGES = Object.freeze({
   estimate_kr_national_pension: "https://tools.oiyo.net/ko/national-pension-estimate-calculator/",
   plan_kr_quit: "https://tools.oiyo.net/ko/quit-one-stop-calculator/",
   plan_kr_quit_calendar: "https://tools.oiyo.net/ko/quit-date-calendar/",
+  plan_kr_youth_benefits: "https://tools.oiyo.net/ko/youth-benefits-flow/",
   calculate_jp_furusato_limit: "https://tools.oiyo.net/ja/furusato-nozei-limit-calculator/",
   check_uk_marriage_allowance: "https://tools.oiyo.net/en/uk-marriage-allowance-calculator/",
   calculate_us_california_income_tax: "https://tools.oiyo.net/en/california-income-tax-calculator-2025/",
