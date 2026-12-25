@@ -39,7 +39,7 @@ import { auTaxResidency, caTaxResidency, usForeignEarnedIncomeExclusion, jpForei
 import { auHelpRepayment, auTransferDuty, auRedundancy, auGstRegistration, auRentalBond } from "./vendor/tools-tax/au-gap-pack-2026.mjs";
 import { auEmployerCost, caEmployerCost, sgEmployerCost } from "./vendor/tools-tax/world-employer-cost-2-2026.mjs";
 import { jpSmallParcel, ukSmallParcel, caMailParcel } from "./vendor/tools-tax/small-parcel-import-2026.mjs";
-import { auMedicareSafetyNet } from "./vendor/tools-tax/world-medical-2-2026.mjs";
+import { auMedicareSafetyNet, ukPrescriptionCost } from "./vendor/tools-tax/world-medical-2-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -399,13 +399,14 @@ export function makeCountryTaxHandlers() {
     },
     "/v1/life/world/medical-cap": (i) => {
       const c = S(i?.country).toLowerCase();
-      const PAGE = { us: "/en/us-aca-out-of-pocket-maximum-2026-2027/", jp: "/ja/kogaku-ryoyohi-keisan-2026-08/", de: "/de/zuzahlung-belastungsgrenze-rechner-2026/", au: "/en/australia-medicare-safety-net-2026-calculator/" };
+      const PAGE = { us: "/en/us-aca-out-of-pocket-maximum-2026-2027/", jp: "/ja/kogaku-ryoyohi-keisan-2026-08/", de: "/de/zuzahlung-belastungsgrenze-rechner-2026/", au: "/en/australia-medicare-safety-net-2026-calculator/", uk: "/en/england-prescription-prepayment-certificate-calculator/" };
       const body = c === "us" ? usAcaOutOfPocket({ year: Number(i?.year) === 2027 ? 2027 : 2026, family: i?.family === true, expectedCostShare: n(i?.costShare) })
         : c === "jp" ? jpKogakuLimit({ band: ["a", "i", "u", "e", "o"].includes(i?.band) ? i.band : "u", totalMedicalCost: n(i?.totalMedicalCost), manyTimes: i?.manyTimes === true })
         : c === "au" ? auMedicareSafetyNet({ gapSoFar: n(i?.gapSoFar), outOfPocketSoFar: n(i?.outOfPocketSoFar), concession: i?.concession === true, nextOutOfPocket: n(i?.nextOutOfPocket) })
+        : c === "uk" ? ukPrescriptionCost({ itemsPerMonth: n(i?.itemsPerMonth), exempt: i?.exempt === true })
         : c === "de" ? deBelastungsgrenze({ grossIncome: n(i?.grossIncome), allowances: n(i?.allowances), chronic: i?.chronic === true, paidSoFar: n(i?.paidSoFar) })
         : null;
-      if (!body) return { error: "country must be one of us, jp, de, au." };
+      if (!body) return { error: "country must be one of us, jp, de, au, uk." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
     "/v1/life/world/mortgage": (i) => {
