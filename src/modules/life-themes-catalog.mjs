@@ -140,6 +140,7 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["결혼", "혼인", "출산", "육아", "육아휴직", "단축근무", "신생아", "증여", "자녀", "장기요양"],
     page: `${TOOLS_ORIGIN}/ko/#theme-family-parenting`,
     webTools: [
+      `${TOOLS_ORIGIN}/ko/baby-first-year-flow/`,
       `${TOOLS_ORIGIN}/ko/maternity-leave-pay-calculator/`,
       `${TOOLS_ORIGIN}/ko/parental-leave-calculator/`,
       `${TOOLS_ORIGIN}/ko/reduced-hours-childcare-pay-calculator/`,

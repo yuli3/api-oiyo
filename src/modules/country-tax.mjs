@@ -2,6 +2,7 @@
 import { PRACTICE_OFFICE } from "./vendor/practice-office.mjs";
 import { quitCalendar } from "./vendor/tools-tax/kr-quit-calendar-2026.mjs";
 import { youthBenefitsFlow } from "./vendor/tools-tax/kr-youth-benefits-flow-2026.mjs";
+import { babyFirstYear } from "./vendor/tools-tax/kr-baby-first-year-2026.mjs";
 import { krPensionEstimate, krQuitPlan, jpFurusatoLimit, ukMarriageAllowance, caIncomeTax2025 } from "./vendor/tools-tax/new-calc-5-2026.mjs";
 import { KR_DESKS, KR_DESKS_AS_OF, deskById, findDesks } from "./vendor/tools-tax/kr-desks-2026.mjs";
 import { EXPERTS, EXPERT_VISIT_AS_OF, expertById, findExpertNeeds } from "./vendor/tools-tax/expert-visit-2026.mjs";
@@ -249,6 +250,17 @@ export function makeCountryTaxHandlers() {
     "/v1/planning/de/riester-ruerup": (i) => pl("/de/riester-ruerup-rechner/", { riester: deRiester({ vorjahresEinnahmen: n(i?.vorjahresEinnahmen), eigenbeitrag: n(i?.eigenbeitrag), kinderVor2008: n(i?.kinderVor2008), kinderAb2008: n(i?.kinderAb2008), berufseinsteiger: i?.berufseinsteiger === true, grenzsteuersatzPct: n(i?.grenzsteuersatzPct, 30) }), basisrente: i?.basisrenteBeitrag === undefined ? null : deBasisrente({ jahr: n(i?.basisrenteJahr, 2026) === 2025 ? 2025 : 2026, beitrag: n(i?.basisrenteBeitrag), grvBeitraegeGesamt: n(i?.grvBeitraegeGesamt), zusammen: i?.zusammen === true, grenzsteuersatzPct: n(i?.grenzsteuersatzPct, 30) }) }),
     "/v1/planning/kr/national-pension-estimate": (i) => pl("/ko/national-pension-estimate-calculator/", krPensionEstimate({ startYear: n(i?.startYear), endYear: n(i?.endYear), monthlyIncome: n(i?.monthlyIncome), gapMonths: n(i?.gapMonths), spouse: i?.spouse === true, dependents: n(i?.dependents) })),
     "/v1/planning/kr/youth-benefits": (i) => pl("/ko/youth-benefits-flow/", youthBenefitsFlow({ age: n(i?.age), salary: n(i?.salary), smeYouth: i?.smeYouth === true, monthlyRent: n(i?.monthlyRent), deposit: n(i?.deposit), rentEligible: i?.rentEligible === true, livesApart: i?.livesApart === true, youthAssets: n(i?.youthAssets), parentIncome: i?.parentIncome == null ? undefined : n(i?.parentIncome), parentAssets: i?.parentAssets == null ? undefined : n(i?.parentAssets), savingsMonthly: n(i?.savingsMonthly), work: ["smeEmployee", "smeNewHire", "otherEmployee"].includes(i?.work) ? i.work : undefined, household: ["upTo150", "upTo200", "over200"].includes(i?.household) ? i.household : undefined, rentYear: n(i?.rentYear) === 2027 ? 2027 : 2026 })),
+    "/v1/planning/kr/baby-first-year": (i) => {
+      const order = n(i?.birthOrder);
+      const pickOf = (v, list) => (list.includes(v) ? v : undefined);
+      return pl("/ko/baby-first-year-flow/", babyFirstYear({
+        birthDate: String(i?.birthDate ?? ""), birthOrder: order === 3 ? 3 : order === 2 ? 2 : 1, kind: pickOf(i?.kind, ["single", "premature", "multiple"]),
+        mom: { insured: i?.momInsured !== false, monthlyWage: n(i?.momWage), priorityFirm: i?.momPriorityFirm === true, leaveMonths: n(i?.momLeaveMonths) },
+        dad: { insured: i?.dadInsured !== false, monthlyWage: n(i?.dadWage), priorityFirm: i?.dadPriorityFirm === true, leaveMonths: n(i?.dadLeaveMonths), leaveStartMonth: n(i?.dadLeaveStartMonth), spouseLeave: i?.spouseLeave === true },
+        daycareFromMonth: i?.daycareFromMonth == null ? undefined : n(i?.daycareFromMonth), region: pickOf(i?.region, ["capital", "nonCapital", "depopulation", "depopulationSpecial"]),
+        preferredRegion: i?.preferredRegion === true, taxSalary: i?.taxSalary == null ? undefined : n(i?.taxSalary), taxPersons: i?.taxPersons == null ? undefined : n(i?.taxPersons),
+      }));
+    },
     "/v1/planning/kr/quit-calendar": (i) => pl("/ko/quit-date-calendar/", quitCalendar({ start: String(i?.start ?? ""), last: String(i?.last ?? ""), monthlyWage: n(i?.monthlyWage), involuntary: i?.involuntary === true, age50OrDisabled: i?.age50OrDisabled === true, age55: i?.age55 === true, insuredYears: i?.insuredYears == null ? undefined : n(i?.insuredYears), unusedLeaveDays: i?.unusedLeaveDays == null ? 0 : n(i?.unusedLeaveDays), hoursPerDay: i?.hoursPerDay == null ? undefined : n(i?.hoursPerDay) })),
     "/v1/planning/kr/quit": (i) => pl("/ko/quit-one-stop-calculator/", krQuitPlan({ monthlyWage: n(i?.monthlyWage), years: n(i?.years), annualBonus: n(i?.annualBonus), annualLeavePay: n(i?.annualLeavePay), insuredYears: n(i?.insuredYears), age50OrDisabled: i?.age50OrDisabled === true, involuntary: i?.involuntary === true })),
     "/v1/planning/jp/furusato-limit": (i) => pl("/ja/furusato-nozei-limit-calculator/", jpFurusatoLimit({ residentIncomeLevy: n(i?.residentIncomeLevy), incomeTaxRatePct: n(i?.incomeTaxRatePct, 10), donation: i?.donation === undefined ? undefined : n(i?.donation) })),
