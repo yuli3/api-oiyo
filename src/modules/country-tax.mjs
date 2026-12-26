@@ -801,7 +801,7 @@ export function worldProfessionalScope(i = {}) {
   return { ...base, cells, unverified, ...(c ? { countryPage: `https://tools.oiyo.net/ko/pro-scope-${c}/` } : {}) };
 }
 
-// 한국 기준값 원본 장부 (2026-12-15). 정본은 tools-oiyo src/data/kr-value-ledger.ts.
+// 한국 법정 요율·금액표 (2026-12-15). 정본은 tools-oiyo src/data/kr-value-ledger.ts.
 // 장부에 없는 값은 돌려주지 않아요. 발표만 읽은 값은 status announced로 그대로 알려요.
 export function krReferenceValues(i = {}) {
   const g = i.group ? String(i.group) : undefined;
