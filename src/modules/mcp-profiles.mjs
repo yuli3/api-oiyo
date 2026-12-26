@@ -43,6 +43,7 @@ export const MCP_PROFILES = {
       // Income support and tax credits
       "calculate_kr_work_child_incentive",
       "calculate_kr_monthly_rent_credit",
+      "plan_kr_rent_move",
       "check_kr_dependent_deduction",
       // Jobs: unemployment, unpaid wages, injury, leave
       "calculate_unemployment_benefits",
@@ -102,7 +103,7 @@ export const MCP_PROFILES = {
       "calculate_kr_maternity_leave_pay", "calculate_kr_reduced_hours_childcare_pay",
       // Personal tax
       "calculate_kr_year_end_settlement", "calculate_kr_simplified_withholding_tax", "calculate_card_tax_deduction",
-      "calculate_kr_monthly_rent_credit", "check_kr_dependent_deduction", "calculate_kr_freelancer_income_tax",
+      "calculate_kr_monthly_rent_credit", "plan_kr_rent_move", "check_kr_dependent_deduction", "calculate_kr_freelancer_income_tax",
       "compare_kr_general_vs_simplified_vat", "get_kr_business_tax_calendar", "calculate_kr_tax_penalty",
       // Housing and wealth tax
       "calculate_kr_acquisition_tax", "calculate_kr_property_tax", "calculate_kr_comprehensive_real_estate_tax",

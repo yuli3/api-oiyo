@@ -200,4 +200,12 @@ test("월세 세액공제: 산출세액을 안 주면 실제 덜 내는 세금�
   assert.equal(own.body.result.actualSaving, undefined);
   const comp = await call("/v1/tax/kr/monthly-rent-credit", { income: 18000000, incomeType: "comprehensive", monthlyRent: 500000, months: 12 });
   assert.equal(comp.body.result.actualSaving, undefined);
+  const m = await call("/v1/lease/kr/rent-move-flow", { deposit: 10000000, monthlyRent: 500000, salary: 25000000, age: 40, rentCreditEligible: true, livesApart: true, youthAssets: 5000000 });
+  assert.equal(m.status, 200);
+  assert.equal(m.body.result.oneTime, 264000);
+  assert.equal(m.body.result.rentCredit.actual, 252387);
+  assert.equal(m.body.result.youth.state, "no");
+  assert.equal(m.body.result.report.required, true);
+  assert.ok(m.body.page.includes("monthly-rent-move-flow"));
+  assert.equal((await call("/v1/lease/kr/rent-move-flow", { deposit: 1, monthlyRent: 1 })).status, 400);
 });

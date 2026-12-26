@@ -20,6 +20,7 @@ import {
   dismissalNoticePay, shutdownAllowance, reducedHoursPay, probationMinWage, leavePromotionSchedule, voluntaryQuitCheck, directPaymentCheck, youthRentSupport, housingLoanBest, specialSupplyCheck,
 } from "./vendor/tools-tax/kr-welfare-2026.mjs";
 import { rentCreditActualWage } from "./vendor/tools-tax/kr-rent-credit-actual-2026.mjs";
+import { RENT_MOVE_AS_OF, rentMoveFlow } from "./vendor/tools-tax/kr-rent-move-flow-2026.mjs";
 import { HOME_TAX_AS_OF, comprehensiveRealEstateTax, rentalIncomeTax } from "./vendor/tools-tax/kr-home-tax-2026.mjs";
 import { HOUSEHOLD_TAX_AS_OF, dependentsTax, majorShareholderTax, familyLoanGift, freeUseGift, lowPriceSale, commercialRentCheck, smeYouthReduction, yellowUmbrella, vatTypeCompare, businessCarExpense, overseasCompare, officetelHouseCount, ticketPresaleTax, inheritedValuation, filingDeadlines } from "./vendor/tools-tax/kr-household-tax-2026.mjs";
 import { AFTER_DEATH_AS_OF, afterDeathTimeline } from "./vendor/tools-tax/after-death-timeline-2026.mjs";
@@ -614,6 +615,13 @@ function afterDeath(i) {
     "after-death-checklist"), asOf: AFTER_DEATH_AS_OF };
 }
 
+function rentMove(i) {
+  return { ...welfare(rentMoveFlow(i), "base = deposit + rent × 100 (× 70 when below 50M); brokerage = base × cap rate (+10% VAT); rent credit = year-end tax without rent − with rent (single wage earner, social insurance only), counted only when rentCreditEligible; youth support min(200k, rent) × 24 when eligible (rent credit then computed on rent − support, conservative); monthlyNet = rent − youth monthly − rent credit ÷ 12; firstYearNet = brokerage total + monthlyNet × 12.",
+    ["공인중개사법 시행규칙 제20조 별표1", "조세특례제한법 제95조의2", "국토교통부 청년월세 지원 2026", "부동산 거래신고 등에 관한 법률 제6조의2·제6조의5, 시행령 제4조의3", "주택임대차보호법 제3조의2·제3조의6", "주민등록법 제16조"],
+    ["Rental report: rtms.molit.go.kr (or file the lease with the move-in report on gov.kr)", "Youth rent support: bokjiro.go.kr", "Rent credit: year-end settlement or hometax.go.kr"],
+    "monthly-rent-move-flow"), asOf: RENT_MOVE_AS_OF };
+}
+
 function youthRent(i) {
   return welfare(youthRentSupport(i), "youthLine = 2026 median income (youth household size) × 60%; parentLine = median (parents' household size) × 100%, skipped from age 30 or when exempt; rent ≤ 600k, or rent + deposit × 2.5% ÷ 12 ≤ 700k; deposit ≤ 50M; monthly = min(200k, rent) − housing benefit; total = monthly × 24.",
     ["국토교통부 청년월세 지원 (2026 계속사업)", "2026년 기준 중위소득 (보건복지부 고시)"],
@@ -738,6 +746,7 @@ const HANDLERS = {
   "/v1/labor/kr/wage-guarantee": guarantee,
   "/v1/labor/kr/injury-leave-pay": injury,
   "/v1/tax/kr/monthly-rent-credit": rent,
+  "/v1/lease/kr/rent-move-flow": rentMove,
   "/v1/labor/kr/retirement-pension-db-dc": pension,
   "/v1/labor/kr/ordinary-wage": ordinary,
   "/v1/labor/kr/fixed-overtime-check": fixedOt,

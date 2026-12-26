@@ -88,6 +88,7 @@ export const LIFE_THEMES = Object.freeze([
     keywords: ["내집마련", "전세", "월세", "이사", "취득세", "양도세", "종부세", "청약", "복비", "주담대", "HUG"],
     page: `${TOOLS_ORIGIN}/ko/#theme-housing-moving`,
     webTools: [
+      `${TOOLS_ORIGIN}/ko/monthly-rent-move-flow/`,
       `${TOOLS_ORIGIN}/ko/jeonse-guarantee-calculator/`,
       `${TOOLS_ORIGIN}/ko/jeonse-monthly-converter/`,
       `${TOOLS_ORIGIN}/ko/jeonse-vs-buy-calculator/`,
@@ -99,6 +100,7 @@ export const LIFE_THEMES = Object.freeze([
       `${TOOLS_ORIGIN}/ko/comprehensive-real-estate-tax-calculator/`,
     ],
     mcpTools: [
+      "plan_kr_rent_move",
       "diagnose_hug_guarantee",
       "calculate_kr_acquisition_tax",
       "calculate_capital_gains_tax",
