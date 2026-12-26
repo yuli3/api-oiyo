@@ -41,7 +41,6 @@ import {
   calculateCarRegistration,
 } from "./modules/auto.mjs";
 import { OPENAPI_SPEC } from "./modules/openapi.mjs";
-import { KR_RATES_2026 } from "./modules/kr-rates-2026.mjs";
 import { TOOLS_SPEC } from "./modules/tools-spec.mjs";
 import { minimumWageForYear } from "./modules/kr-rates-registry.mjs";
 import { handleMcp } from "./modules/mcp.mjs";
@@ -674,7 +673,7 @@ async function route(request, env) {
         return Response.json({ error: "method_not_allowed" }, { status: 405, headers: commonHeaders });
       }
 
-      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", KR_RATES_2026.minimumWage);
+      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", undefined);
       const weeklyHours = laborNumber(url.searchParams, "hours", 20);
       const taxType = url.searchParams.get("tax") ?? "none";
 
@@ -687,6 +686,7 @@ async function route(request, env) {
           throw new RangeError(`${name} must be true or false when supplied`);
         };
         const res = calculateWeeklyAllowance({
+          date: url.searchParams.get("date") ?? undefined,
           hourlyWage,
           weeklyHours,
           taxType,
@@ -736,7 +736,7 @@ async function route(request, env) {
         return Response.json({ error: "method_not_allowed" }, { status: 405, headers: commonHeaders });
       }
 
-      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", KR_RATES_2026.minimumWage);
+      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", undefined);
       const overtimeHours = laborNumber(url.searchParams, "overtimeHours", 0);
       const nightHours = laborNumber(url.searchParams, "nightHours", 0);
       const holidayHours8orLess = laborNumber(url.searchParams, "holidayHours8orLess", 0);
@@ -744,7 +744,8 @@ async function route(request, env) {
 
       try {
         const res = calculateOvertimePay({
-          hourlyWage: Number(hourlyWage),
+          date: url.searchParams.get("date") ?? undefined,
+          hourlyWage: hourlyWage === undefined ? undefined : Number(hourlyWage),
           overtimeHours: Number(overtimeHours),
           nightHours: Number(nightHours),
           holidayHours8orLess: Number(holidayHours8orLess),
@@ -855,7 +856,7 @@ async function route(request, env) {
       const threeMonthSalary = laborNumber(url.searchParams, "threeMonthSalary", 9000000);
       const annualBonus = laborNumber(url.searchParams, "annualBonus", 0);
       const annualLeaveAllowance = laborNumber(url.searchParams, "annualLeaveAllowance", 0);
-      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", KR_RATES_2026.minimumWage);
+      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", undefined);
       const dailyHours = laborNumber(url.searchParams, "dailyHours", 8);
 
       if (!startDate || !endDate) {
@@ -873,7 +874,7 @@ async function route(request, env) {
           threeMonthSalary: Number(threeMonthSalary),
           annualBonus: Number(annualBonus),
           annualLeaveAllowance: Number(annualLeaveAllowance),
-          hourlyWage: Number(hourlyWage),
+          hourlyWage: hourlyWage === undefined ? undefined : Number(hourlyWage),
           dailyHours: Number(dailyHours),
         });
         return new Response(method === "HEAD" ? null : JSON.stringify(res), {
@@ -893,15 +894,16 @@ async function route(request, env) {
 
       const yearsOfService = laborNumber(url.searchParams, "yearsOfService", 1);
       const completedPerfectMonths = url.searchParams.get("completedPerfectMonths");
-      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", KR_RATES_2026.minimumWage);
+      const hourlyWage = laborNumber(url.searchParams, "hourlyWage", undefined);
       const dailyHours = laborNumber(url.searchParams, "dailyHours", 8);
       const unusedDays = laborNumber(url.searchParams, "unusedDays", 0);
 
       try {
         const res = calculateAnnualLeave({
+          date: url.searchParams.get("date") ?? undefined,
           yearsOfService: Number(yearsOfService),
           completedPerfectMonths: completedPerfectMonths === null ? undefined : completedPerfectMonths.trim() === "" ? NaN : Number(completedPerfectMonths),
-          hourlyWage: Number(hourlyWage),
+          hourlyWage: hourlyWage === undefined ? undefined : Number(hourlyWage),
           dailyHours: Number(dailyHours),
           unusedDays: Number(unusedDays),
           workplaceSize: url.searchParams.get("workplaceSize") ?? "unknown",

@@ -72,6 +72,7 @@ test("calculateWeeklyAllowance returns zero allowance when under 15 hours", () =
 
 test("calculateOvertimePay clamps below-minimum wages to 10,320 and applies premiums", () => {
   const res = calculateOvertimePay({
+    date: "2026-12-26",
     hourlyWage: 10000,
     overtimeHours: 4,
     nightHours: 2,
@@ -153,11 +154,11 @@ test("calculateSeverancePay returns zero when under 1 year", () => {
 });
 
 test("calculateAnnualLeave determines statutory days based on service", () => {
-  const firstYear = calculateAnnualLeave({ yearsOfService: 0.5, completedPerfectMonths: 6, unusedDays: 5 });
+  const firstYear = calculateAnnualLeave({ date: "2026-12-26", yearsOfService: 0.5, completedPerfectMonths: 6, unusedDays: 5 });
   assert.equal(firstYear.statutoryLeaveDays, 6);
   assert.equal(firstYear.unusedLeaveAllowance, 5 * 10320 * 8);
 
-  const thirdYear = calculateAnnualLeave({ yearsOfService: 3, unusedDays: 10 });
+  const thirdYear = calculateAnnualLeave({ date: "2026-12-26", yearsOfService: 3, unusedDays: 10 });
   assert.equal(thirdYear.statutoryLeaveDays, 16); // 15 + floor(2/2) = 16
   assert.equal(thirdYear.unusedLeaveAllowance, 10 * 10320 * 8);
 });
@@ -188,4 +189,14 @@ test("unemployment benefits: every insured-period band maps to the 별표1 days,
   const { TOOLS_SPEC } = await import("../src/modules/tools-spec.mjs");
   const spec = TOOLS_SPEC.tools.find((t) => t.function.name === "calculate_unemployment_benefits").function.parameters.properties.period;
   assert.deepEqual(spec.enum, ["p1", "p2", "p3", "p4", "p5"]);
+});
+
+test("최저임금 해 바뀜: 일한 날의 해 값으로 경고·바닥 (2026-12-26)", () => {
+  assert.deepEqual(calculateWeeklyAllowance({ date: "2027-01-05", hourlyWage: 10500, weeklyHours: 20 }).warnings, ["below_2027_minimum_wage"]);
+  assert.equal(calculateWeeklyAllowance({ date: "2027-01-05", hourlyWage: 10500, weeklyHours: 20 }).statutoryMinimumWage, 10700);
+  assert.deepEqual(calculateWeeklyAllowance({ date: "2026-12-31", hourlyWage: 10500, weeklyHours: 20 }).warnings, []);
+  const ot27 = calculateOvertimePay({ date: "2027-02-01", hourlyWage: 10000, overtimeHours: 1 });
+  const ot26 = calculateOvertimePay({ date: "2026-12-01", hourlyWage: 10000, overtimeHours: 1 });
+  assert.ok(JSON.stringify(ot27).includes("10700") && JSON.stringify(ot26).includes("10320"));
+  assert.throws(() => calculateWeeklyAllowance({ date: "2027-13", hourlyWage: 10700, weeklyHours: 20 }), RangeError);
 });

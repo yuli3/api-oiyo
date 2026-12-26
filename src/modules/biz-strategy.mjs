@@ -1,3 +1,4 @@
+import { minimumWageOn } from "./labor.mjs";
 // Business strategy endpoints for REST and MCP (2026-11-15).
 // WHY: founders, management teams, bookkeepers and tax advisers asked for decision trees, project timelines,
 // SWOT/BCG/positioning, unit economics, prioritisation and the Korean filing calendar. Formulas live in
@@ -493,8 +494,13 @@ function reducedHours(i) {
     "reduced-hours-childcare-pay-calculator");
 }
 function probation(i) {
-  return welfare(probationMinWage(i), "minimum = 10,320 × 0.9 = 9,288 KRW when contract ≥ 12 months or open-ended AND fewer than 3 months into probation AND not a simple manual job; otherwise 10,320. Shortfall = max(0, minimum − hourly) × monthly hours.",
-    ["최저임금법 제5조②·제28조", "시행령 제3조", "고용노동부고시(단순노무업무)", "2026 최저임금 10,320원"],
+  // 2026-12-26: 일한 날(date, 기본 한국 오늘)의 해 최저임금을 써요. 2027-01-01부터 10,700원(수습 9,630원).
+  const { date, ...rest } = i;
+  const mw = minimumWageOn(date);
+  const reduced = Math.round(mw.hourly * 0.9);
+  const today = date ?? new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  return welfare({ ...probationMinWage(rest, today), minimumWageYear: mw.year, minimumWage: mw.hourly }, `minimum = ${mw.hourly.toLocaleString("en-US")} × 0.9 = ${reduced.toLocaleString("en-US")} KRW (${mw.year}) when contract ≥ 12 months or open-ended AND fewer than 3 months into probation AND not a simple manual job; otherwise ${mw.hourly.toLocaleString("en-US")}. Shortfall = max(0, minimum − hourly) × monthly hours.`,
+    ["최저임금법 제5조②·제28조", "시행령 제3조", "고용노동부고시(단순노무업무)", `${mw.year} 최저임금 ${mw.hourly.toLocaleString("ko-KR")}원`],
     ["Ask the employer for the difference, then file a petition at labor.moel.go.kr (1350); claims expire after 3 years", "After 3 months of service, dismissal still needs 30 days' notice or notice pay (근로기준법 제26조)"],
     "probation-minimum-wage-checker");
 }
