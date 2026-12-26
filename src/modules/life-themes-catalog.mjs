@@ -118,6 +118,10 @@ export const LIFE_THEMES = Object.freeze([
     webTools: [
       `${TOOLS_ORIGIN}/ko/quit-date-calendar/`,
       `${TOOLS_ORIGIN}/ko/quit-one-stop-calculator/`,
+      `${TOOLS_ORIGIN}/ko/quit-year-runway-calculator/`,
+      `${TOOLS_ORIGIN}/ko/job-switch-roi-calculator/`,
+      `${TOOLS_ORIGIN}/ko/study-payback-calculator/`,
+      `${TOOLS_ORIGIN}/ko/side-hustle-roi-calculator/`,
       `${TOOLS_ORIGIN}/ko/unemployment-benefits-calculator/`,
       `${TOOLS_ORIGIN}/ko/voluntary-quit-unemployment-checker/`,
       `${TOOLS_ORIGIN}/ko/retirement-tax-calculator/`,
