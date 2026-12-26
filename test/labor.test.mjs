@@ -200,3 +200,12 @@ test("최저임금 해 바뀜: 일한 날의 해 값으로 경고·바닥 (2026-
   assert.ok(JSON.stringify(ot27).includes("10700") && JSON.stringify(ot26).includes("10320"));
   assert.throws(() => calculateWeeklyAllowance({ date: "2027-13", hourlyWage: 10700, weeklyHours: 20 }), RangeError);
 });
+
+test("연장·연차·퇴직금 응답에 쓴 최저임금의 해를 밝혀요 (2026-12-26)", () => {
+  const ot = calculateOvertimePay({ date: "2027-01-01", hourlyWage: 10000, overtimeHours: 1 });
+  assert.equal(ot.year, 2027);
+  assert.equal(ot.baseHourlyWage, 10700);
+  assert.equal(calculateOvertimePay({ date: "2026-12-31", hourlyWage: 10000, overtimeHours: 1 }).year, 2026);
+  assert.equal(calculateAnnualLeave({ date: "2027-03-01", yearsOfService: 3, unusedDays: 1 }).minimumWageYear, 2027);
+  assert.equal(calculateAnnualLeave({ date: "2027-03-01", yearsOfService: 3, unusedDays: 1 }).unusedLeaveAllowance, 10700 * 8);
+});

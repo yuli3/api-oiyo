@@ -216,7 +216,8 @@ export function calculateOvertimePay({
   // WHY 2026-10-25: silently replacing malformed wages/hours produces plausible pay.
   // Keep the existing minimum-wage policy, but reject invalid input before applying it.
   for (const [name, value] of Object.entries({ hourlyWage, overtimeHours, nightHours, holidayHours8orLess, holidayHoursOver8 })) requireAmount(name, value);
-  const wage = Math.max(minimumWageOn(date).hourly, hourlyWage);
+  const mwOt = minimumWageOn(date);
+  const wage = Math.max(mwOt.hourly, hourlyWage);
   const otH = overtimeHours;
   const ntH = nightHours;
   const hol8H = holidayHours8orLess;
@@ -239,7 +240,10 @@ export function calculateOvertimePay({
   for (const [name, value] of Object.entries({ overtimePay, nightPay, totalHolidayPay, totalExtraPay })) requireAmount(name, value);
 
   return {
-    year: 2026,
+    // 2026-12-26: 이 계산에 쓰는 값은 최저임금 바닥뿐이라 year = 그 최저임금의 해(2027-01-01부터 2027).
+    year: mwOt.year,
+    minimumWageYear: mwOt.year,
+    statutoryMinimumWage: mwOt.hourly,
     baseHourlyWage: wage,
     overtime: {
       hours: otH,
@@ -346,7 +350,8 @@ export function calculateSeverancePay({
   weeklyHoursCondition = "unknown",
 }) {
   // 통상임금 바닥은 퇴직일이 속한 해의 최저임금(2026-12-26).
-  const severanceMinWage = minimumWageOn(/^\d{4}-\d{2}-\d{2}$/.test(String(endDate)) ? endDate : undefined).hourly;
+  const severanceMw = minimumWageOn(/^\d{4}-\d{2}-\d{2}$/.test(String(endDate)) ? endDate : undefined);
+  const severanceMinWage = severanceMw.hourly;
   hourlyWage ??= severanceMinWage;
   for (const [name, value] of Object.entries({ threeMonthSalary, annualBonus, annualLeaveAllowance, hourlyWage })) requireAmount(name, value);
   requireAmount("dailyHours", dailyHours, Number.MIN_VALUE, 8);
@@ -408,6 +413,8 @@ export function calculateSeverancePay({
 
   return {
     year: 2026,
+    minimumWageYear: severanceMw.year,
+    statutoryMinimumWage: severanceMinWage,
     serviceDays,
     threeMonthDays,
     isEligible,
@@ -457,7 +464,8 @@ export function calculateAnnualLeave({
   requireAmount("dailyHours", dailyHours, Number.MIN_VALUE, 8);
   if (!Number.isFinite(yearsOfService) || yearsOfService < 0) throw new RangeError("Invalid yearsOfService");
   const years = Math.max(0, Number(yearsOfService) || 0);
-  const mwAnnual = minimumWageOn(date).hourly;
+  const mwA = minimumWageOn(date);
+  const mwAnnual = mwA.hourly;
   const wage = Math.max(mwAnnual, Number(hourlyWage) || mwAnnual);
   const hours = dailyHours;
   const unused = Math.max(0, Number(unusedDays) || 0);
@@ -504,6 +512,8 @@ export function calculateAnnualLeave({
 
   return {
     year: 2026,
+    minimumWageYear: mwA.year,
+    statutoryMinimumWage: mwAnnual,
     yearsOfService: years,
     statutoryLeaveDays: statutoryDays,
     dailyOrdinaryWage: dailyWage,
