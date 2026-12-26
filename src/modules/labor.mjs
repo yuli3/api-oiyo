@@ -19,7 +19,18 @@ import {
 } from "./kr-rates-2026.mjs";
 import { simplifiedWithholding } from "./vendor/tools-tax/kr-payroll-month-2026.mjs";
 
+import { krMinWage } from "./vendor/tools-tax/kr-min-wage.mjs";
+
 const MIN_WAGE_2026 = KR_RATES_2026.minimumWage;
+
+// 2026-12-26: 최저임금은 1월 1일에 바뀌어요(2027 10,700원). 바닥값·경고는 일한 날(기본 한국 오늘)의 해 값을 써요.
+// 실업급여 하한(statutoryMinimumWage in unemployment)은 2027 고시를 읽기 전이라 2026 그대로 둬요.
+const kstToday = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+export function minimumWageOn(date) {
+  if (date !== undefined && (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date))) throw new RangeError("date must be YYYY-MM-DD");
+  const m = krMinWage(date ?? kstToday());
+  return { year: m.year, hourly: m.hourly };
+}
 
 // 2026-10-18: invalid payroll inputs must not become plausible defaults or JSON null.
 function requireAmount(name, value, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
@@ -81,7 +92,8 @@ export function calculateUnemploymentBenefits({
  * @param {'none'|'freelance'|'four'} [params.taxType='none'] - Deductions: 'none' (0%), 'freelance' (3.3%), 'four' (~9.7%, 2026 근로자 부담 4대보험)
  */
 export function calculateWeeklyAllowance({
-  hourlyWage = MIN_WAGE_2026,
+  date,
+  hourlyWage = minimumWageOn(date).hourly,
   weeklyHours = 20,
   taxType = "none",
   employedWholeWeek,
@@ -91,7 +103,8 @@ export function calculateWeeklyAllowance({
   requireAmount('weeklyHours', weeklyHours, 0, 168);
   const wage = hourlyWage;
   const hours = weeklyHours;
-  const warnings = wage < MIN_WAGE_2026 ? ['below_2026_minimum_wage'] : [];
+  const mw = minimumWageOn(date);
+  const warnings = wage < mw.hourly ? [`below_${mw.year}_minimum_wage`] : [];
   if (!['none', 'freelance', 'four'].includes(taxType)) throw new RangeError('taxType must be none, freelance or four');
   if (hours > 40) warnings.push('overtime_premiums_not_included');
   if (taxType === 'freelance') warnings.push('deduction_mode_does_not_determine_worker_status');
@@ -137,7 +150,8 @@ export function calculateWeeklyAllowance({
     ratesEffectiveFrom: RATES_EFFECTIVE_FROM,
     isEstimate: true,
     hourlyWage: wage,
-    statutoryMinimumWage: MIN_WAGE_2026,
+    statutoryMinimumWage: mw.hourly,
+    minimumWageYear: mw.year,
     warnings,
     weeklyHours: hours,
     isEligible,
@@ -192,7 +206,8 @@ function employeeInsuranceRate2026() {
  * @param {number} [params.holidayHoursOver8=0] - Holiday work exceeding 8 hours (2.0x)
  */
 export function calculateOvertimePay({
-  hourlyWage = MIN_WAGE_2026,
+  date,
+  hourlyWage = minimumWageOn(date).hourly,
   overtimeHours = 0,
   nightHours = 0,
   holidayHours8orLess = 0,
@@ -201,7 +216,7 @@ export function calculateOvertimePay({
   // WHY 2026-10-25: silently replacing malformed wages/hours produces plausible pay.
   // Keep the existing minimum-wage policy, but reject invalid input before applying it.
   for (const [name, value] of Object.entries({ hourlyWage, overtimeHours, nightHours, holidayHours8orLess, holidayHoursOver8 })) requireAmount(name, value);
-  const wage = Math.max(MIN_WAGE_2026, hourlyWage);
+  const wage = Math.max(minimumWageOn(date).hourly, hourlyWage);
   const otH = overtimeHours;
   const ntH = nightHours;
   const hol8H = holidayHours8orLess;
@@ -326,10 +341,13 @@ export function calculateSeverancePay({
   threeMonthSalary = 9000000,
   annualBonus = 0,
   annualLeaveAllowance = 0,
-  hourlyWage = MIN_WAGE_2026,
+  hourlyWage,
   dailyHours = 8,
   weeklyHoursCondition = "unknown",
 }) {
+  // 통상임금 바닥은 퇴직일이 속한 해의 최저임금(2026-12-26).
+  const severanceMinWage = minimumWageOn(/^\d{4}-\d{2}-\d{2}$/.test(String(endDate)) ? endDate : undefined).hourly;
+  hourlyWage ??= severanceMinWage;
   for (const [name, value] of Object.entries({ threeMonthSalary, annualBonus, annualLeaveAllowance, hourlyWage })) requireAmount(name, value);
   requireAmount("dailyHours", dailyHours, Number.MIN_VALUE, 8);
   // 2026-10-18: recover MOEL civil-date semantics lost during worktree cleanup.
@@ -374,7 +392,7 @@ export function calculateSeverancePay({
   const dailyAverageWage = totalThreeMonthWage > 0 ? totalThreeMonthWage / threeMonthDays : 0;
 
   // Ordinary daily wage check (통상임금 비교: 근로기준법 제2조 제2항)
-  const wage = Math.max(MIN_WAGE_2026, Number(hourlyWage) || MIN_WAGE_2026);
+  const wage = Math.max(severanceMinWage, Number(hourlyWage) || severanceMinWage);
   const hours = dailyHours;
   const dailyOrdinaryWage = wage * hours;
 
@@ -422,8 +440,9 @@ export function calculateSeverancePay({
  *   Art. 60(2): below 80% attendance in the past year gives 1 day per completed perfect-attendance month instead.
  */
 export function calculateAnnualLeave({
+  date,
   yearsOfService = 1,
-  hourlyWage = MIN_WAGE_2026,
+  hourlyWage = minimumWageOn(date).hourly,
   dailyHours = 8,
   unusedDays = 0,
   completedPerfectMonths,
@@ -438,7 +457,8 @@ export function calculateAnnualLeave({
   requireAmount("dailyHours", dailyHours, Number.MIN_VALUE, 8);
   if (!Number.isFinite(yearsOfService) || yearsOfService < 0) throw new RangeError("Invalid yearsOfService");
   const years = Math.max(0, Number(yearsOfService) || 0);
-  const wage = Math.max(MIN_WAGE_2026, Number(hourlyWage) || MIN_WAGE_2026);
+  const mwAnnual = minimumWageOn(date).hourly;
+  const wage = Math.max(mwAnnual, Number(hourlyWage) || mwAnnual);
   const hours = dailyHours;
   const unused = Math.max(0, Number(unusedDays) || 0);
 

@@ -98,8 +98,15 @@ test("노동권 묶음 A: 해고예고·휴업·육아기 단축·수습·연차
   assert.equal(s.body.result.minimum, 700000);
   const r = await call("/v1/benefits/kr/reduced-hours-childcare-pay", { monthlyOrdinaryWage: 3000000, afterHours: 20 });
   assert.equal(r.body.result.benefit, 1025000);
-  const p = await call("/v1/labor/kr/probation-minimum-wage", { hourlyWage: 9300, contractMonths: 6, monthsIntoProbation: 1, simpleLabor: false });
+  const p = await call("/v1/labor/kr/probation-minimum-wage", { hourlyWage: 9300, contractMonths: 6, monthsIntoProbation: 1, simpleLabor: false, date: "2026-12-26" });
   assert.equal(p.body.result.minimum, 10320);
+  // 2026-12-26: 2027-01-01부터 10,700원, 수습 90% = 9,630원.
+  const p27 = await call("/v1/labor/kr/probation-minimum-wage", { hourlyWage: 9300, contractMonths: 0, monthsIntoProbation: 1, simpleLabor: false, date: "2027-01-04" });
+  assert.equal(p27.body.result.minimum, 9630);
+  assert.equal(p27.body.result.minimumWageYear, 2027);
+  assert.equal(p27.body.result.shortMonthly, 330 * 209);
+  const p26 = await call("/v1/labor/kr/probation-minimum-wage", { hourlyWage: 9300, contractMonths: 0, monthsIntoProbation: 1, simpleLabor: false, date: "2026-12-31" });
+  assert.equal(p26.body.result.minimum, 9288);
   const l = await call("/v1/labor/kr/annual-leave-promotion", { kind: "annual", periodEnd: "2026-12-31" });
   assert.equal(l.status, 200);
   assert.deepEqual(l.body.result.steps.map((x) => x.due), ["2026-07-10", "2026-07-20", "2026-10-31", "2026-12-31"]);

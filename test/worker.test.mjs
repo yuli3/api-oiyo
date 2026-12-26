@@ -91,7 +91,7 @@ test("CORS OPTIONS preflight returns 204", async () => {
 });
 
 test("labor overtime-pay endpoint calculates correct premiums", async () => {
-  const res = await worker.fetch(new Request("https://api.oiyo.net/v1/labor/kr/overtime-pay?hourlyWage=10320&overtimeHours=10&nightHours=5"));
+  const res = await worker.fetch(new Request("https://api.oiyo.net/v1/labor/kr/overtime-pay?hourlyWage=10320&overtimeHours=10&nightHours=5&date=2026-12-26"));
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.baseHourlyWage, 10320);

@@ -4,7 +4,7 @@ import { calculateWeeklyAllowance } from '../src/modules/labor.mjs';
 import worker from '../src/worker.mjs';
 
 test('weekly allowance preserves a below-minimum entered wage and warns rather than rewriting it', () => {
-  const result = calculateWeeklyAllowance({ hourlyWage: 10000, weeklyHours: 20 });
+  const result = calculateWeeklyAllowance({ date: '2026-12-26', hourlyWage: 10000, weeklyHours: 20 });
   assert.equal(result.hourlyWage, 10000);
   assert.equal(result.weeklyAllowance, 40000);
   assert.equal(result.baseWeeklyWage, 200000);

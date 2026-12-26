@@ -7,7 +7,7 @@ import { FINDER_ENDPOINTS, FINDER_TOOLS } from "./tool-finder-spec.mjs";
 
 export const TOOLS_SPEC = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  version: "1.139.0",
+  version: "1.139.1",
   service: "api.oiyo.net",
   description: "Deterministic B2A tool specifications for LLM agent function calling (OpenAI / Claude / Gemini / AutoGen compatible)",
   baseUrl: "https://api.oiyo.net",
@@ -111,7 +111,8 @@ export const TOOLS_SPEC = {
         parameters: {
           type: "object",
           properties: {
-            hourlyWage: { type: "number", description: "Hourly wage in KRW (2026 minimum wage: 10,320 KRW)" },
+            hourlyWage: { type: "number", description: "Hourly wage in KRW (minimum wage: 10,320 KRW in 2026, 10,700 KRW from 2027-01-01)" },
+            date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Work or pay date YYYY-MM-DD; picks that year's minimum wage (2026 10,320 / 2027 10,700). Default: today in Korea" },
             hours: { type: "number", description: "Contractual working hours per week (must be >= 15 for allowance)" },
             tax: { type: "string", enum: ["none", "income33", "fourMajor"], description: "Tax deduction option" },
             employedWholeWeek: { type: "boolean", description: "Explicitly confirm employment through the entire applicable week" },
@@ -130,6 +131,7 @@ export const TOOLS_SPEC = {
           type: "object",
           properties: {
             hourlyWage: { type: "number", description: "Base ordinary hourly wage in KRW" },
+            date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Work or pay date YYYY-MM-DD; picks that year's minimum wage (2026 10,320 / 2027 10,700). Default: today in Korea" },
             overtimeHours: { type: "number", description: "Overtime hours exceeding 8h/day or 40h/week (1.5x)" },
             nightHours: { type: "number", description: "Night hours worked between 22:00 and 06:00 (additional 0.5x)" },
             holidayHours8orLess: { type: "number", description: "Holiday hours up to 8 hours (1.5x)" },
@@ -185,6 +187,7 @@ export const TOOLS_SPEC = {
           properties: {
             yearsOfService: { type: "number", description: "Continuous service duration in completed years" },
             hourlyWage: { type: "number", description: "Base ordinary hourly wage in KRW" },
+            date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Pay date YYYY-MM-DD; picks that year's minimum wage floor (2026 10,320 / 2027 10,700). Default: today in Korea" },
             dailyHours: { type: "number", description: "Daily regular working hours (default 8)" },
             unusedDays: { type: "number", description: "Number of unused leave days to cash out" },
           },
