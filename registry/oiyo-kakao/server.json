@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.yuli3/oiyo-kakao",
-  "title": "Open OIYO Korea Everyday Calculators (20)",
+  "title": "OIYO Korea Everyday Calculators (20)",
   "description": "20 Korean pay, year-end tax and home tax calculators for Kakao PlayMCP. No key.",
   "websiteUrl": "https://tools.oiyo.net/ko/",
   "repository": {
