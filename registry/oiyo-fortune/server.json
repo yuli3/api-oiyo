@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.yuli3/oiyo-fortune",
-  "title": "Open OIYO Zodiac Fortune & Saju",
+  "title": "OIYO Zodiac Fortune & Saju",
   "description": "Daily Korean zodiac fortune and saju four pillars from a birth date. For fun. No key.",
   "websiteUrl": "https://oiyo.net/ko/fortune/today/",
   "repository": {
