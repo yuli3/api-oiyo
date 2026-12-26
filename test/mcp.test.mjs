@@ -62,6 +62,7 @@ const fixtures = {
   calculate_kr_wage_guarantee: { kind: "simpleRetired", age: 40, monthlyWage: 3000000, unpaidMonths: 3, unpaidSeverance: 9000000, serviceYears: 3 },
   calculate_kr_injury_leave_pay: { avgDailyWage: 150000, days: 30 },
   calculate_kr_monthly_rent_credit: { income: 50000000, incomeType: "wage", monthlyRent: 600000, months: 12 },
+  plan_kr_rent_move: { deposit: 10000000, monthlyRent: 500000, salary: 25000000, age: 27, rentCreditEligible: true, livesApart: true, youthAssets: 5000000 },
   compare_kr_retirement_pension: { monthlyWage: 4000000, yearsServed: 5, yearsLeft: 20, wageGrowth: 0.03, dcReturn: 0.04 },
   calculate_kr_ordinary_wage: { basePay: 2500000, fixedAllowances: 300000, bonusAnnual: 6000000, bonusConditional: true, overtime: 20, night: 0, holiday: 0 },
   check_kr_fixed_overtime_pay: { basePay: 2508000, fixedOtPay: 300000, overtime: 30, night: 0, holiday: 0 },

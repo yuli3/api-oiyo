@@ -62,6 +62,7 @@ export const SOURCE_PAGES = Object.freeze({
   calculate_kr_wage_guarantee: `${TOOLS}unpaid-wage-guarantee-calculator/`,
   calculate_kr_injury_leave_pay: `${TOOLS}industrial-accident-leave-pay-calculator/`,
   calculate_kr_monthly_rent_credit: `${TOOLS}monthly-rent-tax-credit-calculator/`,
+  plan_kr_rent_move: `${TOOLS}monthly-rent-move-flow/`,
   compare_kr_retirement_pension: `${TOOLS}retirement-pension-db-dc-calculator/`,
   calculate_kr_ordinary_wage: `${TOOLS}ordinary-wage-calculator/`,
   check_kr_fixed_overtime_pay: `${TOOLS}fixed-overtime-pay-checker/`,
