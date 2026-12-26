@@ -963,7 +963,7 @@ export const TENANCY_TOOLS = [
     }, ["rent", "deposit"]),
 ];
 
-// 실무 오피스 (2026-11-23): 나라(층)·방(세무·노무·행정·법무·재무설계)별 접수 질문, 도구, 스킬, 무료 창구. 계산 아님.
+// 실무 오피스 (2026-11-23): 나라(층)·방(세무·노무·행정·법무·재무설계)별 접수 질문, 도구, 스킬, 무료 상담처. 계산 아님.
 export const OFFICE_TOOLS = [
   fn("find_kr_life_desk",
     "Korea job desks and life events: for a 유튜버·크리에이터, 배달 라이더·플랫폼 노동자, 카페·음식점 사장, 온라인 쇼핑몰, 프리랜서 개발자, 학원·과외 강사 or 집주인, or for 결혼, 출산, 이사·전월세, 집 사기, 교통사고, 이직·퇴사, 은퇴, 가족 사망, 해고, 임금체불, 직장 내 괴롭힘, 빌려준 돈, 전세보증금 못 받음, 세금 고지서, 영업정지 처분, 보험금 거절, 이혼, 창업, 폐업, 산재, 온라인 구매 환불, 보이스피싱·사기 or 상가 임대차·권리금, returns the steps in time order with statutory deadlines (e.g. 출생신고 1개월, 전입신고 14일, 상속포기 3개월, 상속세 6개월), the tools.oiyo.net calculators to run and the free official help. No calculation; general information only.",
@@ -1009,7 +1009,7 @@ export const OFFICE_TOOLS = [
     }, ["country"]),
 ];
 
-// 각국 길잡이 (2026-11-22): 질문을 현지 도구·무료 창구·자격사 범위로 안내. 계산 아님.
+// 각국 길잡이 (2026-11-22): 질문을 현지 도구·무료 상담처·자격사 범위로 안내. 계산 아님.
 export const WORLD_INTAKE_TOOLS = [
   fn("get_kr_reference_values",
     "Korean reference values with the source each one was read from: minimum wage (2026 and 2027), national pension, health insurance, long-term care and employment insurance rates, pension income bounds, health premium caps, unemployment benefit daily cap and floor, parental leave pay cap, income tax brackets and basic deduction, local income tax, inheritance and gift tax brackets, gift deductions and filing credit, card-spending income deduction, VAT credits (card sales, deemed input) and late-payment and no-filing penalties. Every value carries the statute or notice name (basis), the official source URL, the date it was checked, its period (from/to), a cite URL on tools.oiyo.net, a note when the start date was not checked, and a status: in-force, enacted (confirmed, not yet in force) or announced (a committee or ministry announcement was read but the decree or notice text was NOT, so say it is announced and not final). Pass group to narrow, or date (YYYY-MM-DD) to get only the values in force on that day. Values not in the list have not been verified here: do not guess them. Reference information, not advice.",
