@@ -216,7 +216,8 @@ export function calculateOvertimePay({
   // WHY 2026-10-25: silently replacing malformed wages/hours produces plausible pay.
   // Keep the existing minimum-wage policy, but reject invalid input before applying it.
   for (const [name, value] of Object.entries({ hourlyWage, overtimeHours, nightHours, holidayHours8orLess, holidayHoursOver8 })) requireAmount(name, value);
-  const wage = Math.max(minimumWageOn(date).hourly, hourlyWage);
+  const mwOt = minimumWageOn(date);
+  const wage = Math.max(mwOt.hourly, hourlyWage);
   const otH = overtimeHours;
   const ntH = nightHours;
   const hol8H = holidayHours8orLess;
@@ -239,7 +240,10 @@ export function calculateOvertimePay({
   for (const [name, value] of Object.entries({ overtimePay, nightPay, totalHolidayPay, totalExtraPay })) requireAmount(name, value);
 
   return {
-    year: 2026,
+    // 2026-12-26: 이 계산에 쓰는 값은 최저임금 바닥뿐이라 year = 그 최저임금의 해(2027-01-01부터 2027).
+    year: mwOt.year,
+    minimumWageYear: mwOt.year,
+    statutoryMinimumWage: mwOt.hourly,
     baseHourlyWage: wage,
     overtime: {
       hours: otH,
@@ -272,7 +276,7 @@ export function calculateOvertimePay({
  * @param {boolean} [params.isAnnual=false] - Whether salary is annual or monthly
  * @param {number} [params.nonTaxable=200000] - Non-taxable income (식대 등 비과세, default 200,000)
  * @param {number} [params.dependents=1] - Number of dependents (본인 포함 부양가족 수)
- * @param {string} [params.payMonth="2026-07"] - Pay month YYYY-MM; selects pension base bounds (Jan–Jun 2026: 400k–6.37M, Jul 2026–: 410k–6.59M)
+ * @param {string} [params.payMonth="2026-07"] - Pay month YYYY-MM; selects pension base bounds (Jan–Jun 2026: 400k–6.37M, Jul 2026–: 410k–6.59M) and the pension rate (2026 4.75%, from 2027-01 5.0% each)
  */
 export function calculateNetSalary({
   salary = 3500000,
@@ -283,11 +287,17 @@ export function calculateNetSalary({
 }) {
   // 2026-12-23: 소득세는 국세청 근로소득 간이세액표(소득세법 시행령 별표2, 2026-02-27 개정) 100% 칸.
   // tools.oiyo.net 월급 계산기·토스 미니앱과 같은 엔진이라 같은 입력이면 같은 답이 나온다.
-  const r = netSalary2026({ salary, isAnnual, nonTaxable, dependents, payMonth, withholding: simplifiedWithholding });
+  // 2026-12-27: payMonth를 안 주면 한국 날짜 이번 달. 2027-01부터 국민연금 5.0%(법률 제20903호 부칙 제4조).
+  // 장기요양·고용보험 2027 요율과 2027 간이세액표는 원문 확인 전이라 2026 값 그대로(응답 pending2027에 적음).
+  const month = payMonth ?? kstToday().slice(0, 7);
+  const r = netSalary2026({ salary, isAnnual, nonTaxable, dependents, payMonth: month, withholding: simplifiedWithholding });
   const { insurances, taxes } = r;
+  const year = Number(month.slice(0, 4)) >= 2027 ? 2027 : 2026;
 
   return {
-    year: 2026,
+    year,
+    payMonth: month,
+    ...(year >= 2027 && { pending2027: ["longTermCareRate", "employmentInsuranceRate", "simplifiedWithholdingTable"] }),
     ratesEffectiveFrom: RATES_EFFECTIVE_FROM,
     grossMonthly: r.grossMonthly,
     grossAnnual: r.grossMonthly * 12,
@@ -315,7 +325,7 @@ export function calculateNetSalary({
     netPayAnnual: r.netPayMonthly * 12,
     deductionRatePercentage: r.deductionRatePercentage,
     rates: {
-      pensionEmployee: KR_RATES_2026.pension.employee,
+      pensionEmployee: insurances.pensionRate,
       healthEmployee: KR_RATES_2026.health.employee,
       longTermCareOfHealth: KR_RATES_2026.health.longTermCareOfHealth,
       employmentEmployee: KR_RATES_2026.employment.employee,
@@ -346,7 +356,8 @@ export function calculateSeverancePay({
   weeklyHoursCondition = "unknown",
 }) {
   // 통상임금 바닥은 퇴직일이 속한 해의 최저임금(2026-12-26).
-  const severanceMinWage = minimumWageOn(/^\d{4}-\d{2}-\d{2}$/.test(String(endDate)) ? endDate : undefined).hourly;
+  const severanceMw = minimumWageOn(/^\d{4}-\d{2}-\d{2}$/.test(String(endDate)) ? endDate : undefined);
+  const severanceMinWage = severanceMw.hourly;
   hourlyWage ??= severanceMinWage;
   for (const [name, value] of Object.entries({ threeMonthSalary, annualBonus, annualLeaveAllowance, hourlyWage })) requireAmount(name, value);
   requireAmount("dailyHours", dailyHours, Number.MIN_VALUE, 8);
@@ -408,6 +419,8 @@ export function calculateSeverancePay({
 
   return {
     year: 2026,
+    minimumWageYear: severanceMw.year,
+    statutoryMinimumWage: severanceMinWage,
     serviceDays,
     threeMonthDays,
     isEligible,
@@ -457,7 +470,8 @@ export function calculateAnnualLeave({
   requireAmount("dailyHours", dailyHours, Number.MIN_VALUE, 8);
   if (!Number.isFinite(yearsOfService) || yearsOfService < 0) throw new RangeError("Invalid yearsOfService");
   const years = Math.max(0, Number(yearsOfService) || 0);
-  const mwAnnual = minimumWageOn(date).hourly;
+  const mwA = minimumWageOn(date);
+  const mwAnnual = mwA.hourly;
   const wage = Math.max(mwAnnual, Number(hourlyWage) || mwAnnual);
   const hours = dailyHours;
   const unused = Math.max(0, Number(unusedDays) || 0);
@@ -503,7 +517,10 @@ export function calculateAnnualLeave({
   requireAmount("unusedLeaveAllowance", unusedAllowance);
 
   return {
-    year: 2026,
+    // 2026-12-27: 연차 계산에 쓰는 해마다 바뀌는 값은 최저임금 바닥뿐이라 year = 그 해.
+    year: mwA.year,
+    minimumWageYear: mwA.year,
+    statutoryMinimumWage: mwAnnual,
     yearsOfService: years,
     statutoryLeaveDays: statutoryDays,
     dailyOrdinaryWage: dailyWage,

@@ -153,6 +153,7 @@ export const TOOLS_SPEC = {
             isAnnual: { type: "boolean", description: "True if salary parameter is annual base pay" },
             nonTaxable: { type: "number", description: "Monthly non-taxable amount (meal subsidy etc., default 200,000 KRW)" },
             dependents: { type: "integer", description: "Number of dependents including self (default 1)" },
+            payMonth: { type: "string", pattern: "^\\d{4}-\\d{2}$", description: "Pay month YYYY-MM (default: this month in Korea). Picks the national pension rate (4.75% in 2026, 5.0% from 2027-01) and base bounds" },
           },
           required: ["salary"],
         },

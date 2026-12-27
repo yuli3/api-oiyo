@@ -39,7 +39,16 @@ function propertySchema(property) {
   return schema;
 }
 
+// 2026-12-27: 전체 목록(/mcp, 도구 400여 개)은 요청마다 zod 스키마를 새로 만들어 initialize·도구 호출 한 번에도
+// 70ms쯤 CPU를 썼어요(묶음 경로는 5~9ms). 「OIYO Calculations」 커넥터만 가끔 503이 나던 원인으로 보여요.
+// 도구 정의는 고정이고 zod 스키마는 바뀌지 않으니 격리 공간(isolate)마다 한 번만 만들어 다시 써요.
+const SCHEMA_CACHE = new WeakMap();
 function inputSchema(parameters) {
+  let cached = SCHEMA_CACHE.get(parameters);
+  if (!cached) SCHEMA_CACHE.set(parameters, (cached = buildInputSchema(parameters)));
+  return cached;
+}
+function buildInputSchema(parameters) {
   const required = new Set(parameters.required || []);
   const shape = {};
   for (const [name, property] of Object.entries(parameters.properties)) {
