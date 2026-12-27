@@ -7,7 +7,7 @@ import { FINDER_ENDPOINTS, FINDER_TOOLS } from "./tool-finder-spec.mjs";
 
 export const TOOLS_SPEC = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  version: "1.139.2",
+  version: "1.140.0",
   service: "api.oiyo.net",
   description: "Deterministic B2A tool specifications for LLM agent function calling (OpenAI / Claude / Gemini / AutoGen compatible)",
   baseUrl: "https://api.oiyo.net",
@@ -153,6 +153,7 @@ export const TOOLS_SPEC = {
             isAnnual: { type: "boolean", description: "True if salary parameter is annual base pay" },
             nonTaxable: { type: "number", description: "Monthly non-taxable amount (meal subsidy etc., default 200,000 KRW)" },
             dependents: { type: "integer", description: "Number of dependents including self (default 1)" },
+            payMonth: { type: "string", pattern: "^\\d{4}-\\d{2}$", description: "Pay month YYYY-MM (default: this month in Korea). Picks the national pension rate (4.75% in 2026, 5.0% from 2027-01) and base bounds" },
           },
           required: ["salary"],
         },

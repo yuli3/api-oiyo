@@ -94,6 +94,7 @@ test("calculateNetSalary uses 2026 rates (audit S-1 vector: 월 350만, 비과�
     isAnnual: false,
     nonTaxable: 200000,
     dependents: 1,
+    payMonth: "2026-07",
   });
 
   assert.equal(res.year, 2026);
@@ -114,13 +115,13 @@ test("calculateNetSalary uses 2026 rates (audit S-1 vector: 월 350만, 비과�
 });
 
 test("calculateNetSalary pension bounds follow the pay month", () => {
-  const july = calculateNetSalary({ salary: 8000000, nonTaxable: 0 });
+  const july = calculateNetSalary({ salary: 8000000, nonTaxable: 0, payMonth: "2026-07" });
   assert.equal(july.insurances.pensionBase, 6590000);
   assert.equal(july.insurances.nationalPension, 313025); // 6,590,000 × 9.5% = 626,050 → half
   const march = calculateNetSalary({ salary: 8000000, nonTaxable: 0, payMonth: "2026-03" });
   assert.equal(march.insurances.pensionBase, 6370000);
   assert.equal(march.insurances.nationalPension, 302575); // 6,370,000 × 9.5% = 605,150 → half
-  const low = calculateNetSalary({ salary: 300000, nonTaxable: 0 });
+  const low = calculateNetSalary({ salary: 300000, nonTaxable: 0, payMonth: "2026-07" });
   assert.equal(low.insurances.pensionBase, 410000);
 });
 
@@ -207,5 +208,17 @@ test("연장·연차·퇴직금 응답에 쓴 최저임금의 해를 밝혀요 (
   assert.equal(ot.baseHourlyWage, 10700);
   assert.equal(calculateOvertimePay({ date: "2026-12-31", hourlyWage: 10000, overtimeHours: 1 }).year, 2026);
   assert.equal(calculateAnnualLeave({ date: "2027-03-01", yearsOfService: 3, unusedDays: 1 }).minimumWageYear, 2027);
+  assert.equal(calculateAnnualLeave({ date: "2027-03-01", yearsOfService: 3, unusedDays: 1 }).year, 2027);
   assert.equal(calculateAnnualLeave({ date: "2027-03-01", yearsOfService: 3, unusedDays: 1 }).unusedLeaveAllowance, 10700 * 8);
+});
+
+test("국민연금 2027-01부터 5.0% (법률 제20903호 부칙 제4조, 2026-12-27)", () => {
+  const dec = calculateNetSalary({ salary: 3500000, nonTaxable: 200000, payMonth: "2026-12" });
+  const jan = calculateNetSalary({ salary: 3500000, nonTaxable: 200000, payMonth: "2027-01" });
+  assert.equal(dec.insurances.nationalPension, 156750); // 3,300,000 × 9.5% ÷ 2
+  assert.equal(jan.insurances.nationalPension, 165000); // 3,300,000 × 10% ÷ 2
+  assert.equal(jan.rates.pensionEmployee, 0.05);
+  assert.equal(jan.year, 2027);
+  assert.ok(jan.pending2027.includes("longTermCareRate"));
+  assert.equal(dec.pending2027, undefined);
 });

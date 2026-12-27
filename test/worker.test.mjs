@@ -701,7 +701,7 @@ test("seo: sitemap lists only /docs and machine files are noindex but crawlable"
 });
 
 test("net-salary endpoint returns 2026 vector and rejects malformed payMonth", async () => {
-  const data = await (await worker.fetch(new Request("https://api.oiyo.net/v1/labor/kr/net-salary?salary=3500000&nonTaxable=200000"))).json();
+  const data = await (await worker.fetch(new Request("https://api.oiyo.net/v1/labor/kr/net-salary?salary=3500000&nonTaxable=200000&payMonth=2026-07"))).json();
   assert.equal(data.insurances.nationalPension, 156750); // before: 148,500
   assert.equal(data.insurances.healthInsurance, 118635); // before: 116,985
   assert.equal(data.taxes.isEstimate, false); // 2026-12-23 간이세액표
