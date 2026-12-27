@@ -476,7 +476,8 @@ function majorStock(i) {
 
 /* 노동권 묶음 A (2026-11-16) */
 function dismissalNotice(i) {
-  return welfare(dismissalNoticePay({ weeklyHours: 40, exception: "none", fivePlus: true, ...i }), "hourly = monthly ordinary wage ÷ monthly paid hours ((weekly + weekly/5) × 365/7/12, 40 h = 209); daily = hourly × min(8, weekly/5); amount = daily × 30 unless notice ≥ 30 days, service < 3 months or a 제26조 exception.",
+  if (!(Number(i?.monthlyOrdinaryWage) > 0) && !(Number(i?.hourlyOrdinaryWage) > 0)) throw new InputError(["monthlyOrdinaryWage or hourlyOrdinaryWage: give one of them"]);
+  return welfare(dismissalNoticePay({ monthlyOrdinaryWage: 0, weeklyHours: 40, exception: "none", fivePlus: true, ...i }), "hourly = hourlyOrdinaryWage if given, else monthly ordinary wage ÷ monthly paid hours ((weekly + weekly/5) × 365/7/12, 40 h = 209); daily = hourly × min(8, weekly/5); amount = daily × 30 unless notice ≥ 30 days, service < 3 months or a 제26조 exception.",
     ["근로기준법 제26조·제27조·제28조·제49조", "시행령 별표 1", "시행규칙 별표(해고예고 예외)"],
     ["Ask the employer, then file an unpaid-wage petition at labor.moel.go.kr (1350); claims expire after 3 years", "Notice pay does not make the dismissal lawful; with 5+ employees file an unfair-dismissal remedy at the regional Labor Relations Commission within 3 months", "Free legal aid: 132"],
     "dismissal-notice-pay-calculator");
