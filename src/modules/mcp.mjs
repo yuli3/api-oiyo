@@ -5,6 +5,7 @@ import { mcpMedium, sourcePageUrl } from "./source-pages.mjs";
 import { MCP_PROFILES } from "./mcp-profiles.mjs";
 import { NTS_TOOL_DEFS } from "./nts-bridge.mjs";
 import { NO_RECEIPT, calculationReceipt, ntsReceipt } from "./receipt.mjs";
+import * as TOOLS_LIST from "./mcp-tools-list.generated.mjs";
 
 // 2026-11-12 세운 승인: Glama health checks send Origin https://glama.ai; allow exactly that origin.
 const ALLOWED_ORIGINS = new Set([
@@ -80,8 +81,8 @@ const GATEWAY_ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempo
 
 // 2026-12-21: /mcp/lite gateway (see mcp-profiles.mjs). Arguments are checked with the exact schema the
 // full server registers, so a call through run_oiyo_tool can never accept what /mcp would refuse.
-function registerGateway(server, runTool) {
-  server.registerTool("describe_oiyo_tool", {
+function registerGateway(server, runTool, wanted) {
+  if (wanted("describe_oiyo_tool")) server.registerTool("describe_oiyo_tool", {
     title: "Describe OIYO tool",
     description: "Returns the full description and JSON input schema of up to 5 OIYO tools by exact name (names come from find_oiyo_tools). Read this before run_oiyo_tool. No calculation.",
     inputSchema: z.strictObject({ names: z.array(TOOL_NAME).min(1).max(5).describe("Exact tool names, e.g. ['calculate_severance_pay']") }),
@@ -94,7 +95,7 @@ function registerGateway(server, runTool) {
     const structured = { tools };
     return { content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured, isError: tools.every((t) => t.error) };
   });
-  server.registerTool("run_oiyo_tool", {
+  if (wanted("run_oiyo_tool")) server.registerTool("run_oiyo_tool", {
     title: "Run OIYO tool",
     description: "Runs one OIYO calculation tool by exact name with its arguments (schema from describe_oiyo_tool). Same formulas, validation and result as calling that tool on the full OIYO MCP server. Read-only, deterministic, no LLM.",
     inputSchema: z.strictObject({
@@ -116,8 +117,9 @@ function registerGateway(server, runTool) {
 
 // 2026-12-23: the four NTS tools of a profile with nts: true. The bridge returns the NTS Worker's REST
 // response untouched; only the receipt is added.
-function registerNtsTools(server, callNtsTool) {
+function registerNtsTools(server, callNtsTool, wanted) {
   for (const { name, title, description, inputSchema: schema, annotations } of NTS_TOOL_DEFS) {
+    if (!wanted(name)) continue;
     server.registerTool(name, { title, description, inputSchema: schema, annotations }, async (args) => {
       const response = await callNtsTool(name, args);
       const result = await response.json().catch(() => ({ error: "nts_unavailable" }));
@@ -127,12 +129,21 @@ function registerNtsTools(server, callNtsTool) {
   }
 }
 
-export function createCalculationServer(dispatch, medium = "unknown", profileName = null, callNtsTool = null) {
+// 2026-12-28: `only` picks which tools get registered. undefined = every tool of the profile (the list
+// builder and the fallback path). null = none: initialize, ping and the cached tools/list need no tool
+// objects. A name = that one tool, for tools/call. Registering 438 tools per request cost the most CPU on
+// a cold isolate (Workers Free allows 10ms per request; Glama saw Error 1102).
+export function createCalculationServer(dispatch, medium = "unknown", profileName = null, callNtsTool = null, only = undefined) {
   const profile = profileName ? MCP_PROFILES[profileName] : null;
   if (profileName && !profile) throw new Error("Unknown MCP profile");
   const allowed = profile ? new Set(profile.tools) : null;
+  const wanted = only === undefined ? () => true : (name) => name === only;
   const server = new McpServer({ name: profile ? profile.serverName : "oiyo-calculations", version: TOOLS_SPEC.version },
     profile?.instructions ? { instructions: profile.instructions } : undefined);
+  // The SDK installs tools/list and tools/call (and the tools capability) on the first registerTool.
+  // Register and remove a placeholder so a server with no wanted tool answers exactly like the full one
+  // (same capabilities, "Tool X not found" for a name outside the profile).
+  server.registerTool("oiyo_placeholder", { description: "placeholder" }, () => ({ content: [] })).remove();
   const runTool = async (tool, args) => {
     const endpoint = TOOL_ENDPOINTS[tool.name];
     // 2026-10-25: route through the in-process REST dispatcher, never public HTTP,
@@ -165,15 +176,48 @@ export function createCalculationServer(dispatch, medium = "unknown", profileNam
   for (const { function: tool } of TOOLS_SPEC.tools) {
     if (allowed && !allowed.has(tool.name)) continue;
     if (!TOOL_ENDPOINTS[tool.name]) throw new Error("Tool endpoint missing");
+    if (!wanted(tool.name)) continue;
     server.registerTool(tool.name, {
       title: toolTitle(tool.name), description: (profile?.descriptionPrefix ?? "") + tool.description,
       inputSchema: inputSchema(tool.parameters),
       annotations: { title: toolTitle(tool.name), readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     }, (args) => runTool(tool, args));
   }
-  if (profile?.gateway) registerGateway(server, runTool);
-  if (profile?.nts) registerNtsTools(server, callNtsTool);
+  if (profile?.gateway) registerGateway(server, runTool, wanted);
+  if (profile?.nts) registerNtsTools(server, callNtsTool, wanted);
   return server;
+}
+
+// 2026-12-28: tools/list answers from mcp-tools-list.generated.mjs (scripts/build-mcp-tools-list.mjs), built
+// from this same createCalculationServer before deploy. Turning 438 zod schemas into JSON Schema took
+// ~90ms per tools/list. The SDK still handles the request (protocol version, framing, errors) for an
+// empty list; the empty array in its answer is then swapped for the prebuilt one. If the generated file
+// is older than TOOLS_SPEC.version, the full server answers instead (slow but never wrong); a test fails
+// in CI first.
+const LIST_MARKER = '"tools":[]';
+const listCache = new Map();
+export function cachedToolsJson(profileName) {
+  if (TOOLS_LIST.version !== TOOLS_SPEC.version) return null;
+  const key = profileName ?? "default";
+  let json = listCache.get(key);
+  if (json === undefined) {
+    const indexes = TOOLS_LIST.profiles[key];
+    json = indexes ? `[${indexes.map((i) => TOOLS_LIST.entries[i]).join(",")}]` : null;
+    listCache.set(key, json);
+  }
+  return json;
+}
+
+// Which tools a request needs: undefined = all (a batch may hold tools/list or any call), null = none
+// (initialize, ping, notifications, bad JSON or an oversized body that the SDK refuses anyway), a name =
+// that tool only. A name outside the profile registers nothing and gets the SDK's usual "not found".
+function peekMessage(text) {
+  if (text.length > 32768) return { method: null };
+  let message;
+  try { message = JSON.parse(text); } catch { return { method: null }; }
+  if (Array.isArray(message)) return null;
+  if (!message || typeof message !== "object" || typeof message.method !== "string") return { method: null };
+  return { method: message.method, name: typeof message.params?.name === "string" ? message.params.name : "", cursor: message.params?.cursor };
 }
 
 export async function handleMcp(request, dispatch, profileName = null, callNtsTool = null) {
@@ -191,18 +235,35 @@ export async function handleMcp(request, dispatch, profileName = null, callNtsTo
   if (request.method !== "POST") return Response.json({ error: "method_not_allowed" }, { status: 405, headers: { ...headers, Allow: "POST, OPTIONS" } });
   // No server subscriptions, persistence, or shared session state in this gateway.
   const medium = mcpMedium(request);
-  const handler = createMcpHandler(() => createCalculationServer(dispatch, medium, profileName, callNtsTool), {
-    responseMode: "auto", maxRequestBodySize: 32768, maxSubscriptions: 0,
-  });
-  try {
-    const response = await handler.fetch(request);
-    // SDK-owned output is bounded by our fixed catalog and deterministic calculations.
-    // Materialize before closing the request-scoped legacy transport (SSE compatibility).
-    const body = await response.text();
-    const merged = new Headers(response.headers);
-    for (const [key, value] of Object.entries(headers)) merged.set(key, value);
-    return new Response(body || null, { status: response.status, headers: merged });
-  } finally {
-    await handler.close();
+  const text = await request.text();
+  const message = peekMessage(text);
+  const toolsJson = message?.method === "tools/list" && message.cursor === undefined ? cachedToolsJson(profileName) : null;
+  const only = !message ? undefined
+    : message.method === "tools/call" ? message.name
+      : message.method === "tools/list" && !toolsJson ? undefined : null;
+  const run = async (only, emptyList) => {
+    const handler = createMcpHandler(() => {
+      const server = createCalculationServer(dispatch, medium, profileName, callNtsTool, only);
+      if (emptyList) server.server.setRequestHandler("tools/list", () => ({ tools: [] }));
+      return server;
+    }, { responseMode: "auto", maxRequestBodySize: 32768, maxSubscriptions: 0 });
+    try {
+      const response = await handler.fetch(new Request(request.url, { method: request.method, headers: request.headers, body: text }));
+      // SDK-owned output is bounded by our fixed catalog and deterministic calculations.
+      // Materialize before closing the request-scoped legacy transport (SSE compatibility).
+      return { response, body: await response.text() };
+    } finally {
+      await handler.close();
+    }
+  };
+  let { response, body } = await run(only, Boolean(toolsJson));
+  if (toolsJson && response.ok) {
+    const at = body.indexOf(LIST_MARKER);
+    if (at !== -1 && at === body.lastIndexOf(LIST_MARKER)) body = body.slice(0, at) + '"tools":' + toolsJson + body.slice(at + LIST_MARKER.length);
+    else ({ response, body } = await run(undefined, false));
   }
+  const merged = new Headers(response.headers);
+  merged.delete("Content-Length");
+  for (const [key, value] of Object.entries(headers)) merged.set(key, value);
+  return new Response(body || null, { status: response.status, headers: merged });
 }
