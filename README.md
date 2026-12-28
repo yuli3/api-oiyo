@@ -58,6 +58,12 @@ gemini extensions install https://github.com/yuli3/api-oiyo
 }
 ```
 
+### Apify workflows and batches
+
+If you already use Apify, open the [OIYO calculator Actor](https://apify.com/oiyo/api-oiyo) to run a single tool or a batch of up to 50 calls. See the [input examples](./apify/README.md#input), or connect through the [Apify MCP server](https://mcp.apify.com).
+
+The Actor is a paid wrapper around the same public MCP tools. Check its [current pricing](https://apify.com/oiyo/api-oiyo/pricing) before running: successful calculations, Actor startup and dataset items have separate charges. The direct MCP connection above remains free and needs no Apify account.
+
 ## Tools
 
 | Tool | What it does |
