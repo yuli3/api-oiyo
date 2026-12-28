@@ -26,13 +26,34 @@ export function todayInKorea(now = new Date()) {
 }
 
 /**
- * The zodiac year. By saju convention the animal changes at 입춘 (around Feb 4), so a birth on
- * Jan 1 ~ Feb 3 belongs to the previous year's animal. The exact 입춘 minute is not applied.
+ * The zodiac year. By saju convention the animal changes at 입춘, so a birth before that day
+ * belongs to the previous year's animal. The day is exact (Feb 3, 4 or 5 KST); the minute is not applied.
  */
+// 띠는 입춘(태양 황경 315°) 기준이다. 입춘은 대개 2월 4일(KST)이지만 아래 해는 하루 다르다.
+// astronomy-engine(광행차·장동 포함)으로 1900~2100년 입춘 시각을 UTC+9로 계산해 2월 4일이 아닌 해만 적었다
+// (2026-12-28, oiyo.net zodiac-year.ts·사주 연주와 같은 기준. 예: 1951년 입춘 2월 5일 00:13 → 1951-02-04생은 범띠).
+const LICHUN_FEB_5 = new Set([
+  1902, 1903, 1904, 1906, 1907, 1908, 1910, 1911, 1912, 1914, 1915, 1916,
+  1919, 1920, 1923, 1924, 1927, 1928, 1931, 1932, 1935, 1936, 1939, 1940,
+  1943, 1944, 1947, 1948, 1951, 1952, 1956, 1960, 1964, 1968, 1972, 1976,
+  1980, 1984,
+]);
+const LICHUN_FEB_3 = new Set([
+  2021, 2025, 2029, 2033, 2037, 2041, 2045, 2049, 2053, 2057, 2058, 2061,
+  2062, 2065, 2066, 2069, 2070, 2073, 2074, 2077, 2078, 2081, 2082, 2085,
+  2086, 2089, 2090, 2091, 2093, 2094, 2095, 2097, 2098, 2099,
+]);
+
+export function lichunDayOf(year) {
+  if (LICHUN_FEB_5.has(year)) return 5;
+  if (LICHUN_FEB_3.has(year)) return 3;
+  return 4;
+}
+
 export function zodiacYearOf(birthDate) {
   const { y, mo, d } = parseDate(birthDate, "birthDate");
   if (y < 1900 || y > 2100) throw new Error("birthDate year must be 1900-2100");
-  return mo === 1 || (mo === 2 && d < 4) ? y - 1 : y;
+  return mo === 1 || (mo === 2 && d < lichunDayOf(y)) ? y - 1 : y;
 }
 
 export function zodiacDailyFortune({ birthDate, date, locale = "ko" } = {}) {
@@ -61,7 +82,7 @@ export function zodiacDailyFortune({ birthDate, date, locale = "ko" } = {}) {
     year2027: { year: YEAR.label, hanja: YEAR.hanja, relation: z.tag, summary: z.hook, lines: z.body, tip: z.tip, language: "ko" },
     notes: [
       "For fun: scores and sentences are picked deterministically from the date, the zodiac animal and the birth year. This is traditional symbolism, not a prediction; do not present it as a basis for decisions.",
-      "Births on Jan 1 - Feb 3 use the previous year's animal (입춘 convention).",
+      "Births before 입춘 (Feb 4 KST in most years, Feb 5 or Feb 3 in some) use the previous year's animal. Places that switch at Lunar New Year can show a different animal for Jan-Feb births.",
       "rankAmong12 ranks the 12 animals as groups; the personal score above also uses the birth year, so it can differ from the animal's group score.",
       "The same input returns the same result all day; it changes at midnight (date defaults to today in Korea).",
     ],

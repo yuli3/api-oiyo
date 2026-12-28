@@ -10,6 +10,16 @@ import { FORTUNE_DIR, FORTUNE_FILES, renderFortuneFile } from "../scripts/sync-f
 test("zodiac year switches at 입춘 (Feb 4), not Jan 1", () => {
   assert.equal(zodiacYearOf("1990-02-03"), 1989);
   assert.equal(zodiacYearOf("1990-02-04"), 1990);
+  // 입춘이 2월 5일인 해: 2월 4일생은 앞 해 띠
+  assert.equal(zodiacYearOf("1951-02-04"), 1950);
+  assert.equal(zodiacYearOf("1951-02-05"), 1951);
+  assert.equal(zodiacYearOf("1984-02-04"), 1983);
+  // 입춘이 2월 3일인 해: 2월 3일생부터 새 띠
+  assert.equal(zodiacYearOf("2025-02-03"), 2025);
+  assert.equal(zodiacYearOf("2025-02-02"), 2024);
+  assert.equal(zodiacYearOf("2021-02-03"), 2021);
+  // 1985-02-10은 입춘(2-04) 뒤라 소띠 해 1985
+  assert.equal(zodiacYearOf("1985-02-10"), 1985);
   assert.throws(() => zodiacYearOf("1990-02-30"), /real calendar date/);
   assert.throws(() => zodiacYearOf("90-2-3"), /YYYY-MM-DD/);
 });
