@@ -35,6 +35,16 @@ Add to `.cursor/mcp.json` (or use the [`.mcp.json`](./.mcp.json) in this repo):
 { "mcpServers": { "oiyo-calculations": { "url": "https://api-oiyo.861106.workers.dev/mcp" } } }
 ```
 
+### Cline
+Use the lite endpoint. It lists 4 tools that find and run every calculator, so it stays small in context. No API key.
+```bash
+cline mcp add oiyo https://api-oiyo.861106.workers.dev/mcp/lite --transport http --yes
+```
+In the IDE extension, add this to `cline_mcp_settings.json`:
+```json
+{ "mcpServers": { "oiyo": { "type": "streamableHttp", "url": "https://api-oiyo.861106.workers.dev/mcp/lite" } } }
+```
+
 ### VS Code (GitHub Copilot agent mode)
 `.vscode/mcp.json`:
 ```json

@@ -59,6 +59,7 @@ export const SUPPORT_HTML = page("Support", `
 <li>MCP endpoint (Streamable HTTP, no auth): <code>https://api-oiyo.861106.workers.dev/mcp</code></li>
 <li>Korea welfare tools only: <code>/mcp/welfare</code> · Outside Korea only: <code>/mcp/world</code></li>
 <li>REST and OpenAPI: <a href="/docs">api.oiyo.net/docs</a></li>
+<li>Directory listing with health checks: <a href="https://glama.ai/mcp/connectors/io.github.yuli3/oiyo-calculations">OIYO Calculations on Glama</a></li>
 </ul>
 <h2>Reporting a wrong result</h2>
 <p>Send the tool name, the input you used and the result you expected (with the official source if you have it). Bugs and feature requests are also welcome as <a href="https://github.com/yuli3/api-oiyo/issues">GitHub issues</a>.</p>
