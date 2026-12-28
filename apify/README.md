@@ -12,7 +12,7 @@ Run **300+ deterministic calculators** from one Actor: South Korea payroll, labo
 | Korea calendar | `get_kr_holidays` (public + substitute holidays, solar terms), `check_kr_business_day` |
 | Other countries | `calculate_jp_take_home`, `calculate_uk_take_home`, `calculate_us_take_home`, `calculate_ca_take_home`, `calculate_au_take_home`, `calculate_fr_take_home`, `calculate_es_take_home`, plus Germany, China, Taiwan and Singapore tools |
 
-Run once with **List tools** on to get every tool name with its argument schema. That run is free.
+Run once with **List tools** on to get every tool name with its argument schema. Catalog listing has no calculation charge; Actor startup and dataset-item charges can still apply.
 
 ## Input
 
@@ -54,7 +54,7 @@ When the input is refused (unknown field, unsupported tax year, missing value), 
 
 ## Pricing
 
-Pay per event: you pay only for each **successful calculation**. Refused inputs, errors and the tool catalog are free.
+Pay per event: each **successful calculation** has a calculation charge. Refused inputs, errors and the tool catalog have no calculation charge. Actor startup and dataset items have separate charges, so a run is not necessarily free when no calculation succeeds. Check the [current Actor pricing](https://apify.com/oiyo/api-oiyo/pricing) before running.
 
 ## Use it from an AI agent
 
