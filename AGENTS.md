@@ -65,6 +65,11 @@
 - 2026-12-25 `get_zodiac_daily_fortune`·`GET /v1/astrology/zodiac/today`(1.103.0)와 `/mcp/fortune`(`oiyo-fortune`, 도구 2개): 띠별 오늘의 운세. 엔진은 oiyo-astro `src/lib/fortune`을 `scripts/sync-fortune.mjs`로 `src/modules/vendor/fortune/`에 복사한 것이라 손으로 고치지 않는다. oiyo.net·토스 「오늘의 띠 운세」(tools-oiyo `apps/toss-fortune`)와 같은 값(`test/zodiac-fortune.test.mjs` 골든). 재미용이라는 문구를 응답 `notes`에 둔다.
 - main에서 server.json이 바뀌면 `.github/workflows/publish-mcp-registry.yml`이 GitHub OIDC로 게시한다. 수동 실행도 가능.
 
+## MCP 도구 목록 미리 만들기 (2026-12-28)
+- Workers 무료 요금제는 요청당 CPU 10ms다. `/mcp`(도구 438개)·`/mcp/world`(279개)는 요청마다 도구를 전부 등록하고 tools/list에서 zod→JSON Schema 변환을 해 60~90ms를 써서 Glama 점검에 Error 1102(503)가 났다.
+- 이제 tools/list는 `src/modules/mcp-tools-list.generated.mjs`(배포 전에 만든 답)를 그대로 보내고, tools/call은 부른 도구 하나만, initialize·ping은 도구 없이 등록한다(`mcp.mjs`의 `only`). 묶음(batch)은 예전처럼 전체 등록.
+- **도구·설명·스키마·프로필을 바꾸면 `npm run build:mcp-list`로 다시 만든다.** `test/mcp-tools-list.test.mjs`가 파일이 낡았는지, 모든 프로필의 목록이 전체 등록 서버와 글자 하나까지 같은지 확인한다. 파일의 `version`이 `TOOLS_SPEC.version`과 다르면 실행 중에는 느린 전체 등록으로 답한다(틀린 목록은 안 보냄).
+
 ## 도구 찾기 (2026-11-24)
 - MCP `find_oiyo_tools` · REST `POST /v1/catalog/find-tools`: 사용자 질문을 받아 맞는 도구 이름·입력·페이지와 `answerable`(likely/partial/none)을 돌려줘요. 계산은 하지 않아요. NVIDIA Auto Ontology의 retrieve·check_answerable 생각을 300개 넘는 도구 목록에 적용한 것이에요(검토 기록 company-brain `projects/research/references/a2ui-auto-ontology-review-2026-11-24.md`).
 - 정본은 `TOOLS_SPEC`의 이름·설명 + `src/modules/tool-finder.mjs`의 한국어 동의어 표예요. 새 도구의 한국어 설명에 사람들이 쓰는 말을 넣으면 따로 등록할 것이 없고, 설명에 없는 일상어만 동의어 표에 더해요. 스키마는 `tool-finder-spec.mjs`(순환 import 방지).
