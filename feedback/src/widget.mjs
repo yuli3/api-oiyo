@@ -32,7 +32,8 @@ export const WIDGET_JS = String.raw`(() => {
   const ACC = { tools: "#0f766e", game: "#c2410c", news: "#1e3a8a", wiki: "#7c4a21", blog: "#7c4a21" };
   const accent = (S && S.dataset.color) || ACC[host.split(".")[0]] || "#2f6b4f";
   const lift = Number((S && S.dataset.bottom) || 0) || 0;
-  const ART = (S && S.dataset.art) || new URL("art/", (S && S.src) || "https://feedback.oiyo.net/widget.js").href;
+  // 기본 새 = 흰머리오목눈이(art-shima). data-bird="parrotbill" 이면 예전 뱁새 그림(art).
+  const ART = (S && S.dataset.art) || new URL((S && S.dataset.bird) === "parrotbill" ? "art/" : "art-shima/", (S && S.src) || "https://feedback.oiyo.net/widget.js").href;
   const F = { stand: "01-stand", blink: "02-blink", tilt: "03-tilt", crouch: "04-crouch", hop: "05-hop", walkA: "06-walk-a", walkB: "07-walk-b", wave: "08-wave" };
   // data-bird="3d": 3D 판(feedback/public/art3d). 동작마다 움직이는 WebP 한 편(3초)을 한 번씩 틀고, 쉴 때는 정지 그림.
   const D3 = (S && S.dataset.bird) === "3d";
@@ -51,8 +52,11 @@ export const WIDGET_JS = String.raw`(() => {
   '.bird:focus-visible{outline:3px solid ' + accent + ';outline-offset:3px;border-radius:16px}' +
   '.bird img{display:block;width:82px;height:64px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));transition:transform .28s cubic-bezier(.2,.8,.3,1);user-select:none;-webkit-user-drag:none;pointer-events:none}' +
   '.bird.face img{transform:scaleX(-1)}' +
-  '.bird.up img{transform:translateY(-18px)}' +
-  '.bird.face.up img{transform:translateY(-18px) scaleX(-1)}' +
+  '.bird.up img{transform:translateY(-22px)}' +
+  '.bird.face.up img{transform:translateY(-22px) scaleX(-1)}' +
+  '.bird img{transform-origin:50% 92%}' +
+  '.bird.wl img{transform:rotate(-7deg)}.bird.wr img{transform:rotate(7deg)}' +
+  '.bird.face.wl img{transform:scaleX(-1) rotate(7deg)}.bird.face.wr img{transform:scaleX(-1) rotate(-7deg)}' +
   '.bird.bob img{animation:bob .28s ease-in-out infinite alternate}' +
   '.bird.face.bob img{animation-name:bobf}' +
   '@keyframes bob{to{transform:translateY(-4px) rotate(-3deg)}}' +
@@ -143,7 +147,7 @@ export const WIDGET_JS = String.raw`(() => {
     bird.classList.toggle("face", to > x);   // 그림은 왼쪽을 본다. 오른쪽(제자리)으로 돌아갈 때만 뒤집는다.
     x = to; bird.style.transform = x ? "translateX(" + x + "px)" : "";
     if (D3) { bird.classList.add("bob"); await wait(1100); bird.classList.remove("bob"); }
-    else for (let i = 0; i < 8; i++) { show(i % 2 ? "walkB" : "walkA"); await wait(140); }
+    else { for (let i = 0; i < 8; i++) { bird.classList.toggle("wl", !(i % 2)); bird.classList.toggle("wr", !!(i % 2)); show(i % 2 ? "walkB" : "walkA"); await wait(170); } bird.classList.remove("wl", "wr"); }  // 뒤뚱뒤뚱(뚱땅) 걸음
     bird.classList.remove("face");
   });
   const blink = () => { if (D3) return; if (!busy && !open && !document.hidden) { show("blink"); setTimeout(() => { if (!busy) show(open ? "wave" : "stand"); }, 150); } setTimeout(blink, 2800 + Math.random() * 3500); };
