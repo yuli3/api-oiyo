@@ -208,6 +208,29 @@ export const MCP_PROFILES = {
       "calculate_inheritance_gift_tax", "get_kr_holidays", "check_kr_business_day",
     ],
   },
+  // 2026-12-29 (세운 「그동안 제출했던 것들 점검 및 동기화」): 카카오 PlayMCP 두 번째 계산 묶음. 첫 묶음(kakao)과 겹치지 않는
+  // 세금 신고·보유세·가족 간 거래 도구 20개. 같은 심사 규칙(20개까지, 설명마다 서비스명)을 따른다.
+  taxfiling: {
+    serverName: "oiyo-kr-tax-filing",
+    paths: ["/mcp/kr-tax-filing", "/mcp/kr-tax-filing/"],
+    descriptionPrefix: "[오이요 세금 신고·집 세금] ",
+    instructions: "오이요 세금 신고·집 세금: 자동차세 연납, 재산세·종부세, 부가세·종합소득세 신고, 상속·증여 기한, 가족 간 거래의 세금을 계산합니다. 계산에 필요한 사실을 먼저 묻고, 결과의 기준일과 근거를 함께 알려 주세요. 신고나 납부를 대신하지 않으며 주민등록번호·계좌번호·비밀번호를 묻지 마세요. 일반 정보이며 세무 자문이 아닙니다.",
+    tools: [
+      // 자동차·집
+      "calculate_kr_car_tax", "calculate_kr_property_tax", "calculate_kr_comprehensive_real_estate_tax",
+      "calculate_kr_housing_rental_income_tax", "check_kr_officetel_house_count",
+      // 사업자 신고
+      "get_kr_business_tax_calendar", "calculate_kr_vat_credits", "compare_kr_general_vs_simplified_vat",
+      "compare_kr_bookkeeping_vs_estimate", "check_kr_income_tax_filing_mistakes",
+      // 직장인
+      "calculate_kr_simplified_withholding_tax", "check_kr_dependent_deduction", "estimate_kr_midyear_leaver_settlement",
+      // 상속·증여·가족 간 거래
+      "plan_kr_inheritance_gift_filing_deadline", "compare_kr_inherited_house_valuation", "check_kr_family_loan_interest",
+      "check_kr_family_low_price_sale", "check_kr_parent_house_free_use",
+      // 늦었을 때
+      "calculate_kr_tax_penalty", "find_kr_appeal_deadlines",
+    ],
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],
