@@ -223,7 +223,7 @@ test("월세 세액공제: 산출세액을 안 주면 실제 덜 내는 세금�
 });
 
 test("자동차세 연납: 2027년 1월 마감 2월 1일, 6월·9월은 2기분 세액 기준", async () => {
-  const c = await call("/v1/tax/kr/car-tax", { engineCc: 1998, registeredYear: 2027, taxYear: 2027 });
+  const c = await call("/v1/tax/kr/car-tax", { engineCc: 1998, registeredYear: 2026, taxYear: 2027 });
   assert.equal(c.status, 200);
   assert.equal(c.body.result.total, 519480);
   assert.deepEqual(c.body.result.prepay.map((p) => p.carTaxCredit), [18280, 15050, 9990, 4990]);
@@ -231,6 +231,7 @@ test("자동차세 연납: 2027년 1월 마감 2월 1일, 6월·9월은 2기분 
   assert.equal(c.body.result.prepay[0].totalIfPrepaid, 495710);
   const e = await call("/v1/tax/kr/car-tax", { fuel: "electric", registeredYear: 2024, taxYear: 2027 });
   assert.equal(e.body.result.total, 130000);
+  assert.deepEqual(e.body.result.prepay.map((p) => [p.month, p.automatic]), [[1, false], [3, false], [6, true]]);
   assert.equal((await call("/v1/tax/kr/car-tax", { registeredYear: 2024 })).status, 400);
-  assert.equal((await call("/v1/tax/kr/car-tax", { engineCc: 1998, registeredYear: 2028, taxYear: 2027 })).status, 400);
+  assert.equal((await call("/v1/tax/kr/car-tax", { engineCc: 1998, registeredYear: 2027, taxYear: 2027 })).status, 400);
 });

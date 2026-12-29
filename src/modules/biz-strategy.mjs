@@ -488,14 +488,16 @@ function carTax(i) {
   if (fuel === "engine" && !(i.engineCc > 0)) throw new InputError(["engineCc: required for engine cars (배기량, cc)"]);
   const today = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
   const taxYear = i.taxYear ?? defaultTaxYear(today);
-  if (i.registeredYear > taxYear) throw new InputError([`registeredYear: must not be after the tax year ${taxYear}`]);
-  const { base, options } = prepayPlan({ fuel, cc: i.engineCc ?? 0, taxYear, regYear: i.registeredYear, regHalf: i.registeredHalf ?? "first" });
+  if (i.registeredYear >= taxYear) throw new InputError([`registeredYear: must be before the tax year ${taxYear} (the first year is taxed by the day from registration, which this tool does not cover)`]);
+  const { base, options, oneBill } = prepayPlan({ fuel, cc: i.engineCc ?? 0, taxYear, regYear: i.registeredYear, regHalf: i.registeredHalf ?? "first" });
   const r = welfare({
     taxYear, carTax: base.carTax, educationTax: base.educationTax, total: base.total,
     halves: base.periods.map((p) => ({ due: p.period === 1 ? "June" : "December", vehicleAge: p.age, ageReliefPercent: Math.round(p.relief * 100), carTax: p.tax })),
-    prepay: options.map((o) => ({ month: o.month, opens: o.opens, closes: o.closes, carTaxCredit: o.credit, saving: o.saving, totalIfPrepaid: o.total })),
-  }, "carTax = cc × 80/140/200 KRW (≤1,000/≤1,600/over; electric 100,000 flat) × (1 − 5% × (vehicle age − 2), max 50%) per half; education tax 30%. Prepay credit: Jan/Mar = year tax × days left ÷ 365 (366) × 5%; Jun = second-half tax × 5%; Sep = second-half tax × 92/184 × 5%.",
-    ["지방세법 제127조 제1항·제128조 제3항·제151조", "지방세법 시행령 제122조 제2항·제125조", "지방세기본법 제24조"],
+    // 연세액 10만 원 이하: 6월에 전액 고지되고 공제가 저절로 붙어요(제128조 제4항).
+    billedOnceInJune: oneBill,
+    prepay: options.map((o) => ({ month: o.month, automatic: o.automatic, opens: o.opens, closes: o.closes, carTaxCredit: o.credit, saving: o.saving, totalIfPrepaid: o.total })),
+  }, "carTax = cc × 80/140/200 KRW (≤1,000/≤1,600/over; electric 100,000 flat) × (1 − 5% × (vehicle age − 2), max 50%) per half; education tax 30%. Prepay credit: Jan/Mar = year tax × days left ÷ 365 (366) × 5%; Jun = second-half tax × 5%; Sep = second-half tax × 92/184 × 5%. If carTax ≤ 100,000 KRW the whole year is billed in June with the 5% second-half credit applied automatically (no application, no September option).",
+    ["지방세법 제127조 제1항·제128조 제3항·제4항·제151조", "지방세법 시행령 제122조 제2항·제125조", "지방세기본법 제24조"],
     ["Apply and pay at www.wetax.go.kr (Seoul: etax.seoul.go.kr) or the local tax office within the window; a deadline on a holiday moves to the next business day", "If the car is sold or scrapped after prepaying, the unused days are refunded"],
     "auto-tax-calculator");
   return { ...r, asOf: AUTO_TAX_AS_OF };

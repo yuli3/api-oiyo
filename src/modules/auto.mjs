@@ -17,7 +17,7 @@ export function calculateCarTax({
   const cc = electric ? 0 : parseInt(engineCc, 10);
   if (!electric && !(cc > 0)) throw new Error("Engine displacement cc must be a positive number");
   const { base, options } = prepayPlan({
-    fuel: electric ? "electric" : "engine", cc, taxYear, regYear: taxYear - Math.max(0, ageYears - 1), regHalf: "first",
+    fuel: electric ? "electric" : "engine", cc, taxYear, regYear: taxYear - Math.max(1, ageYears - 1), regHalf: "first",
   });
   const pick = options.find((o) => o.month === { jan: 1, mar: 3, jun: 6, sep: 9 }[prepaymentMonth]);
   const saving = pick?.saving ?? 0;

@@ -184,7 +184,7 @@ export const WELFARE_TOOLS = [
     {
       fuel: { type: "string", enum: ["engine", "electric"], description: "engine = petrol, diesel, LPG, hybrid (default); electric = battery or hydrogen" },
       engineCc: num("Engine size in cc from the registration card, e.g. 1998. Required unless electric", 1, 10000),
-      registeredYear: { type: "integer", minimum: 1980, maximum: 2030, description: "Year the car was first registered" },
+      registeredYear: { type: "integer", minimum: 1980, maximum: 2030, description: "Year the car was first registered (before the tax year; the first year is taxed by the day)" },
       registeredHalf: { type: "string", enum: ["first", "second"], description: "first = registered January to June (default), second = July to December" },
       taxYear: { type: "integer", minimum: 2026, maximum: 2027, description: "Tax year (default: this year, or next year from October)" },
     }, ["registeredYear"]),
