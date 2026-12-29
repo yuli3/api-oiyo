@@ -53,6 +53,14 @@ import { onChildSupport } from "./vendor/tools-tax/world-child-support-ca-2026.m
 import { usEitc, usNewDeductions, ukDividendCgt, jpFilingRequired } from "./vendor/tools-tax/world-tax-season-3-2026.mjs";
 import { sgPropertyTax, auMedicareLevySurcharge, caEiRegular } from "./vendor/tools-tax/world-tax-season-4-2026.mjs";
 import { deCommuteDeduction, deLateSurcharge } from "./vendor/tools-tax/de-tax-return-2026.mjs";
+import { twSalary } from "./vendor/tools-tax/taiwan-salary.mjs";
+import { cnSalary, SI_BASE_CAP, SI_BASE_MIN } from "./vendor/tools-tax/china-salary.mjs";
+import { calculateTaiwanLeave } from "./vendor/tools-tax/taiwan-leave.mjs";
+import { calculateTaiwanOvertime } from "./vendor/tools-tax/taiwan-overtime.mjs";
+import { calculateCaliforniaOvertime } from "./vendor/tools-tax/california-overtime.mjs";
+import { holidays2027, holidayName, workdays2027 } from "./vendor/tools-tax/world-holidays-2027.mjs";
+import { japanFreelance, chinaFreelance, franceMicro, spainAutonomo } from "./vendor/tools-tax/freelancer-tax-countries.mjs";
+import { japanCapitalGainsTax, chinaCapitalGainsTax, franceCapitalGainsTax, spainCapitalGainsTax } from "./vendor/tools-tax/capital-gains-tax-countries.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -435,6 +443,41 @@ export function makeCountryTaxHandlers() {
     "/v1/labor/ca/ei-regular": (i) => ({ ...caEiRegular({ regionalRate: n(i?.regionalRate), bestWeeksEarnings: i?.bestWeeksEarnings === undefined ? undefined : n(i.bestWeeksEarnings), annualEarnings: n(i?.annualEarnings), year: i?.year === undefined ? undefined : n(i.year) }), page: `${T}/en/canada-ei-regular-benefits-calculator/`, note: TS4_NOTE }),
     "/v1/tax/de/werbungskosten": (i) => ({ ...deCommuteDeduction({ km: n(i?.km), officeDays: n(i?.officeDays), homeDays: n(i?.homeDays), car: i?.car === true, otherCosts: n(i?.otherCosts) }), page: `${T}/de/pendlerpauschale-homeoffice-rechner-2026/`, note: DE_NOTE }),
     "/v1/tax/de/verspaetungszuschlag": (i) => ({ ...deLateSurcharge({ tax: n(i?.tax), prepaid: n(i?.prepaid), monthsLate: n(i?.monthsLate), extended: i?.extended === true }), page: `${T}/de/verspaetungszuschlag-rechner/`, note: DE_NOTE }),
+    "/v1/salary/tw/take-home": (i) => ({ ...twSalary({ gross: n(i?.gross), people: i?.people === undefined ? 1 : n(i.people), bonus: n(i?.bonus) }), page: `${T}/zh/taiwan-salary-calculator/`, note: "估算：勞保2.5%、健保1.551%、115年度綜合所得稅級距與扣除額（財政部）。實際扣繳可能不同。" }),
+    "/v1/salary/cn/take-home": (i) => ({ ...cnSalary({ gross: n(i?.gross), hf: i?.hf === undefined ? 0.07 : Math.min(0.12, Math.max(0.05, n(i.hf))), special: n(i?.special) }), baseMin: SI_BASE_MIN, baseCap: SI_BASE_CAP, page: `${T}/zh/china-salary-calculator/`, note: "估算：上海2026年度社保公积金基数，个税按综合所得年度税率表。其他城市基数不同。" }),
+    "/v1/labor/tw/annual-leave": (i) => ({ ...calculateTaiwanLeave({ hireDate: S(i?.hireDate), asOf: S(i?.asOf) || new Date().toISOString().slice(0, 10), used: n(i?.used) }), page: `${T}/zh/taiwan-annual-leave-calculator/`, note: "勞動基準法第38條。" }),
+    "/v1/labor/tw/overtime": (i) => ({ ...calculateTaiwanOvertime({ hourly: n(i?.hourly), hours: n(i?.hours), kind: ["workday", "restday", "holiday"].includes(S(i?.kind)) ? S(i.kind) : "workday", scopeConfirmed: true }), page: `${T}/zh/taiwan-overtime-pay-calculator/`, note: "勞動基準法第24條、第39條；不含變形工時與責任制。" }),
+    "/v1/labor/us/california-overtime": (i) => ({ ...calculateCaliforniaOvertime({ hours: Array.isArray(i?.hours) ? i.hours.map((h) => n(h)) : [], regularRate: n(i?.regularRate), scopeConfirmed: true }), page: `${T}/en/california-overtime-calculator/`, note: "California Labor Code §510; seventh-day, alternative workweek and wage-order exceptions not covered." }),
+    "/v1/life/world/holidays-2027": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const country = ["jp", "us", "uk", "fr", "de", "cn", "es", "tw", "sg", "ca", "au"].includes(c) ? c : "us";
+      const region = S(i?.region).toUpperCase() || undefined, state = S(i?.state).toUpperCase() || undefined;
+      const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const days = [...holidays2027(country, { state, region })].filter((d) => d.startsWith("2027-")).sort().map((d) => ({ date: d, weekday: wd[new Date(d + "T00:00:00Z").getUTCDay()], name: holidayName(country, d, region ?? state) }));
+      const makeUp = [...workdays2027(country)].filter((d) => d.startsWith("2027-")).sort();
+      const pages = { jp: "/ja/yukyu-renkyu-2027/", us: "/en/us-pto-planner-2027/", uk: "/en/uk-annual-leave-planner-2027/", fr: "/fr/ponts-2027/", de: "/de/brueckentage-2027/", cn: "/zh/pinjia-2027/", es: "/es/puentes-2027/", tw: "/zh/taiwan-lianjia-2027/", sg: "/en/singapore-annual-leave-planner-2027/", ca: "/en/canada-vacation-planner-2027/", au: "/en/australia-annual-leave-planner-2027/" };
+      return { country, state: state ?? null, region: region ?? null, count: days.length, weekdayCount: days.filter((d) => d.weekday !== "Sat" && d.weekday !== "Sun").length, holidays: days, makeUpWorkdays: makeUp, page: `${T}${pages[country]}`, note: "Official 2027 holiday lists (cabinet offices, statutes, labour ministries); area-only days are not included." };
+    },
+    "/v1/tax/world/freelancer": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const page = `${T}/${{ jp: "ja", cn: "zh", fr: "fr", es: "es" }[c] ?? "en"}/freelancer-tax-calculator/`;
+      const note = "Estimate from the freelancer tax engine (values as of 2026-10-20). Not tax advice or a return.";
+      if (c === "jp") return { country: c, ...japanFreelance({ revenue: n(i?.revenue), expenses: n(i?.expenses), blueDeduction: ["65", "55", "10", "0"].includes(S(i?.jpBlueDeduction)) ? Number(S(i.jpBlueDeduction)) * 10_000 : 650_000, healthInsurance: n(i?.healthInsurance), pension: n(i?.pension), otherDeductions: 0, spouse: false, dependents: 0, enterpriseRate: n(i?.enterpriseRate), withheld: n(i?.withheld) }), page, note };
+      if (c === "cn") return { country: c, ...chinaFreelance({ revenue: n(i?.revenue), costs: n(i?.expenses), hasComprehensive: i?.hasComprehensive === true, socialInsurance: n(i?.socialInsurance), specialAdditional: 0, other: 0, selfEmployedHalf: i?.selfEmployedHalf === true, prepaid: n(i?.withheld) }), page, note };
+      if (c === "fr") return { country: c, ...franceMicro({ turnover: n(i?.revenue), activity: ["vente", "bic-services", "bnc", "cipav"].includes(S(i?.activity)) ? S(i.activity) : "bnc", acre: [0, 0.5, 0.25].includes(n(i?.acre)) ? n(i.acre) : 0, versementLiberatoire: i?.versementLiberatoire === true, otherHouseholdNet: n(i?.otherHouseholdNet), couple: i?.couple === true, children: n(i?.children) }), page, note };
+      if (c === "es") return { country: c, ...spainAutonomo({ income: n(i?.revenue), expenses: n(i?.expenses), tarifaPlana: i?.tarifaPlana === true, withholdingRate: [0, 0.07, 0.15].includes(n(i?.withholdingRate)) ? n(i.withholdingRate) : 0.15, children: n(i?.children), over65: i?.over65 === true }), page, note };
+      return { error: "country must be jp, cn, fr or es" };
+    },
+    "/v1/tax/world/property-capital-gains": (i) => {
+      const c = S(i?.country).toLowerCase();
+      const page = `${T}/${{ jp: "ja", cn: "zh", fr: "fr", es: "es" }[c] ?? "en"}/capital-gains-tax-calculator/`;
+      const note = "Estimate from the property capital gains engine (values as of 2026-10-19). Not tax advice.";
+      if (c === "jp") return { country: c, ...japanCapitalGainsTax({ salePrice: n(i?.salePrice), acquisitionCost: n(i?.purchasePrice), estimatedCost: i?.estimatedCost === true, sellingCosts: n(i?.costs), acquisitionYear: i?.acquisitionYear === undefined ? 2026 - Math.round(n(i?.years)) : n(i.acquisitionYear), saleYear: i?.saleYear === undefined ? 2026 : n(i.saleYear), residence: i?.residence === true, reducedRate: i?.reducedRate === true }), page, note };
+      if (c === "cn") return { country: c, ...chinaCapitalGainsTax({ salePrice: n(i?.salePrice), originalValue: n(i?.purchasePrice), expenses: n(i?.costs), method: S(i?.method) === "deemed" ? "deemed" : "actual", deemedRate: i?.deemedRate === undefined ? 0.01 : n(i.deemedRate), fiveYearsOnly: i?.fiveYearsOnly === true }), page, note };
+      if (c === "fr") return { country: c, ...franceCapitalGainsTax({ salePrice: n(i?.salePrice), purchasePrice: n(i?.purchasePrice), acquisitionFees: n(i?.costs), forfaitAcquisition: i?.forfaitAcquisition === true, works: 0, forfaitTravaux: i?.forfaitTravaux === true, years: n(i?.years), residencePrincipale: i?.residence === true }), page, note };
+      if (c === "es") return { country: c, ...spainCapitalGainsTax({ salePrice: n(i?.salePrice), saleCosts: 0, purchasePrice: n(i?.purchasePrice), purchaseCosts: n(i?.costs), reinvested: n(i?.reinvested), viviendaHabitual: i?.residence === true, over65: i?.over65 === true }), page, note };
+      return { error: "country must be jp, cn, fr or es" };
+    },
     "/v1/life/world/vehicle-tax": (i) => {
       const c = S(i?.country).toLowerCase();
       if (c === "de") {
