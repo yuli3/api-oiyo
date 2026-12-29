@@ -5,6 +5,7 @@
 - 사이트에 넣기: `<script src="https://feedback.oiyo.net/widget.js" defer></script>`
 - 3D 판: `public/art3d/`(hop-blink·wave 움직이는 WebP 3초 + 정지 그림, Gemini GIF에서 뽑음). 스크립트에 `data-bird="3d"` 를 붙이면 이 판을 쓴다. 숨쉬기·걷기·고개 갸웃은 아직 없다.
 - 기본 새는 흰머리오목눈이(`public/art-shima/`, 12-29). 예전 뱁새 그림은 `data-bird="parrotbill"`.
+- `data-tuck`: 게임처럼 화면을 계속 만지는 사이트용. 쪽을 누르거나 키를 치면 새가 숨고 15초 뒤 돌아와요. `data-bottom="56"` 처럼 높이를 올릴 수도 있어요.
 - 새 그림: `public/art/*.webp`(Gemini 「Parrotbill Mascot Generation」로 만든 뱁새 8동작, 244×192, 원본은 맥 SSD `_outbox/feedback-bird-2026-12-29/`). 정적 파일로 `/art/` 에서 나가고, 위젯은 스크립트 주소 옆 `art/` 를 읽는다(`data-art` 로 바꿀 수 있음). 캐릭터는 SVG로 그리지 않는다(세운 12-29). 한눈 시트 `art-sheet.jpg`.
   - `data-color="#hex"` 강조색(없으면 호스트별 패밀리 색), `data-bottom="64"` 아래 띄울 px(하단 고정 막대가 있을 때), `<html data-oiyo-feedback-off>`면 그 쪽에서 안 뜸.
 - 받는 곳: `POST /v1/feedback` (`*.oiyo.net` Origin만, IP당 1분 10번). D1 `oiyo-feedback`의 `site_feedback`(스키마 `schema.sql`).

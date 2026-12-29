@@ -61,6 +61,7 @@ export const WIDGET_JS = String.raw`(() => {
   '.bird.face.bob img{animation-name:bobf}' +
   '@keyframes bob{to{transform:translateY(-4px) rotate(-3deg)}}' +
   '@keyframes bobf{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-4px) rotate(3deg)}}' +
+  '.w{transition:opacity .3s}.w.tuck{opacity:0;pointer-events:none}' +
   '.bub{position:absolute;right:70px;bottom:44px;white-space:nowrap;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px 12px 2px 12px;padding:6px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;pointer-events:none}' +
   '.bub.on{opacity:1;transform:none}' +
   '.p{position:absolute;right:0;bottom:72px;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:16px;padding:16px;box-shadow:0 12px 36px rgba(0,0,0,.18)}' +
@@ -158,6 +159,12 @@ export const WIDGET_JS = String.raw`(() => {
   };
   show("stand");
   el.oiyoBird = { hop, tilt, walk, wave: () => run(async () => { if (D3) return play("wave", 3000); show("wave"); await wait(1600); }) };  // 시안·점검용 손잡이
+  // data-tuck: 게임처럼 화면을 계속 만지는 쪽. 쪽을 누르거나 키를 치면 새가 숨고, 15초 동안 손을 안 대면 돌아온다.
+  if (S && S.dataset.tuck != null) {
+    const w = root.querySelector(".w"); let t = 0;
+    const tuck = (e) => { if (open || e.composedPath().includes(el)) return; w.classList.add("tuck"); clearTimeout(t); t = setTimeout(() => w.classList.remove("tuck"), 15000); };
+    ["pointerdown", "keydown"].forEach((n) => window.addEventListener(n, tuck, { capture: true, passive: true }));
+  }
   const start = () => {
     document.body.appendChild(el);
     if (still) return;
