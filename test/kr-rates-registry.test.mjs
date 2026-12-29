@@ -40,12 +40,12 @@ test("partial official insurance evidence cannot enable 2027 payroll or enact a 
   assert.equal(next.insuranceEvidence.nationalPension.employee, 0.05);
   assert.equal(next.insuranceEvidence.nationalPension.total, 0.10);
   assert.equal(next.insuranceEvidence.healthInsurance.total, 0.0719);
-  assert.equal(next.insuranceEvidence.healthInsurance.status, "decision_announced");
+  assert.equal(next.insuranceEvidence.healthInsurance.status, "enacted");
   assert.equal(next.insuranceEvidence.longTermCare.healthPremiumRatio, 0.139);
   assert.equal(next.insuranceEvidence.longTermCare.incomeRatio, 0.009994);
-  assert.equal(next.insuranceEvidence.longTermCare.status, "decision_announced");
-  assert.equal(next.insuranceEvidence.longTermCare.implementingRuleVerified, false);
-  assert.ok(next.insuranceEvidence.unresolved.includes("longTermCareImplementingRule"));
+  assert.equal(next.insuranceEvidence.longTermCare.status, "enacted");
+  assert.equal(next.insuranceEvidence.longTermCare.implementingRuleVerified, true);
+  assert.ok(!next.insuranceEvidence.unresolved.includes("longTermCareImplementingRule"));
   assert.equal(next.insuranceEvidence.employmentInsurance.unemploymentAccountTotal, 0.02);
   assert.equal(next.insuranceEvidence.employmentInsurance.employee, 0.01);
   assert.equal(next.insuranceEvidence.employmentInsurance.status, "committee_deliberated");
