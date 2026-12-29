@@ -71,6 +71,7 @@ export const SOURCE_PAGES = Object.freeze({
   calculate_kr_long_term_care_copay: `${TOOLS}long-term-care-copay-calculator/`,
   check_kr_dependent_deduction: `${TOOLS}dependent-deduction-checker/`,
   calculate_kr_stock_major_shareholder_tax: `${TOOLS}stock-major-shareholder-tax-calculator/`,
+  calculate_kr_car_tax: `${TOOLS}auto-tax-calculator/`,
   calculate_kr_dismissal_notice_pay: `${TOOLS}dismissal-notice-pay-calculator/`,
   calculate_kr_shutdown_allowance: `${TOOLS}shutdown-allowance-calculator/`,
   calculate_kr_reduced_hours_childcare_pay: `${TOOLS}reduced-hours-childcare-pay-calculator/`,

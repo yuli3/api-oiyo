@@ -179,6 +179,15 @@ export const WELFARE_TOOLS = [
       overOneYear: bool("Held for one year or more"),
       deductionUsed: bool("The 2.5M KRW basic deduction was already used on other share sales this year"),
     }, ["market", "heldValue", "gain"]),
+  fn("calculate_kr_car_tax",
+    "Korean yearly car tax (자동차세) for a private passenger car and how much paying the whole year at once (연납) saves in January, March, June or September, with each application window. Use for questions like 자동차세 연납 할인, 1월에 내면 얼마 아끼나. Tax by engine size with age relief from the 3rd year, plus 30% local education tax; electric and hydrogen cars are a flat 100,000 KRW. Not covered: commercial vehicles, vans, trucks, small-car, disability or veteran exemptions, part-year ownership.",
+    {
+      fuel: { type: "string", enum: ["engine", "electric"], description: "engine = petrol, diesel, LPG, hybrid (default); electric = battery or hydrogen" },
+      engineCc: num("Engine size in cc from the registration card, e.g. 1998. Required unless electric", 1, 10000),
+      registeredYear: { type: "integer", minimum: 1980, maximum: 2030, description: "Year the car was first registered" },
+      registeredHalf: { type: "string", enum: ["first", "second"], description: "first = registered January to June (default), second = July to December" },
+      taxYear: { type: "integer", minimum: 2026, maximum: 2027, description: "Tax year (default: this year, or next year from October)" },
+    }, ["registeredYear"]),
   fn("calculate_kr_dismissal_notice_pay",
     "Korean dismissal notice pay (해고예고수당, 근로기준법 제26조): without 30 days' notice the employer owes 30 days of ordinary wage (the Ministry of Employment and Labor treats any shorter notice as owing the full 30 days). Exceptions (제26조 단서): under 3 months of service; a natural disaster, incident or other unavoidable cause makes it impossible to continue the business; intentional serious damage listed in the enforcement rule. Applies to workplaces of any size; written notice (제27조) and unfair-dismissal remedy within 3 months (제28조) only for 5+ employees. Daily ordinary wage = hourly ordinary wage (given, or monthly ordinary wage ÷ monthly paid hours, 40 h/week = 209) × daily hours. Give either monthlyOrdinaryWage or hourlyOrdinaryWage.",
     {
@@ -462,6 +471,7 @@ export const WELFARE_ENDPOINTS = {
   calculate_kr_long_term_care_copay: { path: "/v1/benefits/kr/long-term-care-copay", method: "POST" },
   check_kr_dependent_deduction: { path: "/v1/tax/kr/dependent-deduction", method: "POST" },
   calculate_kr_stock_major_shareholder_tax: { path: "/v1/tax/kr/stock-major-shareholder", method: "POST" },
+  calculate_kr_car_tax: { path: "/v1/tax/kr/car-tax", method: "POST" },
   calculate_kr_dismissal_notice_pay: { path: "/v1/labor/kr/dismissal-notice-pay", method: "POST" },
   calculate_kr_shutdown_allowance: { path: "/v1/labor/kr/shutdown-allowance", method: "POST" },
   calculate_kr_reduced_hours_childcare_pay: { path: "/v1/benefits/kr/reduced-hours-childcare-pay", method: "POST" },

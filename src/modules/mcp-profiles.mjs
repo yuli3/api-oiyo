@@ -135,7 +135,7 @@ export const MCP_PROFILES = {
       "start_kr_law_intake", "build_kr_tax_case_file", "search_kr_statutes", "get_kr_reference_values", "get_kr_tax_brief", "get_kr_business_tax_calendar",
       // Selling a home or other asset
       "calculate_capital_gains_tax", "check_kr_officetel_house_count", "calculate_kr_acquisition_tax",
-      "calculate_kr_property_tax", "calculate_kr_comprehensive_real_estate_tax", "calculate_kr_housing_rental_income_tax",
+      "calculate_kr_property_tax", "calculate_kr_car_tax", "calculate_kr_comprehensive_real_estate_tax", "calculate_kr_housing_rental_income_tax",
       // Inheritance and gifts, money within a family
       "calculate_inheritance_gift_tax", "plan_kr_inheritance_gift_filing_deadline", "compare_kr_inherited_house_valuation",
       "calculate_kr_inheritance_reserve", "plan_kr_after_death_tasks", "calculate_kr_family_business_deduction",

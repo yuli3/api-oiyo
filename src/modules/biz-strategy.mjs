@@ -20,6 +20,7 @@ import {
   wageGuarantee, workChildCredit, ordinaryWage, fixedOvertimeCheck, longTermCareCopay,
   dismissalNoticePay, shutdownAllowance, reducedHoursPay, probationMinWage, leavePromotionSchedule, voluntaryQuitCheck, directPaymentCheck, youthRentSupport, housingLoanBest, specialSupplyCheck,
 } from "./vendor/tools-tax/kr-welfare-2026.mjs";
+import { AUTO_TAX_AS_OF, defaultTaxYear, prepayPlan } from "./vendor/tools-tax/kr-auto-tax.mjs";
 import { rentCreditActualWage } from "./vendor/tools-tax/kr-rent-credit-actual-2026.mjs";
 import { RENT_MOVE_AS_OF, rentMoveFlow } from "./vendor/tools-tax/kr-rent-move-flow-2026.mjs";
 import { HOME_TAX_AS_OF, comprehensiveRealEstateTax, rentalIncomeTax } from "./vendor/tools-tax/kr-home-tax-2026.mjs";
@@ -482,6 +483,23 @@ function dismissalNotice(i) {
     ["Ask the employer, then file an unpaid-wage petition at labor.moel.go.kr (1350); claims expire after 3 years", "Notice pay does not make the dismissal lawful; with 5+ employees file an unfair-dismissal remedy at the regional Labor Relations Commission within 3 months", "Free legal aid: 132"],
     "dismissal-notice-pay-calculator");
 }
+function carTax(i) {
+  const fuel = i.fuel ?? "engine";
+  if (fuel === "engine" && !(i.engineCc > 0)) throw new InputError(["engineCc: required for engine cars (배기량, cc)"]);
+  const today = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  const taxYear = i.taxYear ?? defaultTaxYear(today);
+  if (i.registeredYear > taxYear) throw new InputError([`registeredYear: must not be after the tax year ${taxYear}`]);
+  const { base, options } = prepayPlan({ fuel, cc: i.engineCc ?? 0, taxYear, regYear: i.registeredYear, regHalf: i.registeredHalf ?? "first" });
+  const r = welfare({
+    taxYear, carTax: base.carTax, educationTax: base.educationTax, total: base.total,
+    halves: base.periods.map((p) => ({ due: p.period === 1 ? "June" : "December", vehicleAge: p.age, ageReliefPercent: Math.round(p.relief * 100), carTax: p.tax })),
+    prepay: options.map((o) => ({ month: o.month, opens: o.opens, closes: o.closes, carTaxCredit: o.credit, saving: o.saving, totalIfPrepaid: o.total })),
+  }, "carTax = cc × 80/140/200 KRW (≤1,000/≤1,600/over; electric 100,000 flat) × (1 − 5% × (vehicle age − 2), max 50%) per half; education tax 30%. Prepay credit: Jan/Mar = year tax × days left ÷ 365 (366) × 5%; Jun = second-half tax × 5%; Sep = second-half tax × 92/184 × 5%.",
+    ["지방세법 제127조 제1항·제128조 제3항·제151조", "지방세법 시행령 제122조 제2항·제125조", "지방세기본법 제24조"],
+    ["Apply and pay at www.wetax.go.kr (Seoul: etax.seoul.go.kr) or the local tax office within the window; a deadline on a holiday moves to the next business day", "If the car is sold or scrapped after prepaying, the unused days are refunded"],
+    "auto-tax-calculator");
+  return { ...r, asOf: AUTO_TAX_AS_OF };
+}
 function shutdown(i) {
   return welfare(shutdownAllowance({ calendarDays: 92, paidDuringShutdown: 0, approvedReduction: false, fivePlus: true, ...i }), "avgDaily = 3-month wages ÷ calendar days; 70% option = (avgDaily × days − paid) × 0.7; ordinary option = ordinary daily (monthly × 12 ÷ 365) × days − paid, allowed only when 70% of average wage exceeds the ordinary wage; minimum = 0 with commission approval or under 5 employees.",
     ["근로기준법 제2조·제46조·제49조", "시행령 제26조·별표 1"],
@@ -763,6 +781,7 @@ const HANDLERS = {
   "/v1/tax/kr/dependent-deduction": dependents,
   "/v1/tax/kr/stock-major-shareholder": majorStock,
   "/v1/labor/kr/dismissal-notice-pay": dismissalNotice,
+  "/v1/tax/kr/car-tax": carTax,
   "/v1/labor/kr/shutdown-allowance": shutdown,
   "/v1/benefits/kr/reduced-hours-childcare-pay": reducedHours,
   "/v1/labor/kr/probation-minimum-wage": probation,

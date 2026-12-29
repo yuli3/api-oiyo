@@ -70,6 +70,7 @@ const fixtures = {
   calculate_kr_long_term_care_copay: { grade: "3", kind: "home", reduction: "none" },
   check_kr_dependent_deduction: { salary: 50000000, married: true, people: [{ relation: "spouse", birthYear: 1990 }, { relation: "parent", birthYear: 1950 }] },
   calculate_kr_stock_major_shareholder_tax: { market: "kospi", heldValue: 6000000000, gain: 500000000, overOneYear: true },
+  calculate_kr_car_tax: { engineCc: 1998, registeredYear: 2024, taxYear: 2027 },
   calculate_kr_dismissal_notice_pay: { monthlyOrdinaryWage: 2090000, noticeDays: 10, tenureMonths: 12 },
   calculate_kr_shutdown_allowance: { threeMonthWages: 9200000, monthlyOrdinaryWage: 3650000, shutdownDays: 10 },
   calculate_kr_reduced_hours_childcare_pay: { monthlyOrdinaryWage: 3000000, afterHours: 20 },
