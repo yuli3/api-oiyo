@@ -51,6 +51,8 @@ import { ukVehicleTax, deKfzSteuer, jpAutomobileTax, sgRoadTax, twVehicleLicense
 import { ukChildMaintenance, auChildSupport } from "./vendor/tools-tax/world-child-support-2026.mjs";
 import { onChildSupport } from "./vendor/tools-tax/world-child-support-ca-2026.mjs";
 import { usEitc, usNewDeductions, ukDividendCgt, jpFilingRequired } from "./vendor/tools-tax/world-tax-season-3-2026.mjs";
+import { sgPropertyTax, auMedicareLevySurcharge, caEiRegular } from "./vendor/tools-tax/world-tax-season-4-2026.mjs";
+import { deCommuteDeduction, deLateSurcharge } from "./vendor/tools-tax/de-tax-return-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -168,6 +170,8 @@ export function makeCountryTaxHandlers() {
   const CT_NOTE = "General information only, from official corporate tax pages read on 23 Dec 2026. National tax only; not tax advice.";
   const ct = (page, body) => ({ ...body, page: `${T}${page}`, note: CT_NOTE });
   const LIFE_NOTE = "General information only, from official pages read on 25 Dec 2026 (JP, UK, CA parcels: 23 Nov 2026). Eligibility is not checked; unverified values are not computed. Not tax or customs advice.";
+  const TS4_NOTE = "General information from official sources read on 29 Dec 2026 (IRAS, gov.sg, ATO, canada.ca). Not tax advice and not a benefit decision.";
+  const DE_NOTE = "Allgemeine Information nach EStG/AO (gesetze-im-internet.de, gelesen 29.12.2026), keine Steuerberatung.";
   const TS3_NOTE = "General information from official sources read on 29 Dec 2026 (IRS, U.S. Code, GOV.UK). Not tax advice and not a return.";
   const S = (v) => (v === undefined || v === null ? "" : String(v));
   const n = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null && v !== undefined ? Number(v) : d);
@@ -426,6 +430,11 @@ export function makeCountryTaxHandlers() {
     "/v1/tax/us/schedule-1a": (i) => ({ ...usNewDeductions({ magi: n(i?.magi), joint: i?.joint === true, tips: n(i?.tips), overtimePremium: n(i?.overtimePremium), seniors: n(i?.seniors), marriedSeparate: i?.marriedSeparate === true, taxYear: i?.taxYear === undefined ? 2026 : n(i.taxYear) }), page: `${T}/en/us-tips-overtime-senior-deduction-calculator/`, note: TS3_NOTE }),
     "/v1/tax/uk/dividend-cgt": (i) => ({ ...ukDividendCgt({ year: S(i?.year) === "2026-27" ? "2026-27" : "2025-26", otherIncome: n(i?.otherIncome), dividends: n(i?.dividends), gains: n(i?.gains), bandExtension: n(i?.bandExtension), lastYearTax: i?.lastYearTax === undefined ? undefined : n(i.lastYearTax), deductedAtSourcePct: n(i?.deductedAtSourcePct) }), page: `${T}/en/uk-dividend-capital-gains-tax-calculator/`, note: TS3_NOTE }),
     "/v1/tax/jp/filing-required": (i) => ({ ...jpFilingRequired({ salary: n(i?.salary), employers: i?.employers === undefined ? undefined : n(i.employers), otherIncome: n(i?.otherIncome), unadjustedSalary: n(i?.unadjustedSalary), deductionsExceptSmall: n(i?.deductionsExceptSmall), pension: n(i?.pension), foreignPension: i?.foreignPension === true, familyCompanyOfficerPayments: i?.familyCompanyOfficerPayments === true, noWithholdingPayer: i?.noWithholdingPayer === true }), page: `${T}/ja/kakutei-shinkoku-hitsuyo-hantei/`, note: "国税庁タックスアンサーに基づく一般的な情報です。個別の判断は税務署にご確認ください。" }),
+    "/v1/tax/sg/property-tax": (i) => ({ ...sgPropertyTax({ annualValue: n(i?.annualValue), use: ["owner", "residential", "other"].includes(S(i?.use)) ? S(i.use) : "owner", hdb: i?.hdb === true, year: i?.year === undefined ? undefined : n(i.year) }), page: `${T}/en/singapore-property-tax-calculator/`, note: TS4_NOTE }),
+    "/v1/tax/au/medicare-levy-surcharge": (i) => ({ ...auMedicareLevySurcharge({ year: S(i?.year) === "2025-26" ? "2025-26" : "2026-27", family: i?.family === true, mlsIncome: n(i?.mlsIncome), partnerMlsIncome: n(i?.partnerMlsIncome), dependentChildren: n(i?.dependentChildren), taxableIncome: i?.taxableIncome === undefined ? undefined : n(i.taxableIncome), reportableFringeBenefits: n(i?.reportableFringeBenefits), daysWithoutCover: i?.daysWithoutCover === undefined ? undefined : n(i.daysWithoutCover) }), page: `${T}/en/australia-medicare-levy-surcharge-calculator/`, note: TS4_NOTE }),
+    "/v1/labor/ca/ei-regular": (i) => ({ ...caEiRegular({ regionalRate: n(i?.regionalRate), bestWeeksEarnings: i?.bestWeeksEarnings === undefined ? undefined : n(i.bestWeeksEarnings), annualEarnings: n(i?.annualEarnings), year: i?.year === undefined ? undefined : n(i.year) }), page: `${T}/en/canada-ei-regular-benefits-calculator/`, note: TS4_NOTE }),
+    "/v1/tax/de/werbungskosten": (i) => ({ ...deCommuteDeduction({ km: n(i?.km), officeDays: n(i?.officeDays), homeDays: n(i?.homeDays), car: i?.car === true, otherCosts: n(i?.otherCosts) }), page: `${T}/de/pendlerpauschale-homeoffice-rechner-2026/`, note: DE_NOTE }),
+    "/v1/tax/de/verspaetungszuschlag": (i) => ({ ...deLateSurcharge({ tax: n(i?.tax), prepaid: n(i?.prepaid), monthsLate: n(i?.monthsLate), extended: i?.extended === true }), page: `${T}/de/verspaetungszuschlag-rechner/`, note: DE_NOTE }),
     "/v1/life/world/vehicle-tax": (i) => {
       const c = S(i?.country).toLowerCase();
       if (c === "de") {
