@@ -34,8 +34,12 @@ export const WIDGET_JS = String.raw`(() => {
   const lift = Number((S && S.dataset.bottom) || 0) || 0;
   const ART = (S && S.dataset.art) || new URL("art/", (S && S.src) || "https://feedback.oiyo.net/widget.js").href;
   const F = { stand: "01-stand", blink: "02-blink", tilt: "03-tilt", crouch: "04-crouch", hop: "05-hop", walkA: "06-walk-a", walkB: "07-walk-b", wave: "08-wave" };
-  const src = (k) => ART + F[k] + ".webp";
-  Object.keys(F).forEach((k) => { const i = new Image(); i.src = src(k); });
+  // data-bird="3d": 3D 판(feedback/public/art3d). 동작마다 움직이는 WebP 한 편(3초)을 한 번씩 틀고, 쉴 때는 정지 그림.
+  const D3 = (S && S.dataset.bird) === "3d";
+  const ART3 = (S && S.dataset.art3d) || new URL("art3d/", (S && S.src) || "https://feedback.oiyo.net/widget.js").href;
+  const F3 = { still: "hop-blink-still", hop: "hop-blink", wave: "wave" };
+  const src = (k) => D3 ? ART3 + (F3[k] || F3.still) + ".webp" : ART + F[k] + ".webp";
+  (D3 ? Object.keys(F3) : Object.keys(F)).forEach((k) => { const i = new Image(); i.src = src(k); });
 
   const el = document.createElement("div");
   el.setAttribute("data-oiyo-feedback", "");
@@ -49,6 +53,10 @@ export const WIDGET_JS = String.raw`(() => {
   '.bird.face img{transform:scaleX(-1)}' +
   '.bird.up img{transform:translateY(-18px)}' +
   '.bird.face.up img{transform:translateY(-18px) scaleX(-1)}' +
+  '.bird.bob img{animation:bob .28s ease-in-out infinite alternate}' +
+  '.bird.face.bob img{animation-name:bobf}' +
+  '@keyframes bob{to{transform:translateY(-4px) rotate(-3deg)}}' +
+  '@keyframes bobf{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-4px) rotate(3deg)}}' +
   '.bub{position:absolute;right:70px;bottom:44px;white-space:nowrap;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px 12px 2px 12px;padding:6px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;pointer-events:none}' +
   '.bub.on{opacity:1;transform:none}' +
   '.p{position:absolute;right:0;bottom:72px;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:16px;padding:16px;box-shadow:0 12px 36px rgba(0,0,0,.18)}' +
@@ -94,7 +102,7 @@ export const WIDGET_JS = String.raw`(() => {
   ta.addEventListener("input", ready);
   const toggle = (on) => {
     open = on; panel.hidden = !on; bird.setAttribute("aria-expanded", String(on)); bub.classList.remove("on");
-    if (on) { home(); show("wave"); setTimeout(() => (root.querySelector(".v") || ta).focus(), 30); } else { show("stand"); bird.focus(); }
+    if (on) { home(); if (D3) { if (!still) play("wave", 0); } else show("wave"); setTimeout(() => (root.querySelector(".v") || ta).focus(), 30); } else { show("stand"); bird.focus(); }
   };
   bird.addEventListener("click", () => toggle(!open));
   $(".x").addEventListener("click", () => toggle(false));
@@ -115,33 +123,37 @@ export const WIDGET_JS = String.raw`(() => {
 
   // 움직임: 그림을 바꿔 깜빡이고, 가끔 깡충·고개 돌리기·몇 걸음 걷기. 창이 열려 있거나 탭이 안 보이면 쉰다.
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const img = bird.querySelector("img");
+  let img = bird.querySelector("img");
   let x = 0, busy = false;
-  const show = (k) => { img.src = src(k); };
+  const show = (k) => { const v = D3 ? src("still") : src(k); if (img.getAttribute("src") !== v) img.src = v; };
+  // 움직이는 WebP는 새 img로 바꿔 끼워야 처음부터 다시 돈다.
+  const play = async (k, ms) => { const n = img.cloneNode(); n.src = src(k); img.replaceWith(n); img = n; await wait(ms); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const home = () => { x = 0; bird.style.transform = ""; bird.classList.remove("face", "up"); show(open ? "wave" : "stand"); };
   const run = async (fn) => { if (busy || open || document.hidden) return; busy = true; try { await fn(); } finally { busy = false; if (!open) show("stand"); } };
   const hop = () => run(async () => {
+    if (D3) return play("hop", 3000);
     show("crouch"); await wait(140); show("hop"); bird.classList.add("up"); await wait(300);
     bird.classList.remove("up"); await wait(200); show("crouch"); await wait(110);
   });
-  const tilt = () => run(async () => { show("tilt"); await wait(1400); });
+  const tilt = () => run(async () => { if (D3) return play("wave", 3000); show("tilt"); await wait(1400); });
   const walk = () => run(async () => {
     const max = Math.min(170, window.innerWidth * 0.25);
     const to = x ? 0 : -Math.round(50 + Math.random() * (max - 50));
     bird.classList.toggle("face", to > x);   // 그림은 왼쪽을 본다. 오른쪽(제자리)으로 돌아갈 때만 뒤집는다.
     x = to; bird.style.transform = x ? "translateX(" + x + "px)" : "";
-    for (let i = 0; i < 8; i++) { show(i % 2 ? "walkB" : "walkA"); await wait(140); }
+    if (D3) { bird.classList.add("bob"); await wait(1100); bird.classList.remove("bob"); }
+    else for (let i = 0; i < 8; i++) { show(i % 2 ? "walkB" : "walkA"); await wait(140); }
     bird.classList.remove("face");
   });
-  const blink = () => { if (!busy && !open && !document.hidden) { show("blink"); setTimeout(() => { if (!busy) show(open ? "wave" : "stand"); }, 150); } setTimeout(blink, 2800 + Math.random() * 3500); };
+  const blink = () => { if (D3) return; if (!busy && !open && !document.hidden) { show("blink"); setTimeout(() => { if (!busy) show(open ? "wave" : "stand"); }, 150); } setTimeout(blink, 2800 + Math.random() * 3500); };
   const act = () => {
     const r = Math.random();
     (r < 0.4 ? hop : r < 0.65 ? tilt : walk)();
     setTimeout(act, 14000 + Math.random() * 22000);
   };
   show("stand");
-  el.oiyoBird = { hop, tilt, walk, wave: () => run(async () => { show("wave"); await wait(1600); }) };  // 시안·점검용 손잡이
+  el.oiyoBird = { hop, tilt, walk, wave: () => run(async () => { if (D3) return play("wave", 3000); show("wave"); await wait(1600); }) };  // 시안·점검용 손잡이
   const start = () => {
     document.body.appendChild(el);
     if (still) return;
@@ -149,7 +161,7 @@ export const WIDGET_JS = String.raw`(() => {
     try {
       if (!sessionStorage.getItem("oiyo-fb-bub")) {
         sessionStorage.setItem("oiyo-fb-bub", "1");
-        setTimeout(() => { if (!open) { bub.classList.add("on"); run(async () => { show("wave"); await wait(2200); }); setTimeout(() => bub.classList.remove("on"), 4500); } }, 9000);
+        setTimeout(() => { if (!open) { bub.classList.add("on"); run(async () => { if (D3) return play("wave", 3000); show("wave"); await wait(2200); }); setTimeout(() => bub.classList.remove("on"), 4500); } }, 9000);
       }
     } catch (e) {}
   };
