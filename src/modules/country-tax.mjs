@@ -50,6 +50,7 @@ import { ukVaccinationSchedule, auVaccinationSchedule, sgVaccinationSchedule, fr
 import { ukVehicleTax, deKfzSteuer, jpAutomobileTax, sgRoadTax, twVehicleLicenseTax } from "./vendor/tools-tax/world-car-tax-2026.mjs";
 import { ukChildMaintenance, auChildSupport } from "./vendor/tools-tax/world-child-support-2026.mjs";
 import { onChildSupport } from "./vendor/tools-tax/world-child-support-ca-2026.mjs";
+import { usEitc, usNewDeductions, ukDividendCgt, jpFilingRequired } from "./vendor/tools-tax/world-tax-season-3-2026.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -167,6 +168,7 @@ export function makeCountryTaxHandlers() {
   const CT_NOTE = "General information only, from official corporate tax pages read on 23 Dec 2026. National tax only; not tax advice.";
   const ct = (page, body) => ({ ...body, page: `${T}${page}`, note: CT_NOTE });
   const LIFE_NOTE = "General information only, from official pages read on 25 Dec 2026 (JP, UK, CA parcels: 23 Nov 2026). Eligibility is not checked; unverified values are not computed. Not tax or customs advice.";
+  const TS3_NOTE = "General information from official sources read on 29 Dec 2026 (IRS, U.S. Code, GOV.UK). Not tax advice and not a return.";
   const S = (v) => (v === undefined || v === null ? "" : String(v));
   const n = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v !== null && v !== undefined ? Number(v) : d);
   const HOME_NOTE = "General information only: taxes on buying a home from official rates, not tax or legal advice; fees not included.";
@@ -420,6 +422,10 @@ export function makeCountryTaxHandlers() {
       if (!body) return { error: "country must be one of us, jp, de, cn, tw, ca, fr, sg. UK and AU: use calculate_uk_student_loan_repayment or calculate_au_help_repayment." };
       return { country: c, ...body, page: `${T}${PAGE[c]}`, note: LIFE_NOTE };
     },
+    "/v1/tax/us/eitc": (i) => ({ ...usEitc({ children: n(i?.children), earnedIncome: n(i?.earnedIncome), agi: i?.agi === undefined ? undefined : n(i.agi), joint: i?.joint === true, investmentIncome: n(i?.investmentIncome), age: i?.age === undefined ? undefined : n(i.age) }), page: `${T}/en/us-earned-income-tax-credit-calculator-2026/`, note: TS3_NOTE }),
+    "/v1/tax/us/schedule-1a": (i) => ({ ...usNewDeductions({ magi: n(i?.magi), joint: i?.joint === true, tips: n(i?.tips), overtimePremium: n(i?.overtimePremium), seniors: n(i?.seniors), marriedSeparate: i?.marriedSeparate === true, taxYear: i?.taxYear === undefined ? 2026 : n(i.taxYear) }), page: `${T}/en/us-tips-overtime-senior-deduction-calculator/`, note: TS3_NOTE }),
+    "/v1/tax/uk/dividend-cgt": (i) => ({ ...ukDividendCgt({ year: S(i?.year) === "2026-27" ? "2026-27" : "2025-26", otherIncome: n(i?.otherIncome), dividends: n(i?.dividends), gains: n(i?.gains), bandExtension: n(i?.bandExtension), lastYearTax: i?.lastYearTax === undefined ? undefined : n(i.lastYearTax), deductedAtSourcePct: n(i?.deductedAtSourcePct) }), page: `${T}/en/uk-dividend-capital-gains-tax-calculator/`, note: TS3_NOTE }),
+    "/v1/tax/jp/filing-required": (i) => ({ ...jpFilingRequired({ salary: n(i?.salary), employers: i?.employers === undefined ? undefined : n(i.employers), otherIncome: n(i?.otherIncome), unadjustedSalary: n(i?.unadjustedSalary), deductionsExceptSmall: n(i?.deductionsExceptSmall), pension: n(i?.pension), foreignPension: i?.foreignPension === true, familyCompanyOfficerPayments: i?.familyCompanyOfficerPayments === true, noWithholdingPayer: i?.noWithholdingPayer === true }), page: `${T}/ja/kakutei-shinkoku-hitsuyo-hantei/`, note: "国税庁タックスアンサーに基づく一般的な情報です。個別の判断は税務署にご確認ください。" }),
     "/v1/life/world/vehicle-tax": (i) => {
       const c = S(i?.country).toLowerCase();
       if (c === "de") {
