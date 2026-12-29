@@ -24,7 +24,7 @@
       "editor": "json"
     },
     "listTools": {
-      "title": "List tools (free)",
+      "title": "List tools (no calculation charge)",
       "type": "boolean",
       "description": "Output the full tool catalog with each tool's input schema instead of calculating. Not charged.",
       "default": false
