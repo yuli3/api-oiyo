@@ -392,7 +392,7 @@ export function makeCountryTaxHandlers() {
       const c = S(i?.country).toLowerCase();
       const PAGE = { us: "/en/us-child-tax-credit-calculator-2026/", de: "/de/kindergeld-rechner-2026/", ca: "/en/canada-child-benefit-calculator-2026-27/", au: "/en/australia-family-tax-benefit-a-calculator-2026-27/", fr: "/fr/allocations-familiales-calcul-2026/", es: "/es/complemento-ayuda-infancia-capi-2026/", cn: "/zh/china-childcare-subsidy-3600-calculator/", tw: "/zh/taiwan-childcare-allowance-calculator/", sg: "/en/singapore-child-support-package-calculator/" };
       const kids = n(i?.children), young = n(i?.youngerChildren), old = n(i?.olderChildren), inc = n(i?.income);
-      const body = c === "us" ? usChildTaxCredit({ children: kids, otherDependents: n(i?.otherDependents), magi: inc, earnedIncome: i?.earnedIncome === undefined ? inc : n(i.earnedIncome), joint: i?.joint === true, taxBeforeCredits: i?.taxBeforeCredits === undefined ? undefined : n(i.taxBeforeCredits) })
+      const body = c === "us" ? usChildTaxCredit({ children: kids, otherDependents: n(i?.otherDependents), magi: inc, earnedIncome: i?.earnedIncome === undefined ? inc : n(i.earnedIncome), joint: i?.joint === true, taxBeforeCredits: i?.taxBeforeCredits === undefined ? undefined : n(i.taxBeforeCredits), year: i?.year })
         : c === "de" ? deKindergeld({ children: kids })
         : c === "ca" ? caChildBenefit({ under6: young, age6to17: old, afni: inc })
         : c === "au" ? auFtbA({ under13: young, age13to19: old, familyIncome: inc })
