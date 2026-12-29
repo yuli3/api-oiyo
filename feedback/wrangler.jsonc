@@ -1,0 +1,12 @@
+{
+  // OIYO 의견 받기(「의견 새」). api.oiyo.net 본체(../wrangler.jsonc)와 다른 Worker다. 본체는 저장 없는 계산 전용이라 따로 둔다.
+  "name": "oiyo-feedback",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "routes": [{ "pattern": "feedback.oiyo.net", "custom_domain": true }],
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  // 한 IP가 1분에 10번 넘게 보내면 429. 값은 메모리에만 있고 적지 않는다.
+  "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "2313", "simple": { "limit": 10, "period": 60 } }],
+  "d1_databases": [{ "binding": "DB", "database_name": "oiyo-feedback", "database_id": "03811834-e9aa-48e4-8786-5b5f0530d64c" }]
+}
