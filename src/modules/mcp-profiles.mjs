@@ -231,6 +231,60 @@ export const MCP_PROFILES = {
       "calculate_kr_tax_penalty", "find_kr_appeal_deadlines",
     ],
   },
+  // 2026-12-29 (세운 「각종 전문가 스킬이나 플러그인, 커넥터, mcp, api 등 유통채널 대가동」): 카카오 PlayMCP 분야별 묶음 네 개.
+  // 앞의 두 계산 묶음(kakao, taxfiling)과도, 서로도 도구가 겹치지 않는다(테스트가 막음).
+  labor: {
+    serverName: "oiyo-kr-labor",
+    paths: ["/mcp/kr-labor", "/mcp/kr-labor/"],
+    descriptionPrefix: "[오이요 노무·퇴사 계산기] ",
+    instructions: "오이요 노무·퇴사 계산기: 통상임금·해고예고수당·휴업수당·대지급금·산재 급여, 근로계약서 확인, 퇴사 날짜, 안전교육 시간까지 노무 도구를 모았습니다. 입사일·임금·직원 수처럼 결과를 바꾸는 사실을 먼저 묻고, 결과의 기준일과 근거 조문을 함께 알려 주세요. 일반 정보이며 노무 자문이 아닙니다. 다툼이 있으면 고용노동부 1350이나 공인노무사에게 확인하도록 안내하세요.",
+    tools: [
+      "calculate_kr_ordinary_wage", "check_kr_fixed_overtime_pay", "calculate_kr_dismissal_notice_pay", "calculate_kr_shutdown_allowance",
+      "calculate_kr_wage_guarantee", "calculate_kr_injury_leave_pay", "calculate_kr_injury_disability_benefit", "check_kr_probation_minimum_wage",
+      "plan_kr_annual_leave_promotion", "check_kr_voluntary_quit_unemployment", "check_kr_employment_contract", "check_kr_workforce",
+      "calculate_kr_join_leave_month_insurance", "plan_kr_quit", "plan_kr_quit_calendar", "compare_kr_retirement_pension",
+      "check_kr_serious_accident", "calculate_kr_accident_report_deadline", "calculate_kr_safety_education_hours", "check_kr_safety_staffing",
+    ],
+  },
+  business: {
+    serverName: "oiyo-kr-business",
+    paths: ["/mcp/kr-business", "/mcp/kr-business/"],
+    descriptionPrefix: "[오이요 사장님 세무·회계] ",
+    instructions: "오이요 사장님 세무·회계: 이번 달 신고 할 일, 법인세, 감가상각, 업무용 승용차, 노란우산공제, 지급명세서, 이연법인세, 관세까지 사장님과 회계 담당자가 쓰는 도구를 모았습니다. 개인사업자인지 법인인지와 사업연도를 먼저 묻고, 결과의 기준일과 근거를 함께 알려 주세요. 신고나 납부를 대신하지 않으며 주민등록번호·계좌번호·홈택스 비밀번호를 묻지 마세요. 일반 정보이며 세무·회계 자문이 아닙니다.",
+    tools: [
+      "get_kr_tax_brief", "plan_kr_small_business_month", "calculate_kr_corporate_tax", "calculate_kr_incorporation_conversion",
+      "calculate_kr_yellow_umbrella_deduction", "calculate_kr_business_car_expense", "check_kr_withholding_statement", "check_kr_exempt_business_report",
+      "check_kr_withholding", "calculate_kr_depreciation", "build_accounting_schedule", "calculate_kr_deferred_tax",
+      "plan_kr_audit_materiality_sample", "analyze_journal_entries", "value_kr_unlisted_shares", "calculate_kr_family_business_deduction",
+      "check_kr_subcontract_direct_payment", "calculate_unit_economics_runway", "calculate_kr_import_duty", "calculate_kr_customs_practice",
+    ],
+  },
+  legal: {
+    serverName: "oiyo-kr-legal",
+    paths: ["/mcp/kr-legal", "/mcp/kr-legal/"],
+    descriptionPrefix: "[오이요 법무·행정 길잡이] ",
+    instructions: "오이요 법무·행정 길잡이: 상담 전에 사실을 정리하고, 조문을 찾고, 내용증명·계약서 초안과 상속·공탁·경매 배당·과태료·청약철회 기한을 확인하는 도구를 모았습니다. start_kr_law_intake로 빠진 사실을 먼저 묻고, 근거 조문과 기한을 함께 알려 주세요. 소송 대리나 서류 제출을 대신하지 않고 승패를 단정하지 않습니다. 일반 정보이며 법률 자문이 아닙니다. 대한법률구조공단 132나 해당 자격사에게 확인하도록 안내하세요.",
+    tools: [
+      "start_kr_law_intake", "search_kr_statutes", "get_kr_professional_scope", "get_kr_practice_guide",
+      "prepare_kr_expert_visit", "draft_kr_consult_memo", "draft_kr_demand_letter", "draft_kr_property_contract",
+      "check_kr_court_deposit", "simulate_kr_auction_distribution", "calculate_kr_inheritance_reserve", "plan_kr_after_death_tasks",
+      "estimate_kr_self_registration_cost", "calculate_kr_fine_reduction", "calculate_kr_license_points", "check_kr_withdrawal_deadline",
+      "check_kr_freelance_contract", "check_kr_franchise_contract", "check_kr_privacy_breach_policy", "calculate_kr_f27_points",
+    ],
+  },
+  benefits: {
+    serverName: "oiyo-kr-benefits",
+    paths: ["/mcp/kr-benefits", "/mcp/kr-benefits/"],
+    descriptionPrefix: "[오이요 지원금·집 구하기] ",
+    instructions: "오이요 지원금·집 구하기: 청년 혜택, 아이 첫해, 청년월세, 정책 대출, 특별공급, 전세보증, 월세 이사, 학자금 상환, 연금, 장기요양까지 받을 수 있는 것을 확인하는 도구를 모았습니다. 나이·소득·가구·집 보유 여부를 먼저 묻고, 결과의 기준일과 신청하는 공식 창구를 함께 알려 주세요. 선정 여부는 해당 기관이 정합니다. 주민등록번호·계좌번호를 묻지 마세요.",
+    tools: [
+      "plan_kr_youth_benefits", "plan_kr_baby_first_year", "check_kr_youth_rent_support", "find_kr_policy_housing_loans",
+      "check_kr_special_supply", "diagnose_hug_guarantee", "plan_kr_rent_move", "calculate_kr_sme_youth_tax_reduction",
+      "calculate_kr_reduced_hours_childcare_pay", "calculate_kr_long_term_care_copay", "calculate_kr_student_loan_repayment", "compare_kr_national_pension_early_deferred",
+      "compare_kr_private_pension_tax", "calculate_loan_refinance", "check_kr_household_finance", "get_kr_public_jobs_guide",
+      "calculate_military_service", "calculate_gas_bill", "check_kr_commercial_rent_increase", "check_kr_apartment_management",
+    ],
+  },
   world: {
     serverName: "oiyo-world",
     paths: ["/mcp/world", "/mcp/world/"],
