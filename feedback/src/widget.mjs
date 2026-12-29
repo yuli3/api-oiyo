@@ -1,6 +1,7 @@
 // 「의견 새」 위젯 (2026-12-29, 세운 "웹사이트 깔끔한 거 보면 새 같은 거 돌아다니잖아요? 그런 거 하나 만들어서 의견 수집").
 // 사이트에 <script src="https://feedback.oiyo.net/widget.js" defer></script> 한 줄만 넣는다.
 // 화면 오른쪽 아래 가장자리에만 앉아 가끔 깡충 뛰거나 몇 걸음 걷는다. 눌렀을 때만 의견 창이 열리고, 「새 숨기기」로 7일 끈다.
+// 그림은 Gemini로 만든 뱁새 8동작 WebP(feedback/public/art, 세운 12-29 「SVG 조악함, SVG 쓰지 말 것」). 동작은 그림 바꾸기 + 위치 이동만.
 // 글 읽기·계산을 막지 않게: 그림자 DOM(사이트 CSS와 섞이지 않음), 움직임 줄이기 설정이면 가만히, 탭이 안 보이면 멈춤.
 // 이름·연락처·IP는 받지 않는다. 보내는 것: 사이트 주소(서버가 Origin으로 확인), 경로(검색어 뺌), 언어, 좋아요/아쉬워요, 한마디.
 export const WIDGET_JS = String.raw`(() => {
@@ -31,6 +32,10 @@ export const WIDGET_JS = String.raw`(() => {
   const ACC = { tools: "#0f766e", game: "#c2410c", news: "#1e3a8a", wiki: "#7c4a21", blog: "#7c4a21" };
   const accent = (S && S.dataset.color) || ACC[host.split(".")[0]] || "#2f6b4f";
   const lift = Number((S && S.dataset.bottom) || 0) || 0;
+  const ART = (S && S.dataset.art) || new URL("art/", (S && S.src) || "https://feedback.oiyo.net/widget.js").href;
+  const F = { stand: "01-stand", blink: "02-blink", tilt: "03-tilt", crouch: "04-crouch", hop: "05-hop", walkA: "06-walk-a", walkB: "07-walk-b", wave: "08-wave" };
+  const src = (k) => ART + F[k] + ".webp";
+  Object.keys(F).forEach((k) => { const i = new Image(); i.src = src(k); });
 
   const el = document.createElement("div");
   el.setAttribute("data-oiyo-feedback", "");
@@ -38,23 +43,15 @@ export const WIDGET_JS = String.raw`(() => {
   root.innerHTML = '<style>' +
   ':host{all:initial}' +
   '.w{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(' + (12 + lift) + 'px + env(safe-area-inset-bottom));z-index:2147483000;font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1f2937}' +
-  '.bird{all:unset;cursor:pointer;display:block;width:48px;height:48px;transition:transform .9s cubic-bezier(.3,.7,.3,1);-webkit-tap-highlight-color:transparent}' +
-  '.bird:focus-visible{outline:3px solid ' + accent + ';outline-offset:3px;border-radius:50%}' +
-  '.bird svg{width:48px;height:48px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}' +
-  '.hop svg{animation:hop .5s ease-out}' +
-  '.walk svg .wing{animation:flap .18s ease-in-out 5}' +
-  '.walk svg .legs{animation:step .22s steps(2) 4}' +
-  '.tilt svg .head{animation:tilt 1.2s ease-in-out}' +
-  '.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5s infinite}' +
-  '@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(0) scaleY(.92)}}' +
-  '@keyframes flap{50%{transform:rotate(-18deg)}}' +
-  '@keyframes step{50%{transform:translateX(2px)}}' +
-  '@keyframes tilt{30%,70%{transform:rotate(-12deg)}}' +
-  '@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}' +
-  '.wing,.head{transform-box:fill-box;transform-origin:30% 30%}' +
-  '.bub{position:absolute;right:52px;bottom:30px;white-space:nowrap;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px 12px 2px 12px;padding:6px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;pointer-events:none}' +
+  '.bird{all:unset;cursor:pointer;display:block;width:82px;height:64px;transition:transform 1.1s cubic-bezier(.35,.6,.3,1);-webkit-tap-highlight-color:transparent}' +
+  '.bird:focus-visible{outline:3px solid ' + accent + ';outline-offset:3px;border-radius:16px}' +
+  '.bird img{display:block;width:82px;height:64px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));transition:transform .28s cubic-bezier(.2,.8,.3,1);user-select:none;-webkit-user-drag:none;pointer-events:none}' +
+  '.bird.face img{transform:scaleX(-1)}' +
+  '.bird.up img{transform:translateY(-18px)}' +
+  '.bird.face.up img{transform:translateY(-18px) scaleX(-1)}' +
+  '.bub{position:absolute;right:70px;bottom:44px;white-space:nowrap;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px 12px 2px 12px;padding:6px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;pointer-events:none}' +
   '.bub.on{opacity:1;transform:none}' +
-  '.p{position:absolute;right:0;bottom:58px;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:16px;padding:16px;box-shadow:0 12px 36px rgba(0,0,0,.18)}' +
+  '.p{position:absolute;right:0;bottom:72px;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:16px;padding:16px;box-shadow:0 12px 36px rgba(0,0,0,.18)}' +
   '.p[hidden]{display:none}' +
   '.q{font-weight:700;margin:0 36px 12px 0;font-size:16px}' +
   '.x{all:unset;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:20px;color:#6b7280}' +
@@ -77,18 +74,7 @@ export const WIDGET_JS = String.raw`(() => {
   '<div class="vs"><button class="v" type="button" data-v="1" aria-pressed="false">👍 <span></span></button><button class="v" type="button" data-v="-1" aria-pressed="false">👎 <span></span></button></div>' +
   '<textarea maxlength="500" rows="3"></textarea><input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">' +
   '<div class="row"><button class="h" type="button"></button><button class="s" type="button" disabled></button></div><p class="msg" role="status" aria-live="polite"></p></div>' +
-  '<button class="bird" type="button" aria-expanded="false">' +
-  '<svg viewBox="0 0 48 48" aria-hidden="true">' +
-  '<path d="M9 30 L2 26 L5 33 Z" fill="' + accent + '"/>' +
-  '<g class="legs" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"><path d="M22 40 v5 M19 45 h5"/><path d="M28 40 v5 M25 45 h5"/></g>' +
-  '<ellipse cx="25" cy="31" rx="16" ry="11.5" fill="' + accent + '"/>' +
-  '<ellipse cx="28" cy="35" rx="10" ry="6.5" fill="#fff7ed"/>' +
-  '<path class="wing" d="M14 28 Q22 22 30 30 Q22 36 14 28 Z" fill="#000" fill-opacity=".18"/>' +
-  '<g class="head"><circle cx="34" cy="20" r="9.5" fill="' + accent + '"/>' +
-  '<circle cx="37" cy="23" r="3" fill="#fb7185" fill-opacity=".35"/>' +
-  '<circle cx="36" cy="18" r="2.2" fill="#111"/><circle cx="36.8" cy="17.2" r=".7" fill="#fff"/>' +
-  '<rect class="lid" x="33.6" y="15.6" width="4.8" height="4.8" rx="2.4" fill="' + accent + '"/>' +
-  '<path d="M42.5 19.5 L48 21 L42.5 23 Z" fill="#f59e0b"/></g></svg></button></div>';
+  '<button class="bird" type="button" aria-expanded="false"><img alt="" width="82" height="64" draggable="false"></button></div>';
 
   const $ = (s) => root.querySelector(s);
   const bird = $(".bird"), panel = $(".p"), bub = $(".bub"), ta = $("textarea"), send = $(".s"), msg = $(".msg"), hp = $(".hp");
@@ -108,7 +94,7 @@ export const WIDGET_JS = String.raw`(() => {
   ta.addEventListener("input", ready);
   const toggle = (on) => {
     open = on; panel.hidden = !on; bird.setAttribute("aria-expanded", String(on)); bub.classList.remove("on");
-    if (on) { home(); setTimeout(() => (root.querySelector(".v") || ta).focus(), 30); } else bird.focus();
+    if (on) { home(); show("wave"); setTimeout(() => (root.querySelector(".v") || ta).focus(), 30); } else { show("stand"); bird.focus(); }
   };
   bird.addEventListener("click", () => toggle(!open));
   $(".x").addEventListener("click", () => toggle(false));
@@ -127,34 +113,43 @@ export const WIDGET_JS = String.raw`(() => {
     } catch (e) { msg.textContent = t[10]; ready(); }
   });
 
-  // 움직임: 가끔 깡충·고개 갸웃·몇 걸음 걷고 돌아오기. 창이 열려 있거나 탭이 안 보이면 쉰다.
+  // 움직임: 그림을 바꿔 깜빡이고, 가끔 깡충·고개 돌리기·몇 걸음 걷기. 창이 열려 있거나 탭이 안 보이면 쉰다.
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let x = 0;
-  const home = () => { x = 0; bird.style.transform = ""; };
-  const once = (cls, ms) => { bird.classList.add(cls); setTimeout(() => bird.classList.remove(cls), ms); };
+  const img = bird.querySelector("img");
+  let x = 0, busy = false;
+  const show = (k) => { img.src = src(k); };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const home = () => { x = 0; bird.style.transform = ""; bird.classList.remove("face", "up"); show(open ? "wave" : "stand"); };
+  const run = async (fn) => { if (busy || open || document.hidden) return; busy = true; try { await fn(); } finally { busy = false; if (!open) show("stand"); } };
+  const hop = () => run(async () => {
+    show("crouch"); await wait(140); show("hop"); bird.classList.add("up"); await wait(300);
+    bird.classList.remove("up"); await wait(200); show("crouch"); await wait(110);
+  });
+  const tilt = () => run(async () => { show("tilt"); await wait(1400); });
+  const walk = () => run(async () => {
+    const max = Math.min(170, window.innerWidth * 0.25);
+    const to = x ? 0 : -Math.round(50 + Math.random() * (max - 50));
+    bird.classList.toggle("face", to > x);   // 그림은 왼쪽을 본다. 오른쪽(제자리)으로 돌아갈 때만 뒤집는다.
+    x = to; bird.style.transform = x ? "translateX(" + x + "px)" : "";
+    for (let i = 0; i < 8; i++) { show(i % 2 ? "walkB" : "walkA"); await wait(140); }
+    bird.classList.remove("face");
+  });
+  const blink = () => { if (!busy && !open && !document.hidden) { show("blink"); setTimeout(() => { if (!busy) show(open ? "wave" : "stand"); }, 150); } setTimeout(blink, 2800 + Math.random() * 3500); };
   const act = () => {
-    if (!open && !document.hidden) {
-      const r = Math.random();
-      if (r < 0.4) once("hop", 600);
-      else if (r < 0.65) once("tilt", 1300);
-      else {
-        const max = Math.min(160, window.innerWidth * 0.25);
-        x = x ? 0 : -Math.round(40 + Math.random() * (max - 40));
-        bird.style.transform = "translateX(" + x + "px)" + (x ? " scaleX(-1)" : "");
-        once("walk", 900);
-        if (x) setTimeout(() => { if (!open) bird.style.transform = "translateX(" + x + "px)"; }, 950);
-      }
-    }
+    const r = Math.random();
+    (r < 0.4 ? hop : r < 0.65 ? tilt : walk)();
     setTimeout(act, 14000 + Math.random() * 22000);
   };
+  show("stand");
+  el.oiyoBird = { hop, tilt, walk, wave: () => run(async () => { show("wave"); await wait(1600); }) };  // 시안·점검용 손잡이
   const start = () => {
     document.body.appendChild(el);
     if (still) return;
-    setTimeout(act, 6000);
+    setTimeout(act, 6000); setTimeout(blink, 2500);
     try {
       if (!sessionStorage.getItem("oiyo-fb-bub")) {
         sessionStorage.setItem("oiyo-fb-bub", "1");
-        setTimeout(() => { if (!open) { bub.classList.add("on"); once("hop", 600); setTimeout(() => bub.classList.remove("on"), 4500); } }, 9000);
+        setTimeout(() => { if (!open) { bub.classList.add("on"); run(async () => { show("wave"); await wait(2200); }); setTimeout(() => bub.classList.remove("on"), 4500); } }, 9000);
       }
     } catch (e) {}
   };
