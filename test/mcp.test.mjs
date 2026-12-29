@@ -860,6 +860,33 @@ test("/mcp/kr-tax-filing keeps to the PlayMCP review rules: 20 tools at most, se
   assert.deepEqual(shared, [], "the two PlayMCP calculator servers do not repeat each other");
 });
 
+for (const key of ["labor", "business", "legal", "benefits"]) {
+  test(`PlayMCP field server ${key}: 20 tools at most, service name in every description, every tool answers`, async () => {
+    const { MCP_PROFILES } = await import("../src/modules/mcp-profiles.mjs");
+    const { tools: profile, paths: [path], descriptionPrefix } = MCP_PROFILES[key];
+    const names = new Set(TOOLS_SPEC.tools.map(t => t.function.name));
+    assert.ok(profile.length <= 20, "PlayMCP refuses a server with more than 20 tools");
+    for (const name of profile) assert.ok(names.has(name), `${name} exists in TOOLS_SPEC`);
+    const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "node", "MCP-Protocol-Version": "2025-06-18" };
+    const parse = async (response) => { const text = await response.text(); return JSON.parse(text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+    const post = (body) => worker.fetch(new Request(`https://api-oiyo.861106.workers.dev${path}`, { method: "POST", headers, body: JSON.stringify(body) }));
+    const list = await parse(await post({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }));
+    assert.deepEqual(list.result.tools.map(t => t.name).sort(), [...profile].sort());
+    for (const tool of list.result.tools) assert.ok(tool.description.startsWith(descriptionPrefix), tool.name);
+    for (const name of profile) {
+      assert.ok(fixtures[name], `${name} has a fixture`);
+      const res = await parse(await post({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: fixtures[name] } }));
+      assert.equal(res.result?.isError, false, `${name}: ${JSON.stringify(res.result ?? res.error).slice(0, 200)}`);
+    }
+  });
+}
+
+test("the PlayMCP servers do not repeat each other's tools", async () => {
+  const { MCP_PROFILES } = await import("../src/modules/mcp-profiles.mjs");
+  const all = ["kakao", "taxfiling", "fortune", "labor", "business", "legal", "benefits"].flatMap(key => MCP_PROFILES[key].tools);
+  assert.deepEqual(all.filter((name, i) => all.indexOf(name) !== i), []);
+});
+
 test("/mcp/tax puts Korean tax tools and the four NTS tools behind one address, each with a receipt", async () => {
   const { MCP_PROFILES } = await import("../src/modules/mcp-profiles.mjs");
   const { NTS_TOOL_NAMES } = await import("../src/modules/nts-bridge.mjs");
