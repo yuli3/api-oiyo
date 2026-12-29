@@ -15,3 +15,7 @@ npm-debug.log*
 # macOS
 .DS_Store
 chatgpt-plugin/*.zip
+
+# Keep local measurement samples and runner reports out of PRs.
+/docs/benchmarks/mcp-call*.json
+/_codex-queue/
