@@ -369,7 +369,8 @@ test("auto tax endpoint calculates vehicle annual tax and prepayment discount", 
   assert.equal(data.baseTax, 1998 * 200); // 399,600
   assert.equal(data.eduTax, Math.round(399600 * 0.3)); // 119,880
   assert.equal(data.prepaymentDiscountRate, 4.6);
-  assert.ok(data.annualTax < 519480);
+  assert.equal(data.annualTax, 495710);
+  assert.equal(data.prepaymentDiscountAmount, 23770);
 });
 
 test("auto registration endpoint calculates vehicle acquisition tax and eco discount", async () => {

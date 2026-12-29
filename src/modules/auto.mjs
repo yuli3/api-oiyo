@@ -1,70 +1,39 @@
+import { defaultTaxYear, prepayPlan } from "./vendor/tools-tax/kr-auto-tax.mjs";
+
 /**
- * Calculates annual South Korean motor vehicle tax (자동차세 및 연납 할인)
- * @param {Object} params
- * @param {"ice"|"ev"} [params.powerType="ice"] - Internal combustion engine or Electric/Hydrogen
- * @param {number} [params.engineCc=1998] - Engine displacement in cc
- * @param {number} [params.vehicleAgeYears=0] - Years since first registration
- * @param {"jan"|"mar"|"jun"|"regular"} [params.prepaymentMonth="jan"] - Month of annual prepayment (연납)
+ * 자동차세와 연납 할인 (예전 GET /v1/auto/tax 호환용, 새 경로는 /v1/tax/kr/car-tax).
+ * WHY 2026-12-29: 4.6/3.8/2.3%를 곱하던 어림 계산을 tools-oiyo kr-auto-tax.ts와 같은 계산식으로 바꿨어요.
+ * vehicleAgeYears는 차령이에요(0과 1은 새 차).
  */
 export function calculateCarTax({
   powerType = "ice",
   engineCc = 1998,
   vehicleAgeYears = 0,
   prepaymentMonth = "jan",
+  taxYear = defaultTaxYear(new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10)),
 }) {
-  const ageYears = parseInt(vehicleAgeYears, 10) || 0;
-  let baseTax = 0;
-  let eduTax = 0;
-  let ageDiscountRate = 0;
-
-  if (powerType === "ev") {
-    // Electric/Hydrogen vehicle: flat 100,000 KRW + 30,000 KRW education tax
-    baseTax = 100000;
-    eduTax = 30000;
-  } else {
-    const cc = parseInt(engineCc, 10);
-    if (isNaN(cc) || cc <= 0) {
-      throw new Error("Engine displacement cc must be a positive number");
-    }
-
-    let ratePerCc = 200;
-    if (cc <= 1000) ratePerCc = 80;
-    else if (cc <= 1600) ratePerCc = 140;
-    else ratePerCc = 200;
-
-    let unadjustedBaseTax = cc * ratePerCc;
-
-    // Age depreciation discount: from 3rd year, 5% per year, max 50%
-    if (ageYears >= 3) {
-      ageDiscountRate = Math.min(0.5, (ageYears - 2) * 0.05);
-    }
-
-    baseTax = Math.round(unadjustedBaseTax * (1 - ageDiscountRate));
-    eduTax = Math.round(baseTax * 0.3); // 30% Local Education Tax
-  }
-
-  const subtotal = baseTax + eduTax;
-
-  // Annual prepayment discounts (2026 guidelines: Jan 4.6%, Mar 3.8%, Jun 2.3%)
-  let prepaymentDiscountRate = 0;
-  if (prepaymentMonth === "jan") prepaymentDiscountRate = 0.046;
-  else if (prepaymentMonth === "mar") prepaymentDiscountRate = 0.038;
-  else if (prepaymentMonth === "jun") prepaymentDiscountRate = 0.023;
-
-  const prepaymentDiscountAmount = Math.round(subtotal * prepaymentDiscountRate);
-  const annualTax = Math.round(subtotal - prepaymentDiscountAmount);
-
+  const ageYears = Math.max(0, parseInt(vehicleAgeYears, 10) || 0);
+  const electric = powerType === "ev";
+  const cc = electric ? 0 : parseInt(engineCc, 10);
+  if (!electric && !(cc > 0)) throw new Error("Engine displacement cc must be a positive number");
+  const { base, options } = prepayPlan({
+    fuel: electric ? "electric" : "engine", cc, taxYear, regYear: taxYear - Math.max(1, ageYears - 1), regHalf: "first",
+  });
+  const pick = options.find((o) => o.month === { jan: 1, mar: 3, jun: 6, sep: 9 }[prepaymentMonth]);
+  const saving = pick?.saving ?? 0;
   return {
     powerType,
-    engineCc: powerType === "ev" ? null : parseInt(engineCc, 10),
+    engineCc: electric ? null : cc,
     vehicleAgeYears: ageYears,
-    ageDiscountRate: Number((ageDiscountRate * 100).toFixed(1)),
-    baseTax,
-    eduTax,
+    ageDiscountRate: Number((base.periods[0].relief * 100).toFixed(1)),
+    baseTax: base.carTax,
+    eduTax: base.educationTax,
     prepaymentMonth,
-    prepaymentDiscountRate: Number((prepaymentDiscountRate * 100).toFixed(1)),
-    prepaymentDiscountAmount,
-    annualTax,
+    prepaymentDiscountRate: Number(((saving / base.total) * 100).toFixed(1)),
+    prepaymentDiscountAmount: saving,
+    annualTax: base.total - saving,
+    taxYear,
+    replacement: "/v1/tax/kr/car-tax",
   };
 }
 

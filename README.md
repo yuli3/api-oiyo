@@ -136,6 +136,7 @@ The Actor is a paid wrapper around the same public MCP tools. Check its [current
 | `calculate_kr_long_term_care_copay` | Long-term care insurance copay (노인장기요양) by grade, home vs facility, 2026 limits. |
 | `check_kr_dependent_deduction` | Year-end dependent deduction (부양가족) check by age, income and living together, with tax saved per person. |
 | `calculate_kr_stock_major_shareholder_tax` | Listed stock major shareholder test (5B KRW or stake at previous year-end) and capital gains tax 20%/25%/30%. |
+| `calculate_kr_car_tax` | Yearly car tax (자동차세) and what paying it all in January, March, June or September saves (연납), with each window. |
 | `calculate_kr_dismissal_notice_pay` | Dismissal notice pay (해고예고수당): 30 days of ordinary wage without 30 days' notice, with the 제26조 exceptions. |
 | `calculate_kr_shutdown_allowance` | Shutdown allowance (휴업수당): 70% of average wage, ordinary-wage alternative, partial-work deduction, 5+ employees. |
 | `calculate_kr_reduced_hours_childcare_pay` | Reduced hours for childcare benefit 2026: first 10 h at 100% (cap 2.5M), rest 80% (cap 1.6M). |
