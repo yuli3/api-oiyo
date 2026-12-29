@@ -8,5 +8,7 @@
   "observability": { "enabled": true, "head_sampling_rate": 1 },
   // 한 IP가 1분에 10번 넘게 보내면 429. 값은 메모리에만 있고 적지 않는다.
   "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "2313", "simple": { "limit": 10, "period": 60 } }],
+  // 새 그림(8동작 WebP)은 정적 파일로 /art/*.webp 에서 바로 나간다. 없는 경로만 Worker가 받는다.
+  "assets": { "directory": "./public" },
   "d1_databases": [{ "binding": "DB", "database_name": "oiyo-feedback", "database_id": "03811834-e9aa-48e4-8786-5b5f0530d64c" }]
 }
