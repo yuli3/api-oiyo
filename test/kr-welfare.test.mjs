@@ -219,6 +219,13 @@ test("월세 세액공제: 산출세액을 안 주면 실제 덜 내는 세금�
   assert.equal(m.body.result.youth.state, "no");
   assert.equal(m.body.result.report.required, true);
   assert.ok(m.body.page.includes("monthly-rent-move-flow"));
+  // 2026-12-30: rent paid from 2027 uses the 14M limit; must equal the single-credit tool with the same year.
+  const high27 = { deposit: 10000000, monthlyRent: 1100000, salary: 50000000, age: 40, rentCreditEligible: true, livesApart: true, youthAssets: 5000000 };
+  const y26 = await call("/v1/lease/kr/rent-move-flow", high27);
+  const y27 = await call("/v1/lease/kr/rent-move-flow", { ...high27, year: 2027 });
+  const one27 = await call("/v1/tax/kr/monthly-rent-credit", { income: 50000000, incomeType: "wage", monthlyRent: 1100000, months: 12, year: 2027 });
+  assert.ok(y27.body.result.rentCredit.actual > y26.body.result.rentCredit.actual);
+  assert.equal(y27.body.result.rentCredit.actual, one27.body.result.actualSaving.total);
   assert.equal((await call("/v1/lease/kr/rent-move-flow", { deposit: 1, monthlyRent: 1 })).status, 400);
 });
 
