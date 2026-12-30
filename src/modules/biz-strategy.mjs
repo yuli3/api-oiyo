@@ -755,7 +755,7 @@ function strategyDocument(i) {
   return {
     ...r,
     howToUse: "Fix every finding with ok=false (detail gives line numbers), then call again. A pass needs all checks but one. For the argument itself use the 10-point review in the oiyo-strategy-desk skill (references/review.md).",
-    skill: "https://github.com/yuli3/oiyo-skills/tree/main/skills/oiyo-strategy-desk",
+    skill: "oiyo-strategy-desk in https://github.com/yuli3/oiyo-skills",
     disclaimer: "Counts the form of the document only; it does not judge whether the facts or the reasoning are right. Nothing was stored.",
   };
 }
