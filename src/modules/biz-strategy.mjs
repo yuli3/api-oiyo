@@ -30,6 +30,7 @@ import { DISCLAIMER as LAW_DISCLAIMER, LAW_GUIDE_AS_OF, PROFESSIONS, SCOPE_MATRI
 import { addReceipt, caseView, cleanAnswers, cleanReceipt, newCase, parseCase } from "./vendor/tools-tax/tax-case.mjs";
 import { decodeProfile, taxBrief } from "./vendor/tools-tax/tax-brief.mjs";
 import { BIZ_ENDPOINTS, BIZ_TOOLS } from "./biz-tools-spec.mjs";
+import { check as checkStrategyDocument } from "./vendor/oiyo-skills/strategy-check.mjs";
 import { makePracticeHandlers } from "./practice.mjs";
 import { makeProGapHandlers } from "./pro-gap.mjs";
 import { makeCountryTaxHandlers } from "./country-tax.mjs";
@@ -749,6 +750,16 @@ function statutes(i) {
   return { asOf: LAW_GUIDE_AS_OF, results: findStatutes(i.query, i.domain, i.limit ?? 8).map((s) => ({ ...s, url: statuteUrl(s) })), note: "plain is a plain-Korean summary, not the official text; confirm the article at law.go.kr", disclaimer: LAW_DISCLAIMER };
 }
 
+function strategyDocument(i) {
+  const r = checkStrategyDocument(i.document);
+  return {
+    ...r,
+    howToUse: "Fix every finding with ok=false (detail gives line numbers), then call again. A pass needs all checks but one. For the argument itself use the 10-point review in the oiyo-strategy-desk skill (references/review.md).",
+    skill: "oiyo-strategy-desk in https://github.com/yuli3/oiyo-skills",
+    disclaimer: "Counts the form of the document only; it does not judge whether the facts or the reasoning are right. Nothing was stored.",
+  };
+}
+
 const HANDLERS = {
   "/v1/biz/decision-tree": decisionTree,
   "/v1/biz/critical-path": criticalPath,
@@ -768,6 +779,7 @@ const HANDLERS = {
   "/v1/biz/market-test": marketTest,
   "/v1/biz/sales-rebates": rebates,
   "/v1/biz/acquisition": acquisition,
+  "/v1/biz/strategy-document": strategyDocument,
   "/v1/benefits/kr/work-child-incentive": workChild,
   "/v1/benefits/kr/maternity-leave-pay": maternity,
   "/v1/labor/kr/wage-guarantee": guarantee,

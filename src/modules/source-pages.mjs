@@ -57,6 +57,7 @@ export const SOURCE_PAGES = Object.freeze({
   analyze_market_test: `${TOOLS}market-test-calculator/`,
   check_sales_rebates: `${TOOLS}sales-rebate-checker/`,
   evaluate_acquisition: `${TOOLS}acquisition-integration-check/`,
+  check_strategy_document: `${TOOLS}business-toolkit/`,
   calculate_kr_work_child_incentive: `${TOOLS}work-child-incentive-calculator/`,
   calculate_kr_maternity_leave_pay: `${TOOLS}maternity-leave-pay-calculator/`,
   calculate_kr_wage_guarantee: `${TOOLS}unpaid-wage-guarantee-calculator/`,

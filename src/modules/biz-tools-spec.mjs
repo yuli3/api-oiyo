@@ -279,6 +279,12 @@ export const BIZ_TOOLS = [
       integrationCost: num("One-off pre-tax integration cost", 0),
       years: { type: "integer", minimum: 1, maximum: 20, description: "Years to project, default 7" },
     }, ["price", "targetNetIncome", "acquirerNetIncome", "acquirerShares", "sharePrice", "stockPortion", "debtRate", "taxRate", "synergy", "rampYears", "integrationCost"]),
+  // 2026-12-30: 경영기법 데스크 결과물 검사(oiyo-skills oiyo-strategy-desk와 같은 검사기)
+  fn("check_strategy_document",
+    "Checks a decision memo, proposal (기안서), report or slide script written in Markdown for the things a decision-maker needs, and returns a score with line numbers: answer in the first lines, headings that state a conclusion instead of a label, next actions with an owner and a date, numbers marked with a source or as an assumption, the value at which the conclusion flips, alternatives not chosen, short lists, and Korean coined words or translationese. Counts form only; it does not judge whether the argument is right. Nothing is stored.",
+    {
+      document: str("The whole document in Markdown (Korean or English), at most 60,000 characters", 60000),
+    }, ["document"]),
   // 2026-11-16: 생활 지원금·노동권 6종(장려금·출산휴가·대지급금·산재·월세 공제·퇴직연금)
   ...WELFARE_TOOLS,
   // 2026-11-16: 법령 길잡이 5분야(업무 범위·선제 질문·조문 찾기)
@@ -309,6 +315,7 @@ export const BIZ_ENDPOINTS = {
   analyze_market_test: { path: "/v1/biz/market-test", method: "POST" },
   check_sales_rebates: { path: "/v1/biz/sales-rebates", method: "POST" },
   evaluate_acquisition: { path: "/v1/biz/acquisition", method: "POST" },
+  check_strategy_document: { path: "/v1/biz/strategy-document", method: "POST" },
   ...WELFARE_ENDPOINTS,
   ...LAW_GUIDE_ENDPOINTS,
   ...PRACTICE_ENDPOINTS,
