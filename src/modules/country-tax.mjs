@@ -20,13 +20,13 @@ import { TW_TAX_AS_OF, TW_TAX_NOTE, twAppealDeadlines, twBusinessTax, twDeprecia
 import { intake as worldIntake } from "./vendor/tools-tax/world-law-intake-2026.mjs";
 import { CELLS as SCOPE_CELLS, COUNTRIES as SCOPE_COUNTRIES, TASKS as SCOPE_TASKS, STATUS_LABEL as SCOPE_STATUS, FROM_LABEL as SCOPE_FROM, SCOPE_AS_OF, filledCount as scopeFilled, totalCells as scopeTotal, registersFor as scopeRegisters, selfHelpFor as scopeSelfHelp, sourcesFor as scopeSources, afterHireFor as scopeAfterHire, boundaryFor as scopeBoundary, CHANNEL_KIND as SCOPE_CHANNEL } from "./vendor/tools-tax/world-pro-scope.mjs";
 import { KR_LEDGER_AS_OF, LEDGER_GROUPS, LEDGER_STATUS, ledgerJson, ledgerState } from "./vendor/tools-tax/kr-value-ledger.mjs";
-import { twDebtClearance, esSecondChance, esInheritanceDeadline } from "./vendor/tools-tax/world-fresh-start-2026.mjs";
-import { jpCourtFee, deCourtFee } from "./vendor/tools-tax/world-court-fees-2026.mjs";
-import { jpOvertimeCheck, ukIrregularHoliday } from "./vendor/tools-tax/world-labor-practice-2026.mjs";
-import { deKleinunternehmer, sgGstRegistration } from "./vendor/tools-tax/world-small-business-vat-2026.mjs";
-import { ukMaternityPay, ukChildBenefit, jpChildcareLeave, jpChildAllowance, deElterngeld } from "./vendor/tools-tax/world-parental-pay-2026.mjs";
+import { FRESH_START_AS_OF, twDebtClearance, esSecondChance, esInheritanceDeadline } from "./vendor/tools-tax/world-fresh-start-2026.mjs";
+import { COURT_FEES_AS_OF, jpCourtFee, deCourtFee } from "./vendor/tools-tax/world-court-fees-2026.mjs";
+import { LABOR_PRACTICE_AS_OF, jpOvertimeCheck, ukIrregularHoliday } from "./vendor/tools-tax/world-labor-practice-2026.mjs";
+import { SMALL_VAT_AS_OF, deKleinunternehmer, sgGstRegistration } from "./vendor/tools-tax/world-small-business-vat-2026.mjs";
+import { PARENTAL_AS_OF, ukMaternityPay, ukChildBenefit, jpChildcareLeave, jpChildAllowance, deElterngeld } from "./vendor/tools-tax/world-parental-pay-2026.mjs";
 import { lateInterest } from "./vendor/tools-tax/world-late-payment-2026.mjs";
-import { erbschaftsteuer, mietkaution, pfaendung, verjaehrung, widerruf } from "./vendor/tools-tax/de-life-law-2026.mjs";
+import { DE_LIFE_AS_OF, erbschaftsteuer, mietkaution, pfaendung, verjaehrung, widerruf } from "./vendor/tools-tax/de-life-law-2026.mjs";
 import { us401kLimit, usIraLimit, rothIraLimit, tradVsRoth, ukPensionRelief } from "./vendor/tools-tax/country-pension-4.mjs";
 import { socialSecurityTable, pmiDates, ukStudentLoan, nisaPlan } from "./vendor/tools-tax/country-finance-2.mjs";
 import { lisaPlan, cpfRefund } from "./vendor/tools-tax/country-finance-3.mjs";
@@ -59,8 +59,8 @@ import { calculateTaiwanLeave } from "./vendor/tools-tax/taiwan-leave.mjs";
 import { calculateTaiwanOvertime } from "./vendor/tools-tax/taiwan-overtime.mjs";
 import { calculateCaliforniaOvertime } from "./vendor/tools-tax/california-overtime.mjs";
 import { holidays2027, holidayName, workdays2027 } from "./vendor/tools-tax/world-holidays-2027.mjs";
-import { japanFreelance, chinaFreelance, franceMicro, spainAutonomo } from "./vendor/tools-tax/freelancer-tax-countries.mjs";
-import { japanCapitalGainsTax, chinaCapitalGainsTax, franceCapitalGainsTax, spainCapitalGainsTax } from "./vendor/tools-tax/capital-gains-tax-countries.mjs";
+import { FREELANCER_TAX_AS_OF, japanFreelance, chinaFreelance, franceMicro, spainAutonomo } from "./vendor/tools-tax/freelancer-tax-countries.mjs";
+import { CAPITAL_GAINS_TAX_AS_OF, japanCapitalGainsTax, chinaCapitalGainsTax, franceCapitalGainsTax, spainCapitalGainsTax } from "./vendor/tools-tax/capital-gains-tax-countries.mjs";
 import { krDepreciation } from "./vendor/tools-tax/kr-tax-depreciation-2026.mjs";
 import { twParcel, usParcel } from "./vendor/tools-tax/world-parcel-import-3-2026.mjs";
 import { euParcel, auParcel, sgParcel, cnCrossBorder } from "./vendor/tools-tax/world-parcel-import-2-2026.mjs";
@@ -212,29 +212,29 @@ export function makeCountryTaxHandlers() {
     "/v1/home-purchase/fr": (i) => ({ ...homePurchaseTax({ ...i, country: "FR" }), page: "https://tools.oiyo.net/fr/acquisition-tax-calculator/", note: HOME_NOTE }),
     "/v1/home-purchase/es": (i) => ({ ...homePurchaseTax({ ...i, country: "ES" }), page: "https://tools.oiyo.net/es/acquisition-tax-calculator/", note: HOME_NOTE }),
     "/v1/home-purchase/cn": (i) => ({ ...homePurchaseTax({ ...i, country: "CN" }), page: "https://tools.oiyo.net/zh/acquisition-tax-calculator/", note: HOME_NOTE }),
-    "/v1/de/inheritance-tax": (i) => ({ ...erbschaftsteuer(i), page: "https://tools.oiyo.net/de/erbschaftsteuer-rechner-2026/", note: DE_LIFE_NOTE }),
-    "/v1/de/garnishment": (i) => ({ ...pfaendung(i), page: "https://tools.oiyo.net/de/pfaendungsfreigrenze-rechner-2026/", note: DE_LIFE_NOTE }),
-    "/v1/de/withdrawal": (i) => ({ ...widerruf(i), page: "https://tools.oiyo.net/de/widerruf-kaution-verjaehrung-rechner/", note: DE_LIFE_NOTE }),
-    "/v1/de/rent-deposit": (i) => ({ ...mietkaution(i), page: "https://tools.oiyo.net/de/widerruf-kaution-verjaehrung-rechner/", note: DE_LIFE_NOTE }),
-    "/v1/de/limitation": (i) => ({ ...verjaehrung(i), page: "https://tools.oiyo.net/de/widerruf-kaution-verjaehrung-rechner/", note: DE_LIFE_NOTE }),
+    "/v1/de/inheritance-tax": (i) => ({ ...erbschaftsteuer(i), asOf: DE_LIFE_AS_OF, page: "https://tools.oiyo.net/de/erbschaftsteuer-rechner-2026/", note: DE_LIFE_NOTE }),
+    "/v1/de/garnishment": (i) => ({ ...pfaendung(i), asOf: DE_LIFE_AS_OF, page: "https://tools.oiyo.net/de/pfaendungsfreigrenze-rechner-2026/", note: DE_LIFE_NOTE }),
+    "/v1/de/withdrawal": (i) => ({ ...widerruf(i), asOf: DE_LIFE_AS_OF, page: "https://tools.oiyo.net/de/widerruf-kaution-verjaehrung-rechner/", note: DE_LIFE_NOTE }),
+    "/v1/de/rent-deposit": (i) => ({ ...mietkaution(i), asOf: DE_LIFE_AS_OF, page: "https://tools.oiyo.net/de/widerruf-kaution-verjaehrung-rechner/", note: DE_LIFE_NOTE }),
+    "/v1/de/limitation": (i) => ({ ...verjaehrung(i), asOf: DE_LIFE_AS_OF, page: "https://tools.oiyo.net/de/widerruf-kaution-verjaehrung-rechner/", note: DE_LIFE_NOTE }),
     "/v1/late-payment/de": (i) => ({ ...lateInterest({ ...i, country: "DE" }), page: `${EN}b2b-late-payment-interest-calculator/`, note: LATE_NOTE }),
     "/v1/late-payment/fr": (i) => ({ ...lateInterest({ ...i, country: "FR" }), page: `${EN}b2b-late-payment-interest-calculator/`, note: LATE_NOTE }),
     "/v1/late-payment/es": (i) => ({ ...lateInterest({ ...i, country: "ES" }), page: `${EN}b2b-late-payment-interest-calculator/`, note: LATE_NOTE }),
     "/v1/late-payment/uk": (i) => ({ ...lateInterest({ ...i, country: "UK" }), page: `${EN}b2b-late-payment-interest-calculator/`, note: LATE_NOTE }),
-    "/v1/parental/uk-maternity-pay": (i) => ({ ...ukMaternityPay(i), page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
-    "/v1/parental/uk-child-benefit": (i) => ({ ...ukChildBenefit(i), page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
-    "/v1/parental/jp-childcare-leave": (i) => ({ ...jpChildcareLeave(i), page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
-    "/v1/parental/jp-child-allowance": (i) => ({ ...jpChildAllowance(i), page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
-    "/v1/parental/de-elterngeld": (i) => ({ ...deElterngeld(i), page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
-    "/v1/small-business-vat/de": (i) => ({ ...deKleinunternehmer(i), page: `${EN}small-business-vat-registration-check/`, note: SMALL_VAT_NOTE }),
-    "/v1/small-business-vat/sg": (i) => ({ ...sgGstRegistration(i), page: `${EN}small-business-vat-registration-check/`, note: SMALL_VAT_NOTE }),
-    "/v1/labor-practice/jp-overtime": (i) => ({ ...jpOvertimeCheck(i), page: `${EN}overtime-cap-holiday-accrual-check/`, note: LABOR_PRACTICE_NOTE }),
-    "/v1/labor-practice/uk-holiday": (i) => ({ ...ukIrregularHoliday(i), page: `${EN}overtime-cap-holiday-accrual-check/`, note: LABOR_PRACTICE_NOTE }),
-    "/v1/court-fee/jp": (i) => ({ ...jpCourtFee(i), page: `${EN}court-fee-calculator-japan-germany/`, note: COURT_FEE_NOTE }),
-    "/v1/court-fee/de": (i) => ({ ...deCourtFee(i), page: `${EN}court-fee-calculator-japan-germany/`, note: COURT_FEE_NOTE }),
-    "/v1/fresh-start/tw-debt": (i) => ({ ...twDebtClearance(i), page: "https://tools.oiyo.net/zh/taiwan-debt-clearance-checker/", note: FRESH_START_NOTE }),
-    "/v1/fresh-start/es-second-chance": (i) => ({ ...esSecondChance(i), page: "https://tools.oiyo.net/es/segunda-oportunidad-plazo-sucesiones/", note: FRESH_START_NOTE }),
-    "/v1/fresh-start/es-inheritance": (i) => ({ ...esInheritanceDeadline(i), page: "https://tools.oiyo.net/es/segunda-oportunidad-plazo-sucesiones/", note: FRESH_START_NOTE }),
+    "/v1/parental/uk-maternity-pay": (i) => ({ ...ukMaternityPay(i), asOf: PARENTAL_AS_OF, page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
+    "/v1/parental/uk-child-benefit": (i) => ({ ...ukChildBenefit(i), asOf: PARENTAL_AS_OF, page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
+    "/v1/parental/jp-childcare-leave": (i) => ({ ...jpChildcareLeave(i), asOf: PARENTAL_AS_OF, page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
+    "/v1/parental/jp-child-allowance": (i) => ({ ...jpChildAllowance(i), asOf: PARENTAL_AS_OF, page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
+    "/v1/parental/de-elterngeld": (i) => ({ ...deElterngeld(i), asOf: PARENTAL_AS_OF, page: `${EN}parental-pay-calculator-2026/`, note: PARENTAL_NOTE }),
+    "/v1/small-business-vat/de": (i) => ({ ...deKleinunternehmer(i), asOf: SMALL_VAT_AS_OF, page: `${EN}small-business-vat-registration-check/`, note: SMALL_VAT_NOTE }),
+    "/v1/small-business-vat/sg": (i) => ({ ...sgGstRegistration(i), asOf: SMALL_VAT_AS_OF, page: `${EN}small-business-vat-registration-check/`, note: SMALL_VAT_NOTE }),
+    "/v1/labor-practice/jp-overtime": (i) => ({ ...jpOvertimeCheck(i), asOf: LABOR_PRACTICE_AS_OF, page: `${EN}overtime-cap-holiday-accrual-check/`, note: LABOR_PRACTICE_NOTE }),
+    "/v1/labor-practice/uk-holiday": (i) => ({ ...ukIrregularHoliday(i), asOf: LABOR_PRACTICE_AS_OF, page: `${EN}overtime-cap-holiday-accrual-check/`, note: LABOR_PRACTICE_NOTE }),
+    "/v1/court-fee/jp": (i) => ({ ...jpCourtFee(i), asOf: COURT_FEES_AS_OF, page: `${EN}court-fee-calculator-japan-germany/`, note: COURT_FEE_NOTE }),
+    "/v1/court-fee/de": (i) => ({ ...deCourtFee(i), asOf: COURT_FEES_AS_OF, page: `${EN}court-fee-calculator-japan-germany/`, note: COURT_FEE_NOTE }),
+    "/v1/fresh-start/tw-debt": (i) => ({ ...twDebtClearance(i), asOf: FRESH_START_AS_OF, page: "https://tools.oiyo.net/zh/taiwan-debt-clearance-checker/", note: FRESH_START_NOTE }),
+    "/v1/fresh-start/es-second-chance": (i) => ({ ...esSecondChance(i), asOf: FRESH_START_AS_OF, page: "https://tools.oiyo.net/es/segunda-oportunidad-plazo-sucesiones/", note: FRESH_START_NOTE }),
+    "/v1/fresh-start/es-inheritance": (i) => ({ ...esInheritanceDeadline(i), asOf: FRESH_START_AS_OF, page: "https://tools.oiyo.net/es/segunda-oportunidad-plazo-sucesiones/", note: FRESH_START_NOTE }),
     "/v1/take-home/uk": (i) => ({ ...ukTakeHome(i), page: `${EN}uk-take-home-pay-calculator-2026/`, note: TH_NOTE }),
     "/v1/take-home/us": (i) => ({ ...usTakeHome(i), page: `${EN}us-take-home-pay-calculator-2026/`, note: TH_NOTE }),
     "/v1/take-home/jp": (i) => ({ ...jpTakeHome(i), page: `${JA}japan-salary-calculator/`, note: TH_NOTE }),
@@ -461,21 +461,21 @@ export function makeCountryTaxHandlers() {
     "/v1/tax/world/freelancer": (i) => {
       const c = S(i?.country).toLowerCase();
       const page = `${T}/${{ jp: "ja", cn: "zh", fr: "fr", es: "es" }[c] ?? "en"}/freelancer-tax-calculator/`;
-      const note = "Estimate from the freelancer tax engine (values as of 2026-10-20). Not tax advice or a return.";
-      if (c === "jp") return { country: c, ...japanFreelance({ revenue: n(i?.revenue), expenses: n(i?.expenses), blueDeduction: ["65", "55", "10", "0"].includes(S(i?.jpBlueDeduction)) ? Number(S(i.jpBlueDeduction)) * 10_000 : 650_000, healthInsurance: n(i?.healthInsurance), pension: n(i?.pension), otherDeductions: 0, spouse: false, dependents: 0, enterpriseRate: n(i?.enterpriseRate), withheld: n(i?.withheld) }), page, note };
-      if (c === "cn") return { country: c, ...chinaFreelance({ revenue: n(i?.revenue), costs: n(i?.expenses), hasComprehensive: i?.hasComprehensive === true, socialInsurance: n(i?.socialInsurance), specialAdditional: 0, other: 0, selfEmployedHalf: i?.selfEmployedHalf === true, prepaid: n(i?.withheld) }), page, note };
-      if (c === "fr") return { country: c, ...franceMicro({ turnover: n(i?.revenue), activity: ["vente", "bic-services", "bnc", "cipav"].includes(S(i?.activity)) ? S(i.activity) : "bnc", acre: [0, 0.5, 0.25].includes(n(i?.acre)) ? n(i.acre) : 0, versementLiberatoire: i?.versementLiberatoire === true, otherHouseholdNet: n(i?.otherHouseholdNet), couple: i?.couple === true, children: n(i?.children) }), page, note };
-      if (c === "es") return { country: c, ...spainAutonomo({ income: n(i?.revenue), expenses: n(i?.expenses), tarifaPlana: i?.tarifaPlana === true, withholdingRate: [0, 0.07, 0.15].includes(n(i?.withholdingRate)) ? n(i.withholdingRate) : 0.15, children: n(i?.children), over65: i?.over65 === true }), page, note };
+      const note = `Estimate from the freelancer tax engine (values as of ${FREELANCER_TAX_AS_OF}). Not tax advice or a return.`;
+      if (c === "jp") return { country: c, ...japanFreelance({ revenue: n(i?.revenue), expenses: n(i?.expenses), blueDeduction: ["65", "55", "10", "0"].includes(S(i?.jpBlueDeduction)) ? Number(S(i.jpBlueDeduction)) * 10_000 : 650_000, healthInsurance: n(i?.healthInsurance), pension: n(i?.pension), otherDeductions: 0, spouse: false, dependents: 0, enterpriseRate: n(i?.enterpriseRate), withheld: n(i?.withheld) }), asOf: FREELANCER_TAX_AS_OF, page, note };
+      if (c === "cn") return { country: c, ...chinaFreelance({ revenue: n(i?.revenue), costs: n(i?.expenses), hasComprehensive: i?.hasComprehensive === true, socialInsurance: n(i?.socialInsurance), specialAdditional: 0, other: 0, selfEmployedHalf: i?.selfEmployedHalf === true, prepaid: n(i?.withheld) }), asOf: FREELANCER_TAX_AS_OF, page, note };
+      if (c === "fr") return { country: c, ...franceMicro({ turnover: n(i?.revenue), activity: ["vente", "bic-services", "bnc", "cipav"].includes(S(i?.activity)) ? S(i.activity) : "bnc", acre: [0, 0.5, 0.25].includes(n(i?.acre)) ? n(i.acre) : 0, versementLiberatoire: i?.versementLiberatoire === true, otherHouseholdNet: n(i?.otherHouseholdNet), couple: i?.couple === true, children: n(i?.children) }), asOf: FREELANCER_TAX_AS_OF, page, note };
+      if (c === "es") return { country: c, ...spainAutonomo({ income: n(i?.revenue), expenses: n(i?.expenses), tarifaPlana: i?.tarifaPlana === true, withholdingRate: [0, 0.07, 0.15].includes(n(i?.withholdingRate)) ? n(i.withholdingRate) : 0.15, children: n(i?.children), over65: i?.over65 === true }), asOf: FREELANCER_TAX_AS_OF, page, note };
       return { error: "country must be jp, cn, fr or es" };
     },
     "/v1/tax/world/property-capital-gains": (i) => {
       const c = S(i?.country).toLowerCase();
       const page = `${T}/${{ jp: "ja", cn: "zh", fr: "fr", es: "es" }[c] ?? "en"}/capital-gains-tax-calculator/`;
-      const note = "Estimate from the property capital gains engine (values as of 2026-10-19). Not tax advice.";
-      if (c === "jp") return { country: c, ...japanCapitalGainsTax({ salePrice: n(i?.salePrice), acquisitionCost: n(i?.purchasePrice), estimatedCost: i?.estimatedCost === true, sellingCosts: n(i?.costs), acquisitionYear: i?.acquisitionYear === undefined ? 2026 - Math.round(n(i?.years)) : n(i.acquisitionYear), saleYear: i?.saleYear === undefined ? 2026 : n(i.saleYear), residence: i?.residence === true, reducedRate: i?.reducedRate === true }), page, note };
-      if (c === "cn") return { country: c, ...chinaCapitalGainsTax({ salePrice: n(i?.salePrice), originalValue: n(i?.purchasePrice), expenses: n(i?.costs), method: S(i?.method) === "deemed" ? "deemed" : "actual", deemedRate: i?.deemedRate === undefined ? 0.01 : n(i.deemedRate), fiveYearsOnly: i?.fiveYearsOnly === true }), page, note };
-      if (c === "fr") return { country: c, ...franceCapitalGainsTax({ salePrice: n(i?.salePrice), purchasePrice: n(i?.purchasePrice), acquisitionFees: n(i?.costs), forfaitAcquisition: i?.forfaitAcquisition === true, works: 0, forfaitTravaux: i?.forfaitTravaux === true, years: n(i?.years), residencePrincipale: i?.residence === true }), page, note };
-      if (c === "es") return { country: c, ...spainCapitalGainsTax({ salePrice: n(i?.salePrice), saleCosts: 0, purchasePrice: n(i?.purchasePrice), purchaseCosts: n(i?.costs), reinvested: n(i?.reinvested), viviendaHabitual: i?.residence === true, over65: i?.over65 === true }), page, note };
+      const note = `Estimate from the property capital gains engine (values as of ${CAPITAL_GAINS_TAX_AS_OF}). Not tax advice.`;
+      if (c === "jp") return { country: c, ...japanCapitalGainsTax({ salePrice: n(i?.salePrice), acquisitionCost: n(i?.purchasePrice), estimatedCost: i?.estimatedCost === true, sellingCosts: n(i?.costs), acquisitionYear: i?.acquisitionYear === undefined ? 2026 - Math.round(n(i?.years)) : n(i.acquisitionYear), saleYear: i?.saleYear === undefined ? 2026 : n(i.saleYear), residence: i?.residence === true, reducedRate: i?.reducedRate === true }), asOf: CAPITAL_GAINS_TAX_AS_OF, page, note };
+      if (c === "cn") return { country: c, ...chinaCapitalGainsTax({ salePrice: n(i?.salePrice), originalValue: n(i?.purchasePrice), expenses: n(i?.costs), method: S(i?.method) === "deemed" ? "deemed" : "actual", deemedRate: i?.deemedRate === undefined ? 0.01 : n(i.deemedRate), fiveYearsOnly: i?.fiveYearsOnly === true }), asOf: CAPITAL_GAINS_TAX_AS_OF, page, note };
+      if (c === "fr") return { country: c, ...franceCapitalGainsTax({ salePrice: n(i?.salePrice), purchasePrice: n(i?.purchasePrice), acquisitionFees: n(i?.costs), forfaitAcquisition: i?.forfaitAcquisition === true, works: 0, forfaitTravaux: i?.forfaitTravaux === true, years: n(i?.years), residencePrincipale: i?.residence === true }), asOf: CAPITAL_GAINS_TAX_AS_OF, page, note };
+      if (c === "es") return { country: c, ...spainCapitalGainsTax({ salePrice: n(i?.salePrice), saleCosts: 0, purchasePrice: n(i?.purchasePrice), purchaseCosts: n(i?.costs), reinvested: n(i?.reinvested), viviendaHabitual: i?.residence === true, over65: i?.over65 === true }), asOf: CAPITAL_GAINS_TAX_AS_OF, page, note };
       return { error: "country must be jp, cn, fr or es" };
     },
     "/v1/life/world/vehicle-tax": (i) => {

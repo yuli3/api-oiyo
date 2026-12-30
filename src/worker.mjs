@@ -1,3 +1,4 @@
+import { RATES_VERIFIED_ON } from "./modules/kr-rates-2026.mjs";
 import { getHolidays, isBusinessDay, calculateDday, calculateWorkdays } from "./modules/calendar.mjs";
 import { calculateSaju, calculateElementsBalance } from "./modules/saju.mjs";
 import { zodiacDailyFortune } from "./modules/zodiac-fortune.mjs";
@@ -1510,7 +1511,7 @@ async function route(request, env) {
           isMinorRecipient,
           hasVoluntaryReporting,
         });
-        return new Response(method === "HEAD" ? null : JSON.stringify(res), {
+        return new Response(method === "HEAD" ? null : JSON.stringify({ ...res, asOf: RATES_VERIFIED_ON }), {
           status: 200,
           headers: commonHeaders,
         });
