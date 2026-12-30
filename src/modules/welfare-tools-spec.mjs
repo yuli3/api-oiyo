@@ -59,7 +59,7 @@ export const WELFARE_TOOLS = [
     }, ["income", "incomeType", "monthlyRent", "months"]),
   // 2026-12-25 「잘 되는 도구 엮기」 첫 흐름: 같은 보증금·월세·연봉을 세 계산에 넘겨요.
   fn("plan_kr_rent_move",
-    "Korean monthly-rent move in one call (월세 이사 한 장, 월세 이사 비용, 이사 한 번에): the same deposit, monthly rent, salary and age flow into the brokerage fee cap (공인중개사법 시행규칙 별표1: deposit + rent × 100, or × 70 below 50M), the monthly rent tax credit as tax actually saved (조특법 제95조의2, capped by the year-end tax of a single wage earner with only social insurance and net of the lost 130k standard credit) and youth monthly rent support (청년월세, up to 200k × 24 months; parents' check left 'check' when their income or assets are not given). Returns one-time cost, real monthly cost, first-year total, whether the lease must be reported (deposit > 60M or rent > 300k) and dated tasks: rental report 30 days, move-in report 14 days (주민등록법 제16조), fixed date as soon as you move in, year-end claim. Rent credit only counts when rentCreditEligible is true (homeless head of household, ≤ 85㎡ or ≤ 400M standard price).",
+    "Korean monthly-rent move in one call (월세 이사 한 장, 월세 이사 비용, 이사 한 번에): the same deposit, monthly rent, salary and age flow into the brokerage fee cap (공인중개사법 시행규칙 별표1: deposit + rent × 100, or × 70 below 50M), the monthly rent tax credit as tax actually saved (조특법 제95조의2, capped by the year-end tax of a single wage earner with only social insurance and net of the lost 130k standard credit; pass year 2027 for rent paid from 2027-01-01, limit 14M) and youth monthly rent support (청년월세, up to 200k × 24 months; parents' check left 'check' when their income or assets are not given). Returns one-time cost, real monthly cost, first-year total, whether the lease must be reported (deposit > 60M or rent > 300k) and dated tasks: rental report 30 days, move-in report 14 days (주민등록법 제16조), fixed date as soon as you move in, year-end claim. Rent credit only counts when rentCreditEligible is true (homeless head of household, ≤ 85㎡ or ≤ 400M standard price).",
     {
       deposit: won("Rental deposit"),
       monthlyRent: won("Monthly rent excluding maintenance fees"),
@@ -71,6 +71,7 @@ export const WELFARE_TOOLS = [
       parentIncome: won("Parents' household monthly income (optional; under 30 needs it)"),
       parentAssets: won("Parents' household assets (optional; under 30 needs it)"),
       parentExempt: bool("Parents' check exempt (married, unmarried parent, etc.)"),
+      year: { type: "integer", minimum: 2024, maximum: 2030, description: "Year the rent is paid (default 2026: credit limit 10M; 2027 or later: 14M)" },
     }, ["deposit", "monthlyRent", "salary", "age", "rentCreditEligible", "livesApart", "youthAssets"]),
   fn("compare_kr_retirement_pension",
     "Korean retirement pension DB vs DC comparison (퇴직연금 DB형 vs DC형): DB = final monthly wage × total years; DC = past DB accrual moved now plus one month's wage each year compounded at the return. Returns both amounts, the gap, year-by-year series and the break-even return.",

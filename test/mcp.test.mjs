@@ -5,7 +5,7 @@ import { TOOLS_SPEC, TOOL_ENDPOINTS } from "../src/modules/tools-spec.mjs";
 import { OPENAPI_SPEC } from "../src/modules/openapi.mjs";
 import { SOURCE_PAGES, mcpMedium, sourcePageUrl } from "../src/modules/source-pages.mjs";
 
-import { fixtures } from "./fixtures/mcp-inputs.mjs";
+import { fixtures } from "../scripts/fixtures/mcp-call.mjs";
 
 function rpcRequest(method, params = {}, headers = {}) {
   return new Request("https://api.oiyo.net/mcp", {

@@ -11,6 +11,8 @@ import { BLUEPRINT_AS_OF, METHODS, buildBlueprint } from "./vendor/tools-tax/com
 
 const TOOLS = "https://tools.oiyo.net/ko/";
 const NOTE = "정보·계산 도구예요. 과태료 부과, 품목분류, 책임준비금·지급여력 산출, 손해사정, 감사의견, 신고·서류 대리를 하지 않아요.";
+// The holiday table used for posting-day flags was checked on this date (kr-business-day.mjs header).
+const JOURNAL_HOLIDAYS_AS_OF = "2026-10-19";
 const HOLIDAYS = Object.entries(KR_HOLIDAYS).flatMap(([y, list]) => list.map((md) => `${y}-${md}`));
 const fin = (n) => (Number.isFinite(n) ? n : null);
 
@@ -42,7 +44,7 @@ export function makePracticeHandlers(InputError) {
   function entries(i) {
     const rows = i.entries.map((e) => ({ date: e.date, account: e.account ?? "", amount: e.amount, memo: e.memo, user: e.user }));
     const r = analyzeEntries(rows, { approvalLimit: i.approvalLimit ?? 0, holidays: HOLIDAYS });
-    return { ...r, flagged: r.flagged.slice(0, i.top ?? 30), page: `${TOOLS}journal-entry-analytics/`, note: "Signals are an order to review, not evidence of fraud. 감사의견은 감사인이 판단해요." };
+    return { ...r, asOf: JOURNAL_HOLIDAYS_AS_OF, flagged: r.flagged.slice(0, i.top ?? 30), page: `${TOOLS}journal-entry-analytics/`, note: "Signals are an order to review, not evidence of fraud. 감사의견은 감사인이 판단해요." };
   }
   function practiceGuide(i) {
     if (!i.guide) return { guides: GUIDES.map((g) => ({ slug: g.slug, title: g.title, cases: g.cases.map((c) => ({ id: c.id, label: c.label })), page: `${TOOLS}${g.slug}/` })), note: NOTE };
