@@ -1,3 +1,7 @@
+import brand from "./public-brand.mjs";
+
+const PUBLIC_LINKS = brand.socials.map(item => `<a href="${item.url}" target="_blank" rel="me noopener noreferrer">${item.label}</a>`).join("");
+
 /**
  * Static metadata, documentation templates, and verification assets for api.oiyo.net
  */
@@ -45,6 +49,13 @@ export const DOCS_HTML = `<!doctype html>
       .oiyo-intro code{font-family:var(--scalar-font-code,ui-monospace,SFMono-Regular,Menlo,monospace)}
       .oiyo-note{margin:16px 0 0;font-size:12px;line-height:1.6;color:var(--scalar-color-3,#777)}
       @media (max-width:760px){.oiyo-intro{padding:28px 16px 20px}.oiyo-top{grid-template-columns:1fr;gap:20px}.oiyo-hero{max-width:420px}.oiyo-intro h1{font-size:24px}}
+
+      /* 2027-01-01 Apple contract first pass: only OIYO introduction, not Scalar behavior. */
+      .oiyo-intro{background:#fff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Apple SD Gothic Neo',system-ui,sans-serif;border-color:#d2d2d7}
+      .oiyo-intro .oiyo-lead{color:#6e6e73}.oiyo-intro a{color:#0071e3;min-height:44px}
+      .oiyo-intro a:focus-visible{outline:3px solid #0071e3;outline-offset:3px}
+      .oiyo-contact{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px;padding-top:16px;border-top:1px solid #d2d2d7;font-size:14px}
+      .oiyo-contact a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
     </style>
   </head>
   <body>
@@ -66,6 +77,7 @@ export const DOCS_HTML = `<!doctype html>
         <p>세금·수당 결과는 모의계산이며 신고·수급 자격 확정이나 전문가 상담을 대체하지 않아요. 근로소득세는 연간 환산 추정치예요. 사주 연주·월주는 단순 근사이며 정밀 절기·시간대 계산을 제공하지 않아요.</p>
       </details>
       <p class="oiyo-note">공개 문서 화면은 방문 통계와 광고를 사용해요. JSON API 응답에는 브라우저 통계·광고 스크립트를 넣지 않아요. <a href="https://blog.oiyo.net/ko/privacy/">개인정보 처리방침</a></p>
+<nav class="oiyo-contact" aria-label="OIYO 공식 채널·문의">${PUBLIC_LINKS}<a href="${brand.directory.replace('{locale}', 'ko')}">모든 채널</a><a href="mailto:${brand.support_email}">${brand.support_email}</a></nav>
     </main>
     <script id="api-reference" data-url="/openapi.json"></script>
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
