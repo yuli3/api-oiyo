@@ -1,3 +1,7 @@
+import brand from "./public-brand.mjs";
+
+const PUBLIC_LINKS = brand.socials.map(item => `<a href="${item.url}" target="_blank" rel="me noopener noreferrer">${item.label}</a>`).join("");
+
 /**
  * Static metadata, documentation templates, and verification assets for api.oiyo.net
  */
@@ -73,7 +77,7 @@ export const DOCS_HTML = `<!doctype html>
         <p>세금·수당 결과는 모의계산이며 신고·수급 자격 확정이나 전문가 상담을 대체하지 않아요. 근로소득세는 연간 환산 추정치예요. 사주 연주·월주는 단순 근사이며 정밀 절기·시간대 계산을 제공하지 않아요.</p>
       </details>
       <p class="oiyo-note">공개 문서 화면은 방문 통계와 광고를 사용해요. JSON API 응답에는 브라우저 통계·광고 스크립트를 넣지 않아요. <a href="https://blog.oiyo.net/ko/privacy/">개인정보 처리방침</a></p>
-<nav class="oiyo-contact" aria-label="OIYO 공식 채널·문의"><a href="https://www.youtube.com/channel/UCPce2JW_e3dJlsPinikQB8Q" target="_blank" rel="me noopener noreferrer">YouTube</a><a href="https://www.instagram.com/oiyo_net/" target="_blank" rel="me noopener noreferrer">Instagram</a><a href="https://x.com/oiyo_net" target="_blank" rel="me noopener noreferrer">X</a><a href="https://github.com/yuli3" target="_blank" rel="me noopener noreferrer">GitHub</a><a href="https://oiyo.net/ko/support/#channels">모든 채널</a><a href="mailto:support@oiyo.net">support@oiyo.net</a></nav>
+<nav class="oiyo-contact" aria-label="OIYO 공식 채널·문의">${PUBLIC_LINKS}<a href="${brand.directory.replace('{locale}', 'ko')}">모든 채널</a><a href="mailto:${brand.support_email}">${brand.support_email}</a></nav>
     </main>
     <script id="api-reference" data-url="/openapi.json"></script>
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
