@@ -53,9 +53,9 @@ export const DOCS_HTML = `<!doctype html>
       /* 2027-01-01 Apple contract first pass: only OIYO introduction, not Scalar behavior. */
       .oiyo-intro{background:#fff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Apple SD Gothic Neo',system-ui,sans-serif;border-color:#d2d2d7}
       /* The intro background is always white, so pin Scalar's variables to light here; in dark mode the buttons were #1d1d1f on #1a1a1a (2027-01-02). */
-      .oiyo-intro{color-scheme:light;--scalar-color-1:#1d1d1f;--scalar-color-2:#6e6e73;--scalar-color-3:#6e6e73;--scalar-color-accent:#0071e3;--scalar-background-2:#f5f5f7;--scalar-border-color:#d2d2d7}
-      .oiyo-intro .oiyo-lead{color:#6e6e73}.oiyo-intro a{color:#0071e3;min-height:44px}
-      .oiyo-intro a:focus-visible{outline:3px solid #0071e3;outline-offset:3px}
+      .oiyo-intro{color-scheme:light;--scalar-color-1:#1d1d1f;--scalar-color-2:#66666b;--scalar-color-3:#66666b;--scalar-color-accent:#5243d2;--scalar-background-2:#f5f5f7;--scalar-border-color:#d2d2d7}
+      .oiyo-intro .oiyo-lead{color:#66666b}.oiyo-intro a{color:#5243d2;min-height:44px}
+      .oiyo-intro a:focus-visible{outline:3px solid #5243d2;outline-offset:3px}
       .oiyo-contact{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px;padding-top:16px;border-top:1px solid #d2d2d7;font-size:14px}
       .oiyo-contact a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
     </style>
