@@ -8,7 +8,7 @@ export const SUPPORT_EMAIL = "support@oiyo.net";
 const page = (title, body) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · OIYO Calculations API</title>
-<style>body{font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;max-width:46rem;margin:0 auto;padding:2rem 1rem;color:#1f2933;background:#fff}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:2rem}a{color:#0b6e4f}small{color:#52606d}@media (prefers-color-scheme:dark){body{background:#111827;color:#e5e7eb}a{color:#6ee7b7}small{color:#9ca3af}}</style>
+<style>body{font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;max-width:46rem;margin:0 auto;padding:2rem 1rem;color:#1d1d1f;background:#fff}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:2rem}a{color:#5243d2}small{color:#66666b}</style>
 </head><body>
 <h1>${title}</h1>
 <p><small>OIYO Calculations API and MCP server (api.oiyo.net, api-oiyo.861106.workers.dev) · Last updated ${LEGAL_UPDATED}</small></p>

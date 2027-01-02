@@ -52,7 +52,8 @@ export const DOCS_HTML = `<!doctype html>
 
       /* 2027-01-01 Apple contract first pass: only OIYO introduction, not Scalar behavior. */
       .oiyo-intro{background:#fff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Apple SD Gothic Neo',system-ui,sans-serif;border-color:#d2d2d7}
-      /* The intro background is always white, so pin Scalar's variables to light here; in dark mode the buttons were #1d1d1f on #1a1a1a (2027-01-02). */
+      /* All OIYO pages are light only (2027-01-02); Scalar is forced to light below. The intro also pins the variables so its text stays readable before Scalar loads. */
+      .light-mode{--scalar-color-accent:#5243d2}
       .oiyo-intro{color-scheme:light;--scalar-color-1:#1d1d1f;--scalar-color-2:#66666b;--scalar-color-3:#66666b;--scalar-color-accent:#5243d2;--scalar-background-2:#f5f5f7;--scalar-border-color:#d2d2d7}
       .oiyo-intro .oiyo-lead{color:#66666b}.oiyo-intro a{color:#5243d2;min-height:44px}
       .oiyo-intro a:focus-visible{outline:3px solid #5243d2;outline-offset:3px}
@@ -81,7 +82,7 @@ export const DOCS_HTML = `<!doctype html>
       <p class="oiyo-note">공개 문서 화면은 방문 통계와 광고를 사용해요. JSON API 응답에는 브라우저 통계·광고 스크립트를 넣지 않아요. <a href="https://blog.oiyo.net/ko/privacy/">개인정보 처리방침</a></p>
 <nav class="oiyo-contact" aria-label="OIYO 공식 채널·문의">${PUBLIC_LINKS}<a href="${brand.directory.replace('{locale}', 'ko')}">모든 채널</a><a href="mailto:${brand.support_email}">${brand.support_email}</a></nav>
     </main>
-    <script id="api-reference" data-url="/openapi.json"></script>
+    <script id="api-reference" data-url="/openapi.json" data-configuration='{"forceDarkModeState":"light","hideDarkModeToggle":true}'></script>
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
     <!-- OIYO_BROWSER_TAGS -->
   </body>
